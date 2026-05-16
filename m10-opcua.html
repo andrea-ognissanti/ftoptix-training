@@ -1,0 +1,221 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>M10 – OPC-UA Client &amp; Server | FT Optix Training</title><link rel="stylesheet" href="report.css"/><link rel="stylesheet" href="training.css"/></head><body>
+<div class="page">
+<nav class="sidebar">
+  <div class="logo">FT <span>Optix</span> Training</div>
+  <a href="index.html">← Home</a>
+  <h2>This module</h2>
+  <a href="#client-basic">Client: Basic Config</a>
+  <a href="#client-tag-importer">Client: Tag Importer</a>
+  <a href="#client-security">Client: Security Config</a>
+  <a href="#client-certificates">Client: Create Certificates</a>
+  <a href="#client-connection-certs">Client: Connection with Certs</a>
+  <a href="#server-basic">Server: Basic Config</a>
+  <a href="#server-nodes">Server: Nodes to Publish</a>
+  <a href="#server-security">Server: Security Config</a>
+  <a href="#cert-exchange">Certificate Exchange Flow</a>
+  <a href="#hands-on">Hands-on</a>
+</nav>
+<main class="main">
+<div class="breadcrumb"><a href="index.html">Home</a> <span>›</span> Module 10</div>
+
+<h1>Module 10 – OPC-UA Client &amp; Server <span class="badge mid">intermediate</span></h1>
+<p class="lead">FT Optix can act as both an OPC-UA Client (consuming data from external servers) and an OPC-UA Server (exposing project data to external clients). This module covers configuration, tag import, security, and certificate management for both roles.</p>
+
+<!-- ──────────────────── Client: Basic Config ─────────────────────────── -->
+<section id="client-basic">
+<h2>OPC-UA Client: Basic Config</h2>
+
+<table>
+  <thead><tr><th>Setting</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Events</strong></td><td>Set to <code>None</code> if not reading server events. Avoids unnecessary overhead.</td></tr>
+    <tr><td><strong>Synchronize Node IDs on start</strong></td><td>Re-synchronizes the client node IDs with the server at every startup.</td></tr>
+    <tr><td><strong>Server Endpoint URL</strong></td><td>The OPC-UA endpoint of the remote server to connect to.</td></tr>
+    <tr><td><strong>Requested Publishing Interval</strong></td><td>The rate at which data-change notifications are received from the server.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Tip:</strong> Always set Events to <code>None</code> unless your application specifically needs to subscribe to OPC-UA server events. This reduces network traffic and memory consumption.
+</div>
+</section>
+
+<!-- ──────────────────── Client: Tag Importer ─────────────────────────── -->
+<section id="client-tag-importer">
+<h2>OPC-UA Client: Tag Importer</h2>
+<p>Like any other Tag Importer in FT Optix, the OPC-UA Tag Importer allows you to <strong>import and synchronize tags</strong> exposed by the OPC-UA Server.</p>
+<ul>
+  <li>Browse the server's address space and select which nodes to import.</li>
+  <li>Re-synchronize at any time to pick up changes from the server.</li>
+  <li>Imported tags appear in the project tree under the OPC-UA Client node.</li>
+</ul>
+</section>
+
+<!-- ──────────────────── Client: Security Config ──────────────────────── -->
+<section id="client-security">
+<h2>OPC-UA Client: Security Config</h2>
+
+<table>
+  <thead><tr><th>Setting</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Verify Server Identity</strong></td><td><code>True</code> = accept only CA-issued certificates. <code>False</code> = accept self-signed certificates.</td></tr>
+    <tr><td><strong>Minimum Message Security Mode</strong></td><td><code>None</code>, <code>Sign</code>, or <code>Sign &amp; Encrypt</code>.</td></tr>
+    <tr><td><strong>Minimum Security Policy</strong></td><td>The minimum security policy the client will accept from the server.</td></tr>
+    <tr><td><strong>Client Certificate File</strong></td><td><code>.der</code> file located in <code>ProjectFiles\PKI\Own\Client</code>.</td></tr>
+    <tr><td><strong>Client Private Key File</strong></td><td><code>.pem</code> file for the client's private key.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warn">
+  <strong>Important:</strong> The Runtime will <strong>NOT</strong> automatically generate a self-signed certificate for the Client role. You must create it manually before connecting with security enabled.
+</div>
+</section>
+
+<!-- ──────────────────── Client: Create Certificates ──────────────────── -->
+<section id="client-certificates">
+<h2>OPC-UA Client: Create Certificates</h2>
+<ul>
+  <li><strong>Self-signed:</strong> Create your own certificate for testing or internal use.</li>
+  <li><strong>CA-issued:</strong> Purchase from a Certificate Authority for production environments.</li>
+</ul>
+
+<h3>Certificate parameters</h3>
+<table>
+  <thead><tr><th>Field</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Domain Names</strong></td><td>Hostname of the PC/HMI where the client will run.</td></tr>
+    <tr><td><strong>IP Address</strong></td><td>IP address of the client device.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ──────────────────── Client: Connection with Certs ────────────────── -->
+<section id="client-connection-certs">
+<h2>OPC-UA Client: Connection with Certificates</h2>
+<ol>
+  <li>Configure the security settings on the OPC-UA Client node.</li>
+  <li>Import the certificate files (<code>.der</code> and <code>.pem</code>) into the project.</li>
+  <li>On the first connection attempt, the <strong>server rejects the client certificate</strong>.</li>
+  <li>On the server side, move the client certificate from the <strong>Rejected</strong> folder to the <strong>Trusted</strong> folder.</li>
+  <li>Retry the connection — it should now succeed.</li>
+</ol>
+
+<div class="callout">
+  <strong>Note:</strong> This "reject-then-trust" flow is standard OPC-UA behavior. The server must explicitly trust each new client certificate.
+</div>
+</section>
+
+<!-- ──────────────────── Server: Basic Config ─────────────────────────── -->
+<section id="server-basic">
+<h2>OPC-UA Server: Basic Config</h2>
+
+<table>
+  <thead><tr><th>Setting</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Endpoint URL</strong></td><td>Defines protocol, IP/hostname, and port for the OPC-UA server endpoint.</td></tr>
+    <tr><td><strong>Nodes to Publish</strong></td><td>By default, the entire project is exposed. Can be restricted per user.</td></tr>
+    <tr><td><strong>Sampling Interval</strong></td><td>Best-effort rate at which the source is sampled for data changes.</td></tr>
+    <tr><td><strong>Multiple Connections</strong></td><td>Enabling OPC-UA Server costs <strong>2 license tokens</strong> instead of 1.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ──────────────────── Server: Nodes to Publish ─────────────────────── -->
+<section id="server-nodes">
+<h2>OPC-UA Server: Nodes to Publish</h2>
+<p>You can restrict which nodes are visible to specific users by configuring the <strong>Nodes to Publish</strong> table.</p>
+
+<table>
+  <thead><tr><th>Concept</th><th>Detail</th></tr></thead>
+  <tbody>
+    <tr><td><strong>User</strong></td><td>A project user or <code>"Anonymous"</code>.</td></tr>
+    <tr><td><strong>Multiple entries</strong></td><td>Multiple nodes can be assigned to multiple users.</td></tr>
+    <tr><td><strong>Read-only mode</strong></td><td>Not currently available — all exposed nodes are read/write.</td></tr>
+    <tr><td><strong>No entries configured</strong></td><td>If no entry is created, the <strong>whole project</strong> is exposed to all users.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warn">
+  <strong>Important:</strong> Since there is no read-only mode, any node exposed via OPC-UA Server can be written to by connected clients. Plan your node exposure carefully.
+</div>
+</section>
+
+<!-- ──────────────────── Server: Security Config ──────────────────────── -->
+<section id="server-security">
+<h2>OPC-UA Server: Security Config</h2>
+<p>Security configuration is similar to the client side, with one key difference:</p>
+
+<div class="callout">
+  <strong>Key difference:</strong> The Runtime <strong>WILL</strong> automatically generate a self-signed certificate for the Server role if none is provided.
+</div>
+
+<table>
+  <thead><tr><th>Location</th><th>Path</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Manual certificate</strong></td><td><code>ProjectFiles\PKI\Own\Server</code></td></tr>
+    <tr><td><strong>Auto-generated certificate</strong></td><td><code>ApplicationFiles\PKI\Own\Certs</code></td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ──────────────────── Certificate Exchange Flow ────────────────────── -->
+<section id="cert-exchange">
+<h2>Certificate Exchange Flow</h2>
+<ol>
+  <li><strong>Server → Client:</strong> Server sends its certificate to the client. The client trusts or rejects it.</li>
+  <li><strong>Client → Server:</strong> Client sends its certificate to the server. The server <strong>auto-rejects</strong> it on first connection.</li>
+  <li><strong>Manual trust:</strong> On the server side, move the client certificate from <code>Rejected</code> to <code>Trusted\Certs</code> in <strong>ProjectFiles</strong>.</li>
+</ol>
+
+<div class="callout warn">
+  <strong>Important:</strong> Always use the <strong>project path</strong> (not the Emulator path) when moving certificates to the Trusted folder. This ensures the certificate transfers with the application during deployment.
+</div>
+</section>
+
+<!-- ──────────────────────────── Hands-on ────────────────────────────── -->
+<section id="hands-on">
+<h2 class="handson">🛠 Hands-on Lab</h2>
+
+<div class="handson">
+<h4>Exercise 1 — OPC-UA Client</h4>
+<ol>
+  <li>Launch the <strong>UaAnsiCServer</strong> sample server.</li>
+  <li>In your FT Optix project, add an <strong>OPC-UA Client</strong> and configure the endpoint URL.</li>
+  <li>Use the Tag Importer to import the <strong>BoilerDemo</strong> tags.</li>
+  <li>On a Screen, display <code>FillLevel</code> and <code>Temperature</code> values using Labels or Gauges.</li>
+  <li>Add buttons to call the <code>Fill</code> and <code>Heat</code> methods on the BoilerDemo object.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 2 — OPC-UA Server</h4>
+<ol>
+  <li>Add an <strong>OPC-UA Server</strong> node to your project.</li>
+  <li>Configure the endpoint URL and leave the default Nodes to Publish setting.</li>
+  <li>Run the project in the Emulator.</li>
+  <li>Open <strong>UAExpert</strong> and connect to your FT Optix OPC-UA Server.</li>
+  <li>Browse the exposed nodes and verify you can read/write variable values.</li>
+</ol>
+</div>
+<div class="handson">
+<h4>Exercise 3 — OPC-UA Certificate Configuration</h4>
+<ol>
+  <li>Open a terminal and generate a self-signed certificate using <strong>OpenSSL</strong>:<br>
+      <code>openssl req -x509 -newkey rsa:2048 -keyout server.key -out server.crt -days 365 -nodes -subj "/CN=MyOptixServer"</code></li>
+  <li>In your FT Optix project, navigate to <strong>OPC-UA Server → Security</strong>.</li>
+  <li>Import the generated certificate and private key into the server's <code>PKI/own/</code> folder.</li>
+  <li>Set the Security Mode to <strong>Sign &amp; Encrypt</strong>.</li>
+  <li>In UAExpert, connect to the server — accept the certificate trust prompt.</li>
+  <li>Verify the connection uses encryption (check the lock icon in UAExpert's status bar).</li>
+</ol>
+</div>
+</section>
+
+<div class="nav-footer">
+  <a href="m09-users.html">← Module 9</a>
+  <a href="m11-deployment.html">Module 11 →</a>
+</div>
+</main></div>
+<div class="theme-toggle"><button onclick="setTheme('light')" aria-pressed="false">☀</button><button onclick="setTheme('auto')" aria-pressed="true">Auto</button><button onclick="setTheme('dark')" aria-pressed="false">☾</button></div>
+<script>function setTheme(t){document.documentElement.removeAttribute('data-theme');if(t!=='auto')document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.theme-toggle button').forEach(b=>b.setAttribute('aria-pressed','false'));event.target.setAttribute('aria-pressed','true');localStorage.setItem('theme',t);}(function(){var t=localStorage.getItem('theme');if(t&&t!=='auto')document.documentElement.setAttribute('data-theme',t);})();</script>
+</body></html>

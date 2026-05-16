@@ -1,0 +1,346 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>M16 – MQTT, REST, Docker &amp; More | FT Optix Training</title><link rel="stylesheet" href="report.css"/><link rel="stylesheet" href="training.css"/></head><body>
+<div class="page">
+<nav class="sidebar">
+  <div class="logo">FT <span>Optix</span> Training</div>
+  <a href="index.html">← Home</a>
+  <h2>This module</h2>
+  <a href="#opcua-client-server">OPC-UA Client-Server</a>
+  <a href="#domain-auth">Domain Authentication</a>
+  <a href="#session-variables">UI Session &amp; Variables</a>
+  <a href="#retentivity">Retentivity</a>
+  <a href="#mqtt">MQTT</a>
+  <a href="#rest">REST APIs</a>
+  <a href="#docker">Docker</a>
+  <a href="#hands-on">Hands-on</a>
+</nav>
+<main class="main">
+<div class="breadcrumb"><a href="index.html">Home</a> <span>›</span> Module 16</div>
+
+<h1>Module 16 – MQTT, REST, Docker &amp; More <span class="badge adv">advanced</span></h1>
+<p class="lead">This module covers advanced integration topics: distributed OPC-UA architectures, external authentication, MQTT messaging, REST API consumption, and containerized deployment with Docker.</p>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: OPC-UA CLIENT-SERVER
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="opcua-client-server">
+<h2>Client-Server Architecture via OPC-UA</h2>
+<p>FT Optix supports <strong>full-featured OPC-UA</strong>, enabling distributed architectures where multiple projects communicate over the network.</p>
+
+<h3>What Clients can access</h3>
+<ul>
+  <li>Variables</li>
+  <li>Methods</li>
+  <li>Alarms</li>
+  <li>History</li>
+  <li>DataLoggers</li>
+  <li>Recipes</li>
+</ul>
+
+<h3>Token Model</h3>
+<table>
+  <thead><tr><th>Role</th><th>Tokens</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Client</strong> (OPC-UA Client project)</td><td>Full OPC-UA Client = <strong>3 tokens</strong></td></tr>
+    <tr><td><strong>Server</strong> (OPC-UA Server project)</td><td>Standard server token model</td></tr>
+  </tbody>
+</table>
+
+<h3>OPC-UA Tag Importer</h3>
+<p>The client can import not just variables but <strong>entire folders</strong> from the server:</p>
+<ul>
+  <li>Model</li>
+  <li>Alarms</li>
+  <li>Loggers</li>
+  <li>DataStores</li>
+</ul>
+<div class="callout tip">
+<strong>TIP:</strong> In the OPC-UA Tag Importer, set <strong>Events</strong> to <code>"All"</code> to import alarms and event subscriptions along with variables.
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: DOMAIN AUTHENTICATION
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="domain-auth">
+<h2>Domain Authentication</h2>
+<p>FT Optix supports external authentication services:</p>
+<table>
+  <thead><tr><th>Service</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Active Directory</strong></td><td>Standard Windows AD integration.</td></tr>
+    <tr><td><strong>LDAP with SSL</strong></td><td>No LDAPS — use LDAP + StartTLS.</td></tr>
+    <tr><td><strong>OAuth 2.0</strong></td><td>PKCE flow + JWKS endpoint for token validation.</td></tr>
+  </tbody>
+</table>
+
+<h3>Key behaviors</h3>
+<ul>
+  <li><strong>No local users needed</strong> — users are auto-created on valid authentication.</li>
+  <li>Login is <strong>always validated by the server</strong> — no password caching, offline login is impossible.</li>
+  <li><strong>Groups are auto-mapped</strong> from the authentication provider.</li>
+  <li>If groups are unknown at design time, use <strong>Roles</strong> — assign groups to roles at runtime (GitHub sample available).</li>
+</ul>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: UI SESSION & VARIABLES
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="session-variables">
+<h2>UI Session &amp; Session Variables</h2>
+<p><strong>UISession</strong> allows customizing the session experience: Inactivity Timeout, Locale, Language, Measurement system.</p>
+
+<h3>Variable Scopes</h3>
+<table>
+  <thead><tr><th>Scope</th><th>Lifetime</th><th>Visibility</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Model / CommDriver</strong></td><td>Project context</td><td>Same across all sessions</td></tr>
+    <tr><td><strong>Panel variables</strong></td><td>Panel lifetime</td><td>Lost when the panel changes</td></tr>
+    <tr><td><strong>Session variables</strong></td><td>Session lifetime</td><td>Retained across panel changes within the same session</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: RETENTIVITY
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="retentivity">
+<h2>Retentivity</h2>
+<p>Retentivity allows <strong>storage of runtime changes</strong> so they persist across restarts.</p>
+
+<h3>What can be retained</h3>
+<ul>
+  <li>Variables</li>
+  <li>Users</li>
+  <li>Dictionary of Translations</li>
+  <li>Any project node</li>
+</ul>
+
+<h3>Properties</h3>
+<table>
+  <thead><tr><th>Property</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Nodes</strong></td><td>Folder containing nodes to retain.</td></tr>
+    <tr><td><strong>Write delay</strong></td><td><code>0</code> = immediate write.</td></tr>
+    <tr><td><strong>Delta observer enabled</strong></td><td>Only write when values actually change.</td></tr>
+  </tbody>
+</table>
+<p>The retentivity database is stored in the <strong>ApplicationFiles</strong> folder.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: MQTT
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="mqtt">
+<h2>MQTT</h2>
+
+<h3>Architecture</h3>
+<table>
+  <thead><tr><th>Component</th><th>Role</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Broker</strong></td><td>Central server that routes messages between clients.</td></tr>
+    <tr><td><strong>Client</strong></td><td>Publishes and/or subscribes to topics.</td></tr>
+    <tr><td><strong>Publisher</strong></td><td>Sends data to the broker on a specific topic.</td></tr>
+    <tr><td><strong>Subscriber</strong></td><td>Receives data from the broker for subscribed topics.</td></tr>
+  </tbody>
+</table>
+
+<h3>Broker Configuration</h3>
+<table>
+  <thead><tr><th>Property</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>Listener port</td><td>Port the broker listens on (default: 1883, TLS: 8883).</td></tr>
+    <tr><td>Max connections</td><td>Maximum concurrent client connections.</td></tr>
+    <tr><td>Max QoS</td><td><code>0</code> = At most once, <code>1</code> = At least once, <code>2</code> = Exactly once.</td></tr>
+    <tr><td>Max in-flight messages</td><td>Concurrent messages being processed.</td></tr>
+    <tr><td>Max queued messages</td><td>Messages waiting to be delivered.</td></tr>
+    <tr><td>Message size limit</td><td>Maximum payload size.</td></tr>
+    <tr><td>Retain available</td><td>Whether the broker stores the last message per topic.</td></tr>
+  </tbody>
+</table>
+
+<h3>Broker Security</h3>
+<ul>
+  <li>Client certificate</li>
+  <li>CA certificate</li>
+  <li>Broker certificate &amp; private key</li>
+</ul>
+
+<h3>Client Configuration</h3>
+<table>
+  <thead><tr><th>Property</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>Broker address</td><td>Hostname or IP of the broker.</td></tr>
+    <tr><td>Port</td><td>Broker port.</td></tr>
+    <tr><td>ClientID</td><td>Unique client identifier.</td></tr>
+  </tbody>
+</table>
+
+<h3>Client Security</h3>
+<ul>
+  <li><strong>SSL/TLS</strong>: validate broker cert, CA/client/key files stored in <code>ProjectFiles\PKI\Own\Certs</code>.</li>
+  <li><strong>User identity</strong>: Anonymous or Username/Password.</li>
+</ul>
+
+<h3>Publisher</h3>
+<table>
+  <thead><tr><th>Property</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>Sampling mode</td><td><code>None</code> / <code>Periodic</code> / <code>Change</code></td></tr>
+    <tr><td>Sampling period</td><td>Interval for periodic sampling.</td></tr>
+    <tr><td>Folder</td><td>Folder of variables to publish (global scope).</td></tr>
+    <tr><td>Topic</td><td>MQTT topic string.</td></tr>
+    <tr><td>QoS</td><td>Quality of Service level (0/1/2).</td></tr>
+    <tr><td>Retain</td><td>Whether to set the retain flag.</td></tr>
+  </tbody>
+</table>
+
+<h3>Subscriber</h3>
+<table>
+  <thead><tr><th>Property</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>Folder</td><td>Folder to receive subscribed data.</td></tr>
+    <tr><td>Topic</td><td>MQTT topic to subscribe to.</td></tr>
+    <tr><td>QoS</td><td>Quality of Service level.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warning">
+<strong>Limitations:</strong> Only <strong>scalar variables</strong> are supported. No <strong>Sparkplug B</strong> yet. No <strong>wildcards</strong> in topic subscriptions.
+</div>
+
+<h3>Token Model</h3>
+<table>
+  <thead><tr><th>Configuration</th><th>Tokens</th></tr></thead>
+  <tbody>
+    <tr><td>Client without broker</td><td><strong>1 token</strong> each</td></tr>
+    <tr><td>Central broker</td><td><strong>1 token</strong> regardless of number of clients</td></tr>
+    <tr><td>Multiple brokers</td><td><strong>1 token per broker</strong></td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: REST APIS
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="rest">
+<h2>REST APIs</h2>
+
+<h3>HTTP Methods</h3>
+<table>
+  <thead><tr><th>Method</th><th>Operation</th></tr></thead>
+  <tbody>
+    <tr><td><code>POST</code></td><td>Create</td></tr>
+    <tr><td><code>GET</code></td><td>Read</td></tr>
+    <tr><td><code>PUT</code></td><td>Update</td></tr>
+    <tr><td><code>DELETE</code></td><td>Delete</td></tr>
+  </tbody>
+</table>
+
+<h3>RESTApiClient (Template Library)</h3>
+<pre><code class="language-csharp">// GET
+restClient.Get(apiURL, queryString, bearerToken,
+    out int code, out string response);
+
+// POST
+restClient.Post(apiURL, requestBody, bearerToken, contentType,
+    out int code, out string response);
+
+// PUT
+restClient.Put(apiURL, requestBody, bearerToken, contentType,
+    out int code, out string response);</code></pre>
+
+<h3>Output parameters</h3>
+<ul>
+  <li><code>code</code> — HTTP response code (200, 404, 500, etc.)</li>
+  <li><code>response</code> — Response body (typically JSON)</li>
+</ul>
+
+<h3>Optix as REST Server</h3>
+<p>A sample is available on GitHub: <strong>REST_WEB_WS_Server</strong>.</p>
+<div class="callout warning">
+<strong>Note:</strong> No TLS support currently for the built-in REST server.
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: DOCKER
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="docker">
+<h2>Docker</h2>
+<p>FT Optix can run on <strong>x86_64 Ubuntu 22.04</strong> containers.</p>
+
+<h3>Deployment Approaches</h3>
+<table>
+  <thead><tr><th>Approach</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Container with Update Server</strong></td><td>Deploy directly from the IDE to the container.</td></tr>
+    <tr><td><strong>Container with exported Runtime binaries</strong></td><td>Export and copy runtime files into the container image.</td></tr>
+  </tbody>
+</table>
+
+<h3>Limitations</h3>
+<div class="callout warning">
+<ul>
+  <li><strong>No Native Presentation Engine</strong> — only WebPresentationEngine.</li>
+  <li><strong>Online licensing only</strong> — license is verified every 30 minutes.</li>
+  <li><strong>No arm64</strong> support — x86_64 only.</li>
+  <li><strong>Update Server cannot be upgraded</strong> from the IDE.</li>
+</ul>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: HANDS-ON
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="hands-on">
+<h2>Hands-on Exercises</h2>
+
+<div class="handson">
+<h4>Exercise 1 – OPC-UA Client-Server</h4>
+<ol>
+  <li>Create two FT Optix projects: one as <strong>Server</strong>, one as <strong>Client</strong>.</li>
+  <li>On the Server, expose variables, an alarm, and a data logger.</li>
+  <li>On the Client, use the <strong>OPC-UA Tag Importer</strong> to import the server's Model folder.</li>
+  <li>Verify the Client can read/write server variables and receive alarms.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 2 – MQTT Broker &amp; Client</h4>
+<ol>
+  <li>Add an <strong>MQTT Broker</strong> to one project and configure it on a local port.</li>
+  <li>Add an <strong>MQTT Client</strong> in the same or a different project pointing to the broker.</li>
+  <li>Configure a <strong>Publisher</strong> with a folder of variables and a topic.</li>
+  <li>Configure a <strong>Subscriber</strong> on the same topic and verify values arrive.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 3 – REST API Calls with JSON Parsing</h4>
+<ol>
+  <li>Add the <strong>RESTApiClient</strong> from the Template Library.</li>
+  <li>Write a Runtime NetLogic that calls a public REST API (e.g., <code>https://jsonplaceholder.typicode.com/todos/1</code>).</li>
+  <li>Parse the JSON response using <code>System.Text.Json</code>:
+    <pre><code>using System.Text.Json;
+
+var doc = JsonDocument.Parse(responseBody);
+var title = doc.RootElement.GetProperty("title").GetString();
+var completed = doc.RootElement.GetProperty("completed").GetBoolean();</code></pre>
+  </li>
+  <li>Write the parsed values into FT Optix variables on the Panel.</li>
+  <li>Add a <strong>Button</strong> that triggers the API call and updates the UI.</li>
+</ol>
+<div class="callout ok">
+<strong>Tip:</strong> FT Optix NetLogic uses .NET 8 — prefer <code>System.Text.Json</code> (built-in, no NuGet needed) over <code>Newtonsoft.Json</code> for new projects.
+</div>
+</div>
+</section>
+
+<div class="nav-footer">
+  <a href="m15-netlogic.html">← Module 15</a>
+  <a href="m17-troubleshooting.html">Module 17 →</a>
+</div>
+</main></div>
+<div class="theme-toggle"><button onclick="setTheme('light')" aria-pressed="false">☀</button><button onclick="setTheme('auto')" aria-pressed="true">Auto</button><button onclick="setTheme('dark')" aria-pressed="false">☾</button></div>
+<script>function setTheme(t){document.documentElement.removeAttribute('data-theme');if(t!=='auto')document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.theme-toggle button').forEach(b=>b.setAttribute('aria-pressed','false'));event.target.setAttribute('aria-pressed','true');localStorage.setItem('theme',t);}(function(){var t=localStorage.getItem('theme');if(t&&t!=='auto')document.documentElement.setAttribute('data-theme',t);})();</script>
+</body></html>

@@ -1,0 +1,307 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>M7 – Data Management | FT Optix Training</title><link rel="stylesheet" href="report.css"/><link rel="stylesheet" href="training.css"/></head><body>
+<div class="page">
+<nav class="sidebar">
+  <div class="logo">FT <span>Optix</span> Training</div>
+  <a href="index.html">← Home</a>
+  <h2>This module</h2>
+  <a href="#datastores">DataStores</a>
+  <a href="#working-with-databases">Working with Databases</a>
+  <a href="#datagrid-listbox-combobox">DataGrid, ListBox, ComboBox</a>
+  <a href="#database-queries">Database Queries</a>
+  <a href="#query-limitations">Query Limitations</a>
+  <a href="#datalogger">DataLogger</a>
+  <a href="#eventlogger">EventLogger</a>
+  <a href="#trends">Trends</a>
+  <a href="#hands-on">Hands-on</a>
+</nav>
+<main class="main">
+<div class="breadcrumb"><a href="index.html">Home</a> <span>›</span> Module 7</div>
+
+<h1>Module 7 – Data Management <span class="badge base">base</span></h1>
+<p class="lead">FT Optix provides a rich data layer — from embedded SQLite databases to remote InfluxDB time-series stores. DataLoggers record process values, EventLoggers capture system events, and Trends bring them to life visually.</p>
+
+<!-- ──────────────────── DataStores ───────────────────────────────────── -->
+<section id="datastores">
+<h2>DataStores</h2>
+<p>A DataStore is the abstraction layer between your project and the underlying database engine.</p>
+
+<table>
+  <thead><tr><th>DataStore Type</th><th>Engine</th><th>Use Case</th></tr></thead>
+  <tbody>
+    <tr><td><strong>EmbeddedDatabase</strong></td><td>SQLite</td><td>Local, self-contained, no external server needed. Default choice.</td></tr>
+    <tr><td><strong>ODBC Database</strong></td><td>SQL Server / MySQL / etc.</td><td>Enterprise databases via ODBC drivers.</td></tr>
+    <tr><td><strong>Remote InfluxDB</strong></td><td>InfluxDB (remote)</td><td>Time-series data on a dedicated server.</td></tr>
+    <tr><td><strong>Local InfluxDB</strong></td><td>InfluxDB (embedded)</td><td>Time-series data stored locally.</td></tr>
+  </tbody>
+</table>
+
+<h3>Objects that interact with DataStores</h3>
+<table>
+  <thead><tr><th>Object</th><th>Interaction</th></tr></thead>
+  <tbody>
+    <tr><td>DataGrid, ListBox, ComboBox</td><td>Query (read data)</td></tr>
+    <tr><td>Trend</td><td>Query (read data for visualization)</td></tr>
+    <tr><td>DataLogger / EventLogger</td><td>Store (write data)</td></tr>
+    <tr><td>Recipe</td><td>Store + Query (read and write)</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ──────────────────── Working with Databases ──────────────────────── -->
+<section id="working-with-databases">
+<h2>Working with Databases</h2>
+
+<h3>Emulator vs Runtime</h3>
+<ul>
+  <li><strong>Emulator</strong> copies the entire project to a temporary folder — changes to the embedded DB during emulation are discarded.</li>
+  <li><strong>Runtime</strong> locks the embedded database file. The file path is: <code>&lt;ProjectDir&gt;\ApplicationFiles\&lt;DBName&gt;.sqlite</code></li>
+</ul>
+
+<h3>External tools</h3>
+<p>You can inspect and manipulate embedded SQLite databases using external tools:</p>
+<ul>
+  <li><strong>SQLite Browser</strong> — lightweight, open source.</li>
+  <li><strong>DBeaver</strong> — full-featured, supports multiple DB engines.</li>
+</ul>
+
+<div class="callout warn">
+  <strong>Important:</strong> The runtime locks the <code>.sqlite</code> file. Stop the runtime before opening the database with an external tool.
+</div>
+
+<h3>Export to CSV</h3>
+<p>Data can be exported to CSV programmatically via a NetLogic script. The Template Library includes ready-made exporter scripts.</p>
+</section>
+
+<!-- ──────────────────── DataGrid, ListBox, ComboBox ──────────────────── -->
+<section id="datagrid-listbox-combobox">
+<h2>DataGrid, ListBox, ComboBox</h2>
+
+<h3>DataGrid</h3>
+<p>A tabular view of data from a DataStore, folder, or object.</p>
+<table>
+  <thead><tr><th>Property</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Model</strong></td><td>The data source — can be a DataStore, a Folder, or an Object.</td></tr>
+    <tr><td><strong>Query</strong></td><td>SQL query (SQLite syntax) to filter/sort the data displayed.</td></tr>
+    <tr><td><strong>Auto Refresh Time</strong></td><td>Interval (ms) for automatic data refresh.</td></tr>
+  </tbody>
+</table>
+
+<h4>Column configuration</h4>
+<p>Each column is configured with:</p>
+<ul>
+  <li><code>{Item}/ColumnName</code> — the data field to display.</li>
+  <li><strong>Title</strong> — the column header label.</li>
+  <li><strong>Order By</strong> — sorting direction (ascending/descending).</li>
+</ul>
+
+<h3>ComboBox &amp; ListBox</h3>
+<table>
+  <thead><tr><th>Property</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Model</strong></td><td>Data source (DataStore, Folder, or Object).</td></tr>
+    <tr><td><strong>Query</strong></td><td>SQL query to filter items.</td></tr>
+    <tr><td><strong>Mode</strong></td><td><code>Normal</code> | <code>Search</code> (type-ahead filtering) | <code>Editable</code> (free text + dropdown).</td></tr>
+    <tr><td><strong>Display Value Path</strong></td><td>The property shown in the dropdown list.</td></tr>
+    <tr><td><strong>Selected Value Path</strong></td><td>The property stored as the selected value.</td></tr>
+    <tr><td><strong>Selected Value</strong></td><td>The current selection (bindable to a variable).</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ──────────────────── Database Queries ─────────────────────────────── -->
+<section id="database-queries">
+<h2>Database Queries</h2>
+
+<h3>Supported SQL statements</h3>
+<p><code>SELECT</code>, <code>DELETE</code>, <code>UPDATE</code>, <code>CREATE</code>, <code>DROP</code>, <code>JOIN</code></p>
+
+<h3>String formatter placeholders</h3>
+<p>When building queries via SQL Methods, use placeholders to prevent injection and ensure proper formatting:</p>
+<table>
+  <thead><tr><th>Placeholder</th><th>Purpose</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><code>{0:sql_identifier}</code></td><td>Column/table names (identifiers)</td><td><code>SELECT {0:sql_identifier} FROM myTable</code></td></tr>
+    <tr><td><code>{1:sql_literal}</code></td><td>Values (strings, numbers)</td><td><code>WHERE name = {1:sql_literal}</code></td></tr>
+  </tbody>
+</table>
+
+<h3>Three ways to interact with databases</h3>
+<div class="card-grid">
+  <div class="card">
+    <h4>1. Loggers</h4>
+    <p>DataLogger and EventLogger automatically write records to the configured DataStore. No SQL needed.</p>
+  </div>
+  <div class="card">
+    <h4>2. SQL Methods</h4>
+    <p>Use the DataStore's built-in SQL methods with string formatter placeholders. Good for simple queries from event handlers.</p>
+  </div>
+  <div class="card">
+    <h4>3. NetLogic Scripts</h4>
+    <p>Full programmatic access via C# — build queries, iterate results, handle errors. Maximum flexibility.</p>
+  </div>
+</div>
+</section>
+
+<!-- ──────────────────── Query Limitations ────────────────────── -->
+<section id="query-limitations">
+<h2>Query Limitations</h2>
+<ul>
+  <li>The Embedded Database is <strong>SQLite</strong> — supports the SQLite SQL dialect (very close to standard SQL but with its own type affinity rules and built-in functions).</li>
+  <li>Avoid vendor-specific dialects like T-SQL extensions or MySQL-specific functions — use only common SQL constructs (SELECT/INSERT/UPDATE/DELETE, JOINs, GROUP BY, basic aggregates).</li>
+  <li><strong>InfluxDB</strong> has additional limitations due to its time-series nature (e.g., no JOINs, limited aggregation functions). Optix translates only some SQL to InfluxQL.</li>
+</ul>
+
+<div class="callout warn">
+  <strong>Caution:</strong> If you need vendor-specific SQL features (window functions, CTEs in older variants, full-text search), use an ODBC DataStore connected to SQL Server, MySQL, or another supported engine. The embedded SQLite engine is intentionally lightweight.
+</div>
+</section>
+
+<!-- ──────────────────── DataLogger ───────────────────────────────────── -->
+<section id="datalogger">
+<h2>DataLogger</h2>
+<p>The DataLogger records values of variables to a DataStore at a configured interval or on value change.</p>
+
+<h3>Configuration</h3>
+<table>
+  <thead><tr><th>Setting</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Variables to Log</strong></td><td>Select variables: Model tags, CommDriver tags, or object properties.</td></tr>
+    <tr><td><strong>Sampling Mode</strong></td><td><code>Periodic</code> — logs at fixed intervals. <code>Change in Value</code> — logs only when a value changes.</td></tr>
+    <tr><td><strong>Sampling Period</strong></td><td>Format: <code>dd:hh:mm:ss.fff</code> (e.g., <code>00:00:00:05.000</code> = 5 seconds).</td></tr>
+    <tr><td><strong>Table Name</strong></td><td>The database table where records are stored.</td></tr>
+    <tr><td><strong>DataStore</strong></td><td>The target DataStore for storing logged data.</td></tr>
+  </tbody>
+</table>
+
+<h3>Viewer</h3>
+<p>To view logged data: add a <strong>DataGrid</strong> to a Screen, then <strong>drag &amp; drop</strong> the DataLogger onto it. The grid is automatically configured.</p>
+
+<h3>Export</h3>
+<p>Use the <strong>"Data Logger exporter"</strong> script from the Template Library to export logged data to CSV.</p>
+</section>
+
+<!-- ──────────────────── EventLogger ──────────────────────────────────── -->
+<section id="eventlogger">
+<h2>EventLogger</h2>
+<p>The EventLogger records event properties (e.g., variable changes, user actions) to a DataStore.</p>
+
+<h3>Configuration</h3>
+<ul>
+  <li><strong>Source and Event</strong> — select the object and event to monitor.</li>
+  <li><strong>Event fields to log</strong> — choose which event properties to record.</li>
+  <li><strong>DataStore</strong> — target DataStore for the log records.</li>
+</ul>
+
+<h3>Record structure</h3>
+<table>
+  <thead><tr><th>Field</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td>Time</td><td>Timestamp of the event.</td></tr>
+    <tr><td>Client User ID</td><td>The user who triggered the event.</td></tr>
+    <tr><td>Source Node</td><td>The object that generated the event.</td></tr>
+    <tr><td>Old Value</td><td>The value before the change.</td></tr>
+    <tr><td>New Value</td><td>The value after the change.</td></tr>
+  </tbody>
+</table>
+
+<h3>Viewer</h3>
+<p>Add a <strong>DataGrid</strong> and <strong>drag &amp; drop</strong> the EventLogger onto it — same workflow as DataLogger.</p>
+</section>
+
+<!-- ──────────────────── Trends ───────────────────────────────────────── -->
+<section id="trends">
+<h2>Trends</h2>
+
+<div class="card-grid">
+  <div class="card">
+    <h4>Real-time Trend</h4>
+    <p>Displays live data in memory. Data is <strong>purged on exit</strong> — not persisted to any database.</p>
+    <ul>
+      <li>Add a <strong>Pen</strong> and link it directly to a <strong>Variable</strong>.</li>
+      <li>Configure the <strong>Y-Axis</strong> range and scale.</li>
+      <li>Good for monitoring during a session.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4>Historical Trend</h4>
+    <p>Displays data from a <strong>DataLogger</strong>. Data persists in the DataStore.</p>
+    <ul>
+      <li>Requires a configured DataLogger.</li>
+      <li>Link Pens to: <code>DataLogger &gt; Variables to Log &gt; {name} &gt; Last Value</code>.</li>
+      <li>Supports time-range browsing and zoom.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="callout">
+  <strong>Tip:</strong> For a complete monitoring setup, combine a Real-time Trend (for live view) with a Historical Trend (for review) on the same screen — both fed by the same variables and DataLogger.
+</div>
+</section>
+
+<!-- ──────────────────────────── Hands-on ────────────────────────────── -->
+<section id="hands-on">
+<h2 class="handson">🛠 Hands-on Lab</h2>
+
+<div class="handson">
+<h4>Exercise 1 — DataLogger with Periodic Sampling</h4>
+<ol>
+  <li>Add an <strong>EmbeddedDatabase</strong> DataStore to the project.</li>
+  <li>Add a <strong>DataLogger</strong>, configure it to log 2–3 Model variables.</li>
+  <li>Set <strong>Sampling Mode</strong> to <code>Periodic</code> and <strong>Sampling Period</strong> to <code>00:00:00:05.000</code> (5 seconds).</li>
+  <li>Assign the EmbeddedDatabase as the target DataStore.</li>
+  <li>Run the project and verify records are being created.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 2 — DataGrid Viewer</h4>
+<ol>
+  <li>On a Screen, add a <strong>DataGrid</strong>.</li>
+  <li><strong>Drag &amp; drop</strong> the DataLogger onto the DataGrid.</li>
+  <li>Run the project — the grid should display logged records.</li>
+  <li>Add a <strong>Button</strong> with a <strong>Refresh</strong> command (local method of the DataGrid).</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 3 — Manual Log &amp; Start/Stop</h4>
+<ol>
+  <li>Add a <strong>Button</strong> with a MouseClick event that calls the DataLogger's <strong>Log</strong> method (triggers a manual log entry).</li>
+  <li>Add a <strong>Switch</strong> or two buttons to call the DataLogger's <strong>Start</strong> and <strong>Stop</strong> methods.</li>
+  <li>Run the project, stop the logger, change values, then trigger manual logs to verify.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 4 — EventLogger</h4>
+<ol>
+  <li>Add an <strong>EventLogger</strong> to the project.</li>
+  <li>Configure the <strong>Source</strong> (e.g., a Model variable) and the <strong>Event</strong> (e.g., Changed Event).</li>
+  <li>Select the event fields to log and assign the DataStore.</li>
+  <li>Add a <strong>DataGrid</strong> and drag &amp; drop the EventLogger onto it.</li>
+  <li>Run the project, change the variable values, and verify the event log entries appear in the grid.</li>
+</ol>
+</div>
+<div class="handson">
+<h4>Exercise 5 — Historical Trend</h4>
+<ol>
+  <li>On a Screen, add a <strong>Trend</strong> widget from the Template Library.</li>
+  <li>Configure the Trend to use the <strong>DataLogger</strong> created in Exercise 1 as the data source.</li>
+  <li>Add 2–3 pens, each bound to a different logged variable.</li>
+  <li>Configure the time range (e.g., last 5 minutes) and pen colors.</li>
+  <li>Run the project, let the DataLogger collect samples, and verify the Trend displays historical curves.</li>
+  <li>Test zooming and panning on the time axis.</li>
+</ol>
+</div>
+</section>
+
+<div class="nav-footer">
+  <a href="m06-events.html">← Module 6</a>
+  <a href="m08-alarms-recipes.html">Module 8 →</a>
+</div>
+</main></div>
+<div class="theme-toggle"><button onclick="setTheme('light')" aria-pressed="false">☀</button><button onclick="setTheme('auto')" aria-pressed="true">Auto</button><button onclick="setTheme('dark')" aria-pressed="false">☾</button></div>
+<script>function setTheme(t){document.documentElement.removeAttribute('data-theme');if(t!=='auto')document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.theme-toggle button').forEach(b=>b.setAttribute('aria-pressed','false'));event.target.setAttribute('aria-pressed','true');localStorage.setItem('theme',t);}(function(){var t=localStorage.getItem('theme');if(t&&t!=='auto')document.documentElement.setAttribute('data-theme',t);})();</script>
+</body></html>

@@ -1,0 +1,194 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>M6 – Events, Commands &amp; Animations | FT Optix Training</title><link rel="stylesheet" href="report.css"/><link rel="stylesheet" href="training.css"/></head><body>
+<div class="page">
+<nav class="sidebar">
+  <div class="logo">FT <span>Optix</span> Training</div>
+  <a href="index.html">← Home</a>
+  <h2>This module</h2>
+  <a href="#commands-methods-events">Commands, Methods &amp; Events</a>
+  <a href="#event-types">Event Types</a>
+  <a href="#method-types">Method Types</a>
+  <a href="#animations">Animations</a>
+  <a href="#animation-types">Animation Types</a>
+  <a href="#hands-on">Hands-on</a>
+</nav>
+<main class="main">
+<div class="breadcrumb"><a href="index.html">Home</a> <span>›</span> Module 6</div>
+
+<h1>Module 6 – Events, Commands &amp; Animations <span class="badge base">base</span></h1>
+<p class="lead">Events are the backbone of user interaction — they trigger Commands and Methods that make the HMI respond. Animations add visual feedback, from simple visibility toggles to complex sequenced motions.</p>
+
+<!-- ──────────────────── Commands, Methods & Events ───────────────────── -->
+<section id="commands-methods-events">
+<h2>Commands, Methods and Events</h2>
+<p>In FT Optix, <strong>Events</strong> trigger <strong>Commands</strong> or <strong>Methods</strong>. This is the fundamental interaction model: something happens (event), and something responds (command/method).</p>
+
+<pre><code>User clicks button  →  MouseClick Event fires  →  Command executes (e.g., Open Dialog)</code></pre>
+
+<div class="callout">
+  <strong>Key idea:</strong> Events are the <em>trigger</em>, Commands/Methods are the <em>action</em>. One event can trigger multiple commands, executed in sequence.
+</div>
+</section>
+
+<!-- ──────────────────── Event Types ──────────────────────────────────── -->
+<section id="event-types">
+<h2>Event Types</h2>
+
+<table>
+  <thead><tr><th>Event Type</th><th>Description</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Native Event</strong></td><td>Fired by direct user interaction with UI objects.</td><td>MouseClick, MouseDown, MouseUp</td></tr>
+    <tr><td><strong>Changed Event</strong></td><td>Fired when a variable or property value changes.</td><td>A tag value updated by PLC triggers an action.</td></tr>
+    <tr><td><strong>Transitioned Event</strong></td><td>Fired when a value transitions from one specific state to another.</td><td>Variable changes from <code>0</code> to <code>1</code> → triggers a command.</td></tr>
+    <tr><td><strong>Range Transitioned Event</strong></td><td>Fired when a value enters or leaves a defined numeric range.</td><td>Temperature exceeds 80 °C → show warning.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Tip:</strong> Use <strong>Changed Event</strong> when you care about <em>any</em> change. Use <strong>Transitioned Event</strong> when you only want to react to a <em>specific</em> state transition (e.g., 0 → 1, not 1 → 0).
+</div>
+</section>
+
+<!-- ──────────────────── Method Types ─────────────────────────────────── -->
+<section id="method-types">
+<h2>Method Types</h2>
+
+<div class="card-grid">
+  <div class="card">
+    <h4>Global Commands</h4>
+    <p>Built-in commands available across the entire project. They perform system-level operations.</p>
+    <ul>
+      <li>Change User</li>
+      <li>Open Dialog</li>
+      <li>Close Dialog</li>
+      <li>Change Panel</li>
+      <li>Set Variable Value</li>
+      <li>Increment Variable</li>
+      <li>Toggle Variable</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4>Local Methods</h4>
+    <p>Methods that belong to a specific object and perform operations within that object's context.</p>
+    <ul>
+      <li>Log (of DataLogger) — trigger a manual log entry</li>
+      <li>Refresh (of DataGrid) — refresh the data display</li>
+      <li>Start / Stop (of DataLogger)</li>
+      <li>Apply / Load / Save (of Recipe)</li>
+    </ul>
+  </div>
+</div>
+
+<div class="callout">
+  <strong>Note:</strong> Global Commands are found under <strong>Core Commands</strong> in the event handler configuration. Local Methods are accessible through the object tree by navigating to the specific object.
+</div>
+</section>
+
+<!-- ──────────────────── Animations ───────────────────────────────────── -->
+<section id="animations">
+<h2>Animations</h2>
+<p>Animations provide visual feedback by changing UI properties over time. They can be configured entirely in the IDE — no code required.</p>
+
+<h3>Basic animations via Dynamic Links</h3>
+<p>The simplest animations use Dynamic Links to bind a UI property to a variable:</p>
+<ul>
+  <li><strong>Visibility</strong> — show/hide an object based on a Boolean variable.</li>
+  <li><strong>Enabling</strong> — enable/disable interaction based on a condition.</li>
+  <li><strong>Resizing</strong> — change width/height based on a numeric value.</li>
+  <li><strong>Color</strong> — change fill or text color based on a value range.</li>
+</ul>
+
+<div class="callout">
+  <strong>Reminder:</strong> These are the same Dynamic Links from Module 4 — they just happen to produce animation-like effects when the source variable changes.
+</div>
+</section>
+
+<!-- ──────────────────── Animation Types ──────────────────────────────── -->
+<section id="animation-types">
+<h2>Animation Types</h2>
+<p>For more sophisticated effects, Optix provides dedicated animation objects:</p>
+
+<table>
+  <thead><tr><th>Animation Type</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Number Animation</strong></td><td>Animates a single numeric property from one value to another over a defined duration.</td></tr>
+    <tr><td><strong>Sequential Animation</strong></td><td>A container that executes child animations <strong>in sequence</strong>, one after another.</td></tr>
+    <tr><td><strong>Parallel Animation</strong></td><td>A container that executes child animations <strong>simultaneously</strong>.</td></tr>
+    <tr><td><strong>Animation of Behavior</strong></td><td>Animates a property by linking it to a variable — the property follows the variable value in real time.</td></tr>
+  </tbody>
+</table>
+
+<pre><code>Sequential Animation
+├── Number Animation (move X from 0 → 200 in 1s)
+├── Number Animation (fade opacity from 1 → 0 in 0.5s)
+└── Number Animation (move X from 200 → 0 in 1s)
+
+Parallel Animation
+├── Number Animation (scale width)
+└── Number Animation (change color)</code></pre>
+
+<div class="callout warn">
+  <strong>Important:</strong> Animations are <strong>just an overlay</strong> — they change the visual representation of a property but do <strong>not</strong> modify the real underlying variable value. The actual tag/variable remains untouched.
+</div>
+</section>
+
+<!-- ──────────────────────────── Hands-on ────────────────────────────── -->
+<section id="hands-on">
+<h2 class="handson">🛠 Hands-on Lab</h2>
+
+<div class="handson">
+<h4>Exercise 1 — Button with Open Dialog</h4>
+<ol>
+  <li>Create a new <strong>Dialog</strong> with a label and a Close button.</li>
+  <li>On a Screen, add a <strong>Button</strong>.</li>
+  <li>Add a <strong>MouseClick</strong> event handler on the button.</li>
+  <li>Configure the command: <strong>Core Commands → Open Dialog</strong>.</li>
+  <li>Select the dialog you created as the target.</li>
+  <li>Run the project — clicking the button should open the dialog.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 2 — Transitioned Event</h4>
+<ol>
+  <li>Create a variable <code>MySwitch</code> (Boolean, default <code>false</code>).</li>
+  <li>On a UI object, add a <strong>Transitioned Event</strong> on <code>MySwitch</code>.</li>
+  <li>Configure the transition: from <code>false</code> to <code>true</code>.</li>
+  <li>As the command, use <strong>Set Variable Value</strong> or <strong>Close Dialog</strong>.</li>
+  <li>Add a Toggle button to change <code>MySwitch</code> at runtime.</li>
+  <li>Verify the event fires only on the <code>false → true</code> transition, not on <code>true → false</code>.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 3 — ScreenSaver with Idle Timeout</h4>
+<ol>
+  <li>Create a new Screen called <code>ScreenSaver</code> with a distinctive design.</li>
+  <li>In the project tree, locate or add a <strong>UISession</strong> object.</li>
+  <li>Configure the <strong>IdleTimeoutEvent</strong> on the UISession.</li>
+  <li>Set the timeout duration (e.g., 10 seconds for testing).</li>
+  <li>As the command, use <strong>Change Panel</strong> or <strong>Open Dialog</strong> to show the ScreenSaver screen.</li>
+  <li>Run the project — after 10 seconds of no interaction, the screensaver should appear.</li>
+</ol>
+</div>
+<div class="handson">
+<h4>Exercise 4 — Number Animation</h4>
+<ol>
+  <li>Create a numeric Model variable <code>TankLevel</code> (Float, range 0–100).</li>
+  <li>On a Screen, draw a <strong>Rectangle</strong> to represent a tank fill indicator.</li>
+  <li>Add a <strong>Number Animation</strong> on the rectangle's <code>Height</code> property, bound to <code>TankLevel</code>.</li>
+  <li>Configure the value range (0 → min height, 100 → max height).</li>
+  <li>Add a <strong>Slider</strong> bound to <code>TankLevel</code> to control the fill level at runtime.</li>
+  <li>Run the project — the rectangle should grow/shrink as you move the slider.</li>
+</ol>
+</div>
+</section>
+
+<div class="nav-footer">
+  <a href="m05-oop.html">← Module 5</a>
+  <a href="m07-data.html">Module 7 →</a>
+</div>
+</main></div>
+<div class="theme-toggle"><button onclick="setTheme('light')" aria-pressed="false">☀</button><button onclick="setTheme('auto')" aria-pressed="true">Auto</button><button onclick="setTheme('dark')" aria-pressed="false">☾</button></div>
+<script>function setTheme(t){document.documentElement.removeAttribute('data-theme');if(t!=='auto')document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.theme-toggle button').forEach(b=>b.setAttribute('aria-pressed','false'));event.target.setAttribute('aria-pressed','true');localStorage.setItem('theme',t);}(function(){var t=localStorage.getItem('theme');if(t&&t!=='auto')document.documentElement.setAttribute('data-theme',t);})();</script>
+</body></html>

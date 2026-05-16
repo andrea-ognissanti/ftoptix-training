@@ -1,0 +1,214 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>M11 – Project Deployment | FT Optix Training</title><link rel="stylesheet" href="report.css"/><link rel="stylesheet" href="training.css"/></head><body>
+<div class="page">
+<nav class="sidebar">
+  <div class="logo">FT <span>Optix</span> Training</div>
+  <a href="index.html">← Home</a>
+  <h2>This module</h2>
+  <a href="#emulator">Emulator</a>
+  <a href="#transfer-local">Transfer to Local Target</a>
+  <a href="#configure-target">Configure Target</a>
+  <a href="#transfer-ftra">Transfer via FTRA</a>
+  <a href="#execute-target">Execute on Target</a>
+  <a href="#deployment-options">Deployment Options</a>
+  <a href="#windows-service">Run as Windows Service</a>
+  <a href="#manual-transfer">Manual Transfer</a>
+  <a href="#hands-on">Hands-on</a>
+</nav>
+<main class="main">
+<div class="breadcrumb"><a href="index.html">Home</a> <span>›</span> Module 11</div>
+
+<h1>Module 11 – Project Deployment <span class="badge base">base</span></h1>
+<p class="lead">FT Optix supports multiple deployment methods — from running locally in the Emulator to transferring to OptixPanels and iPCs via network, FTRA, or manual export. This module covers every option and the settings that control encryption, source transfer, and optimization.</p>
+
+<!-- ──────────────────── Emulator ─────────────────────────────────────── -->
+<section id="emulator">
+<h2>Emulator</h2>
+<p>The Emulator executes the project directly from Studio for testing and development.</p>
+
+<table>
+  <thead><tr><th>Detail</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Emulator Folder</strong></td><td><code>%localappdata%\Rockwell Automation\FactoryTalk Optix\Emulator\</code></td></tr>
+    <tr><td><strong>Output Window</strong></td><td>Shows license tokens currently in use during emulation.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ──────────────────── Transfer to Local Target ─────────────────────── -->
+<section id="transfer-local">
+<h2>Transfer to Local Target</h2>
+<p>The target device must have <strong>Runtime Tools</strong> installed and the <strong>Update Server</strong> running.</p>
+
+<table>
+  <thead><tr><th>Target</th><th>Details</th></tr></thead>
+  <tbody>
+    <tr><td><strong>OptixPanel</strong></td><td>Runtime Tools pre-installed. Update Server runs as a service.</td></tr>
+    <tr><td><strong>iPC (Windows)</strong></td><td>Manual install required. Update Server configured as a service with auto startup.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Note:</strong> On OptixPanels, the UpdateServer is <strong>auto-upgraded</strong> by Studio when a newer version is detected. However, Studio cannot <strong>downgrade</strong> the UpdateServer.
+</div>
+
+<div class="callout warn">
+  <strong>Version requirement:</strong> The FT Optix version used in Studio must be the <strong>same or newer</strong> than the UpdateServer version on the target.
+</div>
+</section>
+
+<!-- ──────────────────── Configure Target ─────────────────────────────── -->
+<section id="configure-target">
+<h2>Configure Target</h2>
+
+<table>
+  <thead><tr><th>Setting</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Name</strong></td><td>A friendly name for the target device.</td></tr>
+    <tr><td><strong>IP Address</strong></td><td>Network address of the target device.</td></tr>
+    <tr><td><strong>Username</strong></td><td><strong>OptixPanel:</strong> System Manager admin user. <strong>iPC:</strong> Windows user with folder access rights.</td></tr>
+    <tr><td><strong>Destination Path</strong></td><td>Optional. Override the default deployment path on the target.</td></tr>
+  </tbody>
+</table>
+
+<p>After configuration, <strong>set the active path</strong> to the target and click <strong>Play</strong> to deploy.</p>
+</section>
+
+<!-- ──────────────────── Transfer via FTRA ────────────────────────────── -->
+<section id="transfer-ftra">
+<h2>Transfer via FTRA</h2>
+<p>If you are signed into <strong>FactoryTalk Hub</strong> with a <strong>FactoryTalk Remote Access</strong> domain, Studio lists FTRA-enabled devices in the target list.</p>
+<ul>
+  <li><strong>Activate VPN</strong> and transfer the project over the FTRA secure tunnel.</li>
+  <li><strong>Screen mirroring:</strong> Open FTRA to mirror the target's screen for remote monitoring and testing.</li>
+</ul>
+</section>
+
+<!-- ──────────────────── Execute on Target ────────────────────────────── -->
+<section id="execute-target">
+<h2>Execute on Target</h2>
+<p>After transfer, the application is launched by Studio on the target device.</p>
+
+<table>
+  <thead><tr><th>Target</th><th>Auto-start behavior</th></tr></thead>
+  <tbody>
+    <tr><td><strong>HMI (OptixPanel)</strong></td><td>Application auto-starts at HMI startup.</td></tr>
+    <tr><td><strong>iPC (Windows)</strong></td><td>Application auto-starts via a shortcut placed in <code>shell:startup</code>.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ──────────────────── Deployment Options ───────────────────────────── -->
+<section id="deployment-options">
+<h2>Deployment Options</h2>
+
+<h3>Encryption</h3>
+<p>Encryption uses a <strong>hardware-based key</strong> bound to the target device. The entire deployed application package (project YAML files, NetLogic assemblies, ProjectFiles assets) is encrypted on disk.</p>
+<ul>
+  <li>The encrypted application <strong>cannot be moved</strong> to a different PC/Panel — the key won't match.</li>
+  <li>Only the <strong>UpdateServer</strong> on the original target can decrypt and update the encrypted project.</li>
+  <li>Encryption protects intellectual property and prevents unauthorized inspection of project files.</li>
+</ul>
+
+<h3>Source Transfer</h3>
+<p>Source code can be deployed alongside the compiled application. This allows <strong>uploading the project back</strong> from the target later for editing.</p>
+
+<h3>Application Files Upload</h3>
+<p>Retentivity data, user databases, and other application files can be uploaded and transferred between environments.</p>
+
+<h3>Optimization</h3>
+<p>Moves unused imported tags to a <strong>binary repository</strong>, which improves startup time and reduces memory usage.</p>
+
+<div class="callout warn">
+  <strong>Warning:</strong> Do not enable tag optimization if the <strong>OPC-UA Server</strong> is configured to expose PLC tags. The optimized tags will no longer be accessible via OPC-UA.
+</div>
+
+<h3>Additional Parameters</h3>
+<table>
+  <thead><tr><th>Parameter</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Specific path on device</strong></td><td>Windows targets only — override the default deployment folder.</td></tr>
+    <tr><td><strong>Startup arguments</strong></td><td>For debugging purposes only. Pass custom arguments to the Runtime on launch.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ──────────────────── Run as Windows Service ───────────────────────── -->
+<section id="windows-service">
+<h2>Run as Windows Service</h2>
+<p>Configured during <strong>RuntimeTools setup</strong>. Applicable to <strong>Windows iPCs only</strong>.</p>
+
+<table>
+  <thead><tr><th>Feature</th><th>Supported</th></tr></thead>
+  <tbody>
+    <tr><td><strong>NativePresentationEngine</strong></td><td>❌ Not available in service mode.</td></tr>
+    <tr><td><strong>WebPresentationEngine</strong></td><td>✅ Fully supported.</td></tr>
+  </tbody>
+</table>
+
+<p>Use cases:</p>
+<ul>
+  <li><strong>Data gateway:</strong> Collect and forward data without a local display.</li>
+  <li><strong>Remote-only UI:</strong> Users connect via web browser from other devices.</li>
+</ul>
+</section>
+
+<!-- ──────────────────── Manual Transfer ──────────────────────────────── -->
+<section id="manual-transfer">
+<h2>Manual Transfer</h2>
+<p>Use <strong>"Export FactoryTalk Optix Application"</strong> to export a semi-compiled application to a folder.</p>
+
+<table>
+  <thead><tr><th>Detail</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Encryption</strong></td><td>Not available with manual export.</td></tr>
+    <tr><td><strong>Supported platforms</strong></td><td>OptixPanel, Windows x64, Ubuntu x64.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Note:</strong> Manual transfer is useful when the target is not network-accessible from Studio. Copy the exported folder to the device and run the application manually.
+</div>
+</section>
+
+<!-- ──────────────────────────── Hands-on ────────────────────────────── -->
+<section id="hands-on">
+<h2 class="handson">🛠 Hands-on Lab</h2>
+
+<div class="handson">
+<h4>Exercise 1 — Deploy to Emulator</h4>
+<ol>
+  <li>Run your project in the <strong>Emulator</strong>.</li>
+  <li>Open a web browser and connect to the <strong>Web UI</strong> (check the Output window for the URL).</li>
+  <li>Verify the project works correctly from the browser.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 2 — Encryption</h4>
+<ol>
+  <li>In the deployment options, enable <strong>Encryption</strong>.</li>
+  <li>Deploy the project to the Emulator.</li>
+  <li>Navigate to the Emulator folder and verify the application files are encrypted (YAML and assemblies are unreadable).</li>
+  <li>Try copying the encrypted application to a different location — confirm it fails to run.</li>
+</ol>
+</div>
+<div class="handson">
+<h4>Exercise 3 — Export FT Optix Application</h4>
+<ol>
+  <li>In Studio, go to <strong>File → Export</strong> and choose <strong>FT Optix Application (.optixz)</strong>.</li>
+  <li>Select the destination folder and export the project.</li>
+  <li>Copy the <code>.optixz</code> file to a different machine (or another folder).</li>
+  <li>Open FT Optix Studio on the target and import using <strong>File → Open → From Exported Application</strong>.</li>
+  <li>Verify the project opens correctly with all assets and NetLogic files intact.</li>
+</ol>
+</div>
+</section>
+
+<div class="nav-footer">
+  <a href="m10-opcua.html">← Module 10</a>
+  <a href="m12-localization.html">Module 12 →</a>
+</div>
+</main></div>
+<div class="theme-toggle"><button onclick="setTheme('light')" aria-pressed="false">☀</button><button onclick="setTheme('auto')" aria-pressed="true">Auto</button><button onclick="setTheme('dark')" aria-pressed="false">☾</button></div>
+<script>function setTheme(t){document.documentElement.removeAttribute('data-theme');if(t!=='auto')document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.theme-toggle button').forEach(b=>b.setAttribute('aria-pressed','false'));event.target.setAttribute('aria-pressed','true');localStorage.setItem('theme',t);}(function(){var t=localStorage.getItem('theme');if(t&&t!=='auto')document.documentElement.setAttribute('data-theme',t);})();</script>
+</body></html>

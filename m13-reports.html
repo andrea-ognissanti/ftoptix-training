@@ -1,0 +1,149 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>M13 – Reports | FT Optix Training</title><link rel="stylesheet" href="report.css"/><link rel="stylesheet" href="training.css"/></head><body>
+<div class="page">
+<nav class="sidebar">
+  <div class="logo">FT <span>Optix</span> Training</div>
+  <a href="index.html">← Home</a>
+  <h2>This module</h2>
+  <a href="#overview">Overview</a>
+  <a href="#components">Report Components</a>
+  <a href="#properties">Report Properties</a>
+  <a href="#sections">Section Types</a>
+  <a href="#generate">Generate a Report</a>
+  <a href="#tips">Tips &amp; Pitfalls</a>
+  <a href="#hands-on">Hands-on</a>
+</nav>
+<main class="main">
+<div class="breadcrumb"><a href="index.html">Home</a> <span>›</span> Module 13</div>
+
+<h1>Module 13 – Reports <span class="badge base">base</span></h1>
+<p class="lead">Design and generate <strong>PDF reports</strong> from your FT Optix project — alarm history, recipe printouts, batch reports, end-of-shift summaries — directly from Studio with no third-party tool.</p>
+
+<!-- ──────────────────── Overview ─────────────────────────────────────── -->
+<section id="overview">
+<h2>Overview</h2>
+<p>FT Optix includes a built-in <strong>Report engine</strong> that produces PDF documents from your project data. Reports are designed visually in Studio (similar to designing a Screen) and generated at runtime via a <code>Generate PDF</code> method.</p>
+
+<div class="callout">
+  <strong>Prerequisite:</strong> Reports that include a <strong>DataGrid</strong> need a <strong>DataStore</strong> (Embedded DB, ODBC, or InfluxDB) to query.
+</div>
+</section>
+
+<!-- ──────────────────── Components ───────────────────────────────────── -->
+<section id="components">
+<h2>Report Components</h2>
+<table>
+  <thead><tr><th>Component</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>StyleSheet</strong></td><td>Defines the visual style (fonts, colors, spacing) of the report.</td></tr>
+    <tr><td><strong>Header</strong></td><td>Appears at the top of each page. Configurable: <code>Visible</code>, <code>Height</code>.</td></tr>
+    <tr><td><strong>Sections</strong></td><td>The body of the report. Can contain Panels, DataGrids, and Page Breaks.</td></tr>
+    <tr><td><strong>Footer</strong></td><td>Appears at the bottom of each page. Configurable: <code>Visible</code>, <code>Height</code>.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ──────────────────── Properties ───────────────────────────────────── -->
+<section id="properties">
+<h2>Report Properties</h2>
+<ul>
+  <li><strong>Page size</strong> — A4, Letter, Legal, custom</li>
+  <li><strong>Orientation</strong> — Portrait / Landscape</li>
+  <li><strong>StyleSheet</strong> reference</li>
+  <li><strong>Margins</strong> — Top / Bottom / Left / Right</li>
+</ul>
+</section>
+
+<!-- ──────────────────── Sections ─────────────────────────────────────── -->
+<section id="sections">
+<h2>Section Types</h2>
+<table>
+  <thead><tr><th>Type</th><th>Description</th><th>Use case</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Panel</strong></td><td>Container for Label, Rectangle, Image. Used to display variable values, titles, logos.</td><td>Cover page, summary block, KPI snapshot</td></tr>
+    <tr><td><strong>DataGrid</strong></td><td>Table populated from a database query.</td><td>Alarm history, recipe parameters, audit log</td></tr>
+    <tr><td><strong>Page Break</strong></td><td>Forces a new page in the generated PDF.</td><td>Separating chapters of a multi-section report</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warn">
+  <strong>Performance note:</strong> A DataGrid bound to a large query (10,000+ rows) can take several seconds to render. Use SQL <code>WHERE</code> filters and date-range parameters to limit rows.
+</div>
+</section>
+
+<!-- ──────────────────── Generate ─────────────────────────────────────── -->
+<section id="generate">
+<h2>Generate a Report</h2>
+<table>
+  <thead><tr><th>Parameter</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Method</strong></td><td><code>Generate PDF</code> — invoked from a Button MouseClick command, or from NetLogic.</td></tr>
+    <tr><td><strong>Output Path</strong></td><td>File path where the PDF will be saved. On OptixPanel use a writable mount; on iPC any local path.</td></tr>
+    <tr><td><strong>Locale Id</strong></td><td>Optional — generate the report in a specific language (overrides session locale).</td></tr>
+  </tbody>
+</table>
+
+<h3>From NetLogic</h3>
+<pre><code class="language-csharp">var report = Project.Current.Get&lt;Report&gt;("UI/Reports/AlarmReport");
+report.GeneratePDF($@"C:\OptixReports\alarms_{DateTime.Now:yyyyMMdd_HHmmss}.pdf");</code></pre>
+</section>
+
+<!-- ──────────────────── Tips ─────────────────────────────────────────── -->
+<section id="tips">
+<h2>Tips &amp; Pitfalls</h2>
+<ul>
+  <li>Reports inherit from a <strong>StyleSheet</strong> — define one StyleSheet per report family (Operator, Maintenance, Audit) for visual consistency.</li>
+  <li>Use <strong>Aliases</strong> on the Report (or its panels) to feed parameters at runtime (e.g., date range, recipe ID).</li>
+  <li>Header/Footer can show <strong>page number</strong> via system variables — useful for multi-page audit trails.</li>
+  <li>For very long DataGrids that span pages, configure the <strong>Page Break</strong> behavior to repeat header rows.</li>
+  <li>Generated PDFs are <strong>not signed</strong> by default — combine with Audit Signing (M09) for 21 CFR Part 11 traceability.</li>
+</ul>
+</section>
+
+<!-- ──────────────────────────── Hands-on ────────────────────────────── -->
+<section id="hands-on">
+<h2 class="handson">🛠 Hands-on Lab</h2>
+
+<div class="handson">
+<h4>Exercise 1 — Simple Report</h4>
+<ol>
+  <li>Create a new <strong>Report</strong> object in the project.</li>
+  <li>Add a <strong>Header</strong> with a title label and company logo.</li>
+  <li>Add a <strong>Panel</strong> section showing 3–4 current variable values (e.g., shift number, operator, machine state).</li>
+  <li>Add a <strong>Footer</strong> with the date and page number.</li>
+  <li>Add a <strong>Button</strong> on a Screen that calls <code>Generate PDF</code> with a fixed output path.</li>
+  <li>Run the project, click the button, and open the generated PDF.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 2 — Alarm History Report with DataGrid</h4>
+<ol>
+  <li>Reuse the EmbeddedDatabase + EventLogger from Module 8 (Alarms).</li>
+  <li>Create a new <strong>Report</strong> with a Header, a DataGrid section, and a Footer.</li>
+  <li>Bind the DataGrid to the alarm history table with a SQL query like:<br>
+      <code>SELECT Time, Source, Severity, Message FROM Alarms WHERE Time &gt;= ? ORDER BY Time DESC</code></li>
+  <li>Use an <strong>Alias</strong> on the report to parameterize the start date.</li>
+  <li>Add a button that sets the alias and calls <code>Generate PDF</code>.</li>
+  <li>Generate the report for the last 24 hours and verify entries appear correctly.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 3 — Multi-language Report</h4>
+<ol>
+  <li>Take the report from Exercise 1 and replace static labels with <strong>LocalizedText</strong> keys.</li>
+  <li>Add translations in the Translation Editor (e.g., English and Italian).</li>
+  <li>Generate the report twice, passing different <code>LocaleId</code> values to <code>Generate PDF</code>.</li>
+  <li>Verify the headers, labels, and date formats reflect the chosen locale.</li>
+</ol>
+</div>
+</section>
+
+<div class="nav-footer">
+  <a href="m12-localization.html">← Module 12</a>
+  <a href="m14-version-control.html">Module 14 →</a>
+</div>
+</main></div>
+<div class="theme-toggle"><button onclick="setTheme('light')" aria-pressed="false">☀</button><button onclick="setTheme('auto')" aria-pressed="true">Auto</button><button onclick="setTheme('dark')" aria-pressed="false">☾</button></div>
+<script>function setTheme(t){document.documentElement.removeAttribute('data-theme');if(t!=='auto')document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.theme-toggle button').forEach(b=>b.setAttribute('aria-pressed','false'));event.target.setAttribute('aria-pressed','true');localStorage.setItem('theme',t);}(function(){var t=localStorage.getItem('theme');if(t&&t!=='auto')document.documentElement.setAttribute('data-theme',t);})();</script>
+</body></html>

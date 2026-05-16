@@ -1,0 +1,354 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>M18 – Performance &amp; Best Practices | FT Optix Training</title><link rel="stylesheet" href="report.css"/><link rel="stylesheet" href="training.css"/></head><body>
+<div class="page">
+<nav class="sidebar">
+  <div class="logo">FT <span>Optix</span> Training</div>
+  <a href="index.html">← Home</a>
+  <h2>This module</h2>
+  <a href="#philosophy">Philosophy</a>
+  <a href="#project-setup">Project Setup &amp; Naming</a>
+  <a href="#node-count">Node Count &amp; Model Complexity</a>
+  <a href="#ui-objects">UI Object Best Practices</a>
+  <a href="#ui-performance">UI Performance</a>
+  <a href="#datalogger">DataLogger Optimization</a>
+  <a href="#opcua-scaling">OPC-UA Scaling</a>
+  <a href="#netlogic-memory">NetLogic Memory Management</a>
+  <a href="#libraries">Library Design</a>
+  <a href="#db-retention">Database Growth &amp; Retention</a>
+  <a href="#deployment">Deployment Patterns</a>
+  <a href="#hands-on">Hands-on</a>
+</nav>
+<main class="main">
+<div class="breadcrumb"><a href="index.html">Home</a> <span>›</span> Module 18</div>
+
+<h1>Module 18 – Performance &amp; Best Practices <span class="badge adv">advanced</span></h1>
+<p class="lead">Apply battle-tested patterns that keep projects fast, maintainable, and scalable. This module distills the official Best Practices guide and field experience into actionable rules — with the trade-offs spelled out.</p>
+
+<div class="callout">
+  <strong>Source:</strong> Most rules in this module are aligned with the official <em>FactoryTalk Optix Best Practices</em> documentation, with annotations from real-world projects.
+</div>
+
+<!-- ──────────────────── Philosophy ───────────────────────────────────── -->
+<section id="philosophy">
+<h2>Philosophy</h2>
+<ol>
+  <li><strong>Measure, don't guess.</strong> Use the Performance Analyzer (M17) before optimizing.</li>
+  <li><strong>Optimize the slowest path.</strong> A 50% improvement on the bottleneck dwarfs a 90% improvement on a fast path.</li>
+  <li><strong>Consistency beats cleverness.</strong> A predictable, conventional project is easier to maintain than a "clever" one.</li>
+  <li><strong>Design for change.</strong> Customer requirements shift — modular projects survive, monolithic ones get rewritten.</li>
+</ol>
+</section>
+
+<!-- ──────────────────── Project Setup ────────────────────────────────── -->
+<section id="project-setup">
+<h2>Project Setup &amp; Naming</h2>
+
+<h3>Project naming</h3>
+<ul>
+  <li>Use <strong>PascalCase</strong> for project names (no spaces, no special chars).</li>
+  <li>Match the Git repo name exactly.</li>
+  <li>Include a customer/site code if you maintain many projects: <code>AcmeBoilerHMI</code>, <code>SiteA_Filler01</code>.</li>
+</ul>
+
+<h3>Folder structure</h3>
+<ul>
+  <li>Group by <strong>function</strong>, not by widget type. Prefer <code>Boiler/</code>, <code>Conveyor/</code> over <code>Buttons/</code>, <code>Labels/</code>.</li>
+  <li>Keep <code>Types/</code> well organized — one folder per logical domain (Equipment, UI, Reports, Recipes).</li>
+  <li>Put NetLogic in dedicated <code>NetLogic/</code> folders — never mix runtime and design-time logics in the same folder.</li>
+</ul>
+
+<h3>Modular design</h3>
+<ul>
+  <li>Build a <strong>MotorType</strong> once and instance it 50 times — never copy-paste 50 motor definitions.</li>
+  <li>Use <strong>Aliases</strong> (M05) so a single Widget Type can adapt to 100 different instances.</li>
+  <li>Keep <strong>Screens thin</strong> — they should mostly be PanelLoaders pointing at reusable Panels.</li>
+</ul>
+</section>
+
+<!-- ──────────────────── Node count ───────────────────────────────────── -->
+<section id="node-count">
+<h2>Node Count &amp; Model Complexity</h2>
+<p>FT Optix performance scales with the <strong>number of nodes</strong> loaded at runtime. Every variable, widget, alias, and converter is a node.</p>
+
+<h3>Reduce nodes</h3>
+<ul>
+  <li><strong>Optimize Types</strong>: a Type with 50 properties costs 50 nodes per instance. Push optional/derived properties out of the base Type.</li>
+  <li>Avoid <strong>redundant DynamicLinks</strong> — if a value never changes, hard-code it instead of binding.</li>
+  <li>Avoid <strong>over-decoration</strong>: not every Rectangle needs a custom Style and 5 animations.</li>
+  <li>Use <strong>aliases</strong> instead of duplicate variables when the data lives elsewhere.</li>
+</ul>
+
+<h3>Heuristics</h3>
+<table>
+  <thead><tr><th>Project size</th><th>Approx node count</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Small (single machine HMI)</td><td>≤ 5,000</td><td>Loads instantly on most hardware</td></tr>
+    <tr><td>Medium (multi-area HMI)</td><td>5,000 – 25,000</td><td>Pay attention to startup time, screen open time</td></tr>
+    <tr><td>Large (plant-wide)</td><td>25,000 – 100,000</td><td>Modular loading critical; profile regularly</td></tr>
+    <tr><td>Very large</td><td>&gt; 100,000</td><td>Consider splitting into multiple Optix applications connected via OPC-UA</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ──────────────────── UI Objects ───────────────────────────────────── -->
+<section id="ui-objects">
+<h2>UI Object Best Practices</h2>
+
+<h3>Naming</h3>
+<ul>
+  <li>Use <strong>concise, function-describing names</strong>: <code>StartAction</code>, not <code>btnStart</code>.</li>
+  <li>Avoid Hungarian prefixes (<code>btn</code>, <code>lbl</code>, <code>txt</code>).</li>
+  <li>Avoid generic names like <code>Object1</code>, <code>Element2</code>.</li>
+</ul>
+
+<h3>Grouping &amp; hierarchy</h3>
+<ul>
+  <li>Organize by function (Header / Body / Footer / Sidebar).</li>
+  <li>Use nested hierarchies for scalability — but don't go deeper than 4–5 levels (debugging gets hard).</li>
+  <li>Reduce design-time-only DynamicLinks to keep the runtime tree clean.</li>
+</ul>
+
+<h3>Consistency</h3>
+<ul>
+  <li>One unified theme for colors, fonts, borders.</li>
+  <li>Align elements to a grid — operators perceive misalignment instantly.</li>
+  <li>Reuse Types and global Styles instead of one-off styling.</li>
+</ul>
+
+<h3>Spacing — the 8-pixel rule</h3>
+<p>Keep margins and spacing in increments of 8 (8, 16, 24, 32, 40, ...). This produces visually balanced layouts and matches modern design systems.</p>
+</section>
+
+<!-- ──────────────────── UI Performance ───────────────────────────────── -->
+<section id="ui-performance">
+<h2>UI Performance</h2>
+<ul>
+  <li><strong>Avoid heavy bitmaps</strong> — prefer <strong>SVG</strong> for icons and logos. SVGs scale and render faster than large PNGs.</li>
+  <li>For raster images, use the <strong>actual display size</strong> — don't load a 4K image to display it at 200×200.</li>
+  <li><strong>Reuse Panels</strong> via PanelLoader instead of duplicating the same content on multiple Screens.</li>
+  <li>Heavy Screens: defer loading via PanelLoader on a tab (load only when the user opens it).</li>
+  <li>Animate only what users see — animations on hidden Screens still consume CPU.</li>
+  <li>The <strong>size Auto</strong> feature is convenient but more expensive than fixed sizes — use fixed sizes in tight grids.</li>
+</ul>
+
+<div class="callout">
+  <strong>Trend:</strong> A Trend with 10 pens × 10,000 points is fine. A Trend with 50 pens × 100,000 points will tank the frame rate. Limit visible time range and consider down-sampling.
+</div>
+</section>
+
+<!-- ──────────────────── DataLogger ───────────────────────────────────── -->
+<section id="datalogger">
+<h2>DataLogger Optimization</h2>
+
+<h3>Sampling strategy</h3>
+<ul>
+  <li><strong>Periodic</strong>: simple, predictable storage growth. Best for slow signals (temperature, level).</li>
+  <li><strong>OnChange + Deadband</strong>: reduces storage for noisy signals. Set a sensible deadband (e.g., ±0.5°C for temperature).</li>
+  <li><strong>Manual</strong> (NetLogic-driven): most flexible, log only on meaningful events (recipe complete, batch end, alarm).</li>
+</ul>
+
+<h3>Storage tips</h3>
+<ul>
+  <li>Estimate growth: <em>tags × rate × bytes-per-record</em>. 100 tags × 1Hz × 50 bytes = 5 KB/s = ~430 MB/day.</li>
+  <li>Add <strong>indexes</strong> on the timestamp column for fast time-range queries.</li>
+  <li>Schedule a periodic <strong>archive/purge</strong> job (NetLogic + PeriodicTask) to keep DB size bounded.</li>
+  <li>For very high-rate signals (≥ 100 Hz), use <strong>InfluxDB</strong> (time-series-optimized) instead of SQLite.</li>
+</ul>
+</section>
+
+<!-- ──────────────────── OPC-UA Scaling ───────────────────────────────── -->
+<section id="opcua-scaling">
+<h2>OPC-UA Scaling</h2>
+
+<h3>Subscription rates</h3>
+<ul>
+  <li>Group tags by <strong>required refresh rate</strong>. Don't ask for 100ms updates on a once-an-hour signal.</li>
+  <li>Slow signals (status, setpoints): 1000–5000 ms.</li>
+  <li>Fast signals (analog process values for trends): 100–500 ms.</li>
+  <li>Critical signals (interlocks, alarms): 50–100 ms — but verify the PLC and network can sustain the rate.</li>
+</ul>
+
+<h3>Subscription size</h3>
+<ul>
+  <li>Multiple smaller subscriptions (by group) are easier to debug than one giant one.</li>
+  <li>Each subscription has overhead — don't create 1000 subscriptions of 1 tag each.</li>
+  <li>Sweet spot: 50–500 tags per subscription, depending on rate.</li>
+</ul>
+
+<h3>Server side</h3>
+<ul>
+  <li>Limit <strong>Nodes to Publish</strong> — every published node has a memory and serialization cost.</li>
+  <li>Set realistic <strong>min sampling rate</strong> on the server — clients can't go faster than this.</li>
+  <li>Cap <strong>concurrent client sessions</strong> based on your token license size.</li>
+</ul>
+</section>
+
+<!-- ──────────────────── NetLogic Memory ──────────────────────────────── -->
+<section id="netlogic-memory">
+<h2>NetLogic Memory Management</h2>
+
+<h3>Always dispose what you create</h3>
+<pre><code class="language-csharp">private IDisposable handler;
+
+public override void Start() {
+    var var = LogicObject.Owner.Get&lt;IUAVariable&gt;("MyVar");
+    handler = var.VariableChange += OnVariableChange;
+}
+
+public override void Stop() {
+    handler?.Dispose();   // CRITICAL — without this, the runtime leaks
+}</code></pre>
+
+<h3>Common leak sources</h3>
+<ul>
+  <li>Event handlers attached in <code>Start()</code> but never detached in <code>Stop()</code>.</li>
+  <li>Long-running <code>PeriodicTask</code>s that hold references to UI objects.</li>
+  <li>Static fields that grow without bound (e.g., a <code>List&lt;LogEntry&gt;</code> at class scope).</li>
+  <li>Subscriptions to OPC-UA variables not unsubscribed at <code>Stop()</code>.</li>
+</ul>
+
+<h3>Async/await</h3>
+<ul>
+  <li>Use <code>async</code>/<code>await</code> for I/O (DB queries, REST calls) to keep the UI responsive.</li>
+  <li>Pass a <code>CancellationToken</code> from <code>Stop()</code> to abort long-running operations cleanly.</li>
+  <li>Avoid <code>Task.Run</code> for CPU work — the runtime has its own task scheduling.</li>
+</ul>
+</section>
+
+<!-- ──────────────────── Libraries ────────────────────────────────────── -->
+<section id="libraries">
+<h2>Library Design Best Practices</h2>
+
+<h3>Versioning</h3>
+<ul>
+  <li>Use <strong>semantic versioning</strong>: MAJOR.MINOR.PATCH (e.g., <code>1.2.3</code>).</li>
+  <li>MAJOR bump = breaking changes (renamed/removed Types or properties).</li>
+  <li>Pin libraries to specific versions in consumer projects, not <code>HEAD</code>.</li>
+</ul>
+
+<h3>API surface</h3>
+<ul>
+  <li>Keep the <strong>public API minimal</strong>. Mark internal helpers as private.</li>
+  <li>Document each public Type with a description and an example use.</li>
+  <li>Provide <strong>example projects</strong> demonstrating typical usage.</li>
+</ul>
+
+<h3>Dependencies</h3>
+<ul>
+  <li>Minimize external dependencies — every dep is a future version-conflict risk.</li>
+  <li>If a library uses NuGet packages, list them in the README with required versions.</li>
+  <li>Test the library against the lowest supported FT Optix version, not just the latest.</li>
+</ul>
+
+<h3>Compatibility</h3>
+<ul>
+  <li>State the <strong>minimum FT Optix version</strong> in the library description.</li>
+  <li>State which <strong>runtime targets</strong> are supported (Windows, Linux, OptixPanel Compact/Standard).</li>
+</ul>
+</section>
+
+<!-- ──────────────────── DB Retention ─────────────────────────────────── -->
+<section id="db-retention">
+<h2>Database Growth &amp; Retention</h2>
+
+<h3>Plan capacity from day one</h3>
+<ul>
+  <li>Estimate per-table growth based on logger rates and event volumes.</li>
+  <li>Multiply by retention period (90 days? 1 year? 5 years for regulated industries?).</li>
+  <li>Compare against runtime device storage — embedded panels often have ≤ 32 GB total.</li>
+</ul>
+
+<h3>Retention strategies</h3>
+<ul>
+  <li><strong>Time-based purge</strong>: delete records older than N days. Simple, predictable.</li>
+  <li><strong>Size-based rotation</strong>: keep DB under N MB, delete oldest first.</li>
+  <li><strong>Archive then purge</strong>: export old records to CSV/Parquet on a network share, then delete from the live DB.</li>
+  <li>Use <strong>Store and Forward</strong> on remote DBs to survive network outages.</li>
+</ul>
+
+<h3>Indexes</h3>
+<ul>
+  <li>Add an index on the timestamp column of every logger table — without it, queries scan the full table.</li>
+  <li>Add composite indexes for frequent multi-column WHERE clauses (e.g., <code>(Source, Time)</code>).</li>
+  <li>Don't over-index — every index slows INSERTs and consumes space.</li>
+</ul>
+</section>
+
+<!-- ──────────────────── Deployment ───────────────────────────────────── -->
+<section id="deployment">
+<h2>Deployment Patterns</h2>
+
+<table>
+  <thead><tr><th>Pattern</th><th>When to use</th><th>Trade-offs</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Single OptixPanel HMI</strong></td><td>One operator, one machine</td><td>Simplest. No redundancy.</td></tr>
+    <tr><td><strong>iPC + Web UI</strong></td><td>Multiple operators (tablets, mobile)</td><td>Centralized data. Browser version compatibility.</td></tr>
+    <tr><td><strong>Edge + Cloud (MQTT)</strong></td><td>Plant-wide aggregation, IT/OT integration</td><td>More moving parts; needs broker reliability.</td></tr>
+    <tr><td><strong>Redundant servers (active/standby)</strong></td><td>Critical processes (24/7 production)</td><td>Requires custom failover logic; significantly higher cost.</td></tr>
+    <tr><td><strong>Docker containers</strong></td><td>DevOps-driven IT environments, reproducible deployments</td><td>Linux only; no NativeUI; adds container ops overhead.</td></tr>
+  </tbody>
+</table>
+
+<h3>Pre-deployment checklist</h3>
+<ul>
+  <li>Run the <strong>Project Diagnostic Tool</strong> (M17) and resolve all warnings.</li>
+  <li>Run the <strong>Performance Analyzer</strong> on the slowest screens.</li>
+  <li>Verify license tokens cover all enabled features.</li>
+  <li>Test the <strong>backup/restore</strong> procedure end-to-end.</li>
+  <li>Document the deployment (URLs, ports, credentials) in a runbook.</li>
+  <li>Tag the Git release.</li>
+</ul>
+</section>
+
+<!-- ──────────────────────────── Hands-on ────────────────────────────── -->
+<section id="hands-on">
+<h2 class="handson">🛠 Hands-on Lab</h2>
+
+<div class="handson">
+<h4>Exercise 1 — Audit Project Naming &amp; Structure</h4>
+<ol>
+  <li>Open one of your existing projects.</li>
+  <li>List all UI objects with names like <code>btn1</code>, <code>Object1</code>, etc.</li>
+  <li>Rename them following the function-describing convention.</li>
+  <li>Reorganize one folder by function rather than by widget type.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 2 — Reduce Node Count</h4>
+<ol>
+  <li>Pick the heaviest Type in your project (highest property count).</li>
+  <li>Identify properties that aren't used by every instance.</li>
+  <li>Move them out into a separate, optional companion Type.</li>
+  <li>Count the node reduction across all instances.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 3 — Estimate DB Growth</h4>
+<ol>
+  <li>List your DataLoggers and their sampling rates.</li>
+  <li>Calculate estimated daily and yearly growth.</li>
+  <li>Compare against the target device storage.</li>
+  <li>Implement a NetLogic + PeriodicTask that purges records older than 90 days.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 4 — NetLogic Disposal Audit</h4>
+<ol>
+  <li>Open every Runtime NetLogic in your project.</li>
+  <li>For each one, verify <code>Stop()</code> disposes everything that <code>Start()</code> created.</li>
+  <li>Add missing <code>Dispose()</code> calls.</li>
+  <li>Profile memory usage before and after a 1-hour run to confirm leaks are gone.</li>
+</ol>
+</div>
+</section>
+
+<div class="nav-footer">
+  <a href="m17-troubleshooting.html">← Module 17</a>
+  <a href="m19-appendix.html">Module 19 →</a>
+</div>
+</main></div>
+<div class="theme-toggle"><button onclick="setTheme('light')" aria-pressed="false">☀</button><button onclick="setTheme('auto')" aria-pressed="true">Auto</button><button onclick="setTheme('dark')" aria-pressed="false">☾</button></div>
+<script>function setTheme(t){document.documentElement.removeAttribute('data-theme');if(t!=='auto')document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.theme-toggle button').forEach(b=>b.setAttribute('aria-pressed','false'));event.target.setAttribute('aria-pressed','true');localStorage.setItem('theme',t);}(function(){var t=localStorage.getItem('theme');if(t&&t!=='auto')document.documentElement.setAttribute('data-theme',t);})();</script>
+</body></html>
