@@ -88,6 +88,10 @@ SpinBox = 3  →  Variable3</code></pre>
 <div class="callout">
   <strong>Tip:</strong> Indexing is a powerful way to build data-driven UIs — a single widget can display data from an arbitrary number of variables without duplication.
 </div>
+
+<div class="callout warn">
+  <strong>⚠️ Refactoring limitation:</strong> Once a Dynamic Link path uses indexing (e.g. <code>Variable{0}</code>), FT Optix can no longer automatically refactor that link. If you move or rename a variable referenced by an indexed path, the IDE won't update it — you must fix it manually. Keep this in mind when reorganizing your Model.
+</div>
 </section>
 
 <!-- ──────────────────────────── Converters ───────────────────────────── -->

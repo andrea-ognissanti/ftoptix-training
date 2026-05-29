@@ -194,6 +194,10 @@ ComboBox = 3  →  Alias resolves to Model/Motor3</code></pre>
 <div class="callout">
   <strong>Key advantage:</strong> Alias indexing combined with a ComboBox or Switch gives you a data browser with <em>one widget and zero code</em>.
 </div>
+
+<div class="callout warn">
+  <strong>⚠️ Refactoring limitation:</strong> When an alias path uses indexing (e.g. <code>Model/Motor{0}</code>), FT Optix cannot automatically update that path if you move or rename the target nodes. The IDE's refactor feature only works on fully resolved paths — indexed (formatted) paths must be updated manually. Plan your Model structure before using indexed aliases.
+</div>
 </section>
 
 <!-- ──────────────────── Set Aliases at Runtime ───────────────────────── -->
