@@ -114,9 +114,12 @@ Scaled: 0 – 100   (HMI percentage)</code></pre>
 
   <div class="card">
     <h4>Key-Value Converter</h4>
-    <p>Maps discrete input values to output values using a <strong>table of key-value pairs</strong>. Useful for converting numeric codes to display strings or colors.</p>
+    <p>Maps discrete input values to output values using a <strong>table of key-value pairs</strong>. Useful for converting numeric codes to display strings or colors. Open the mapping table with the <strong>Configure icon</strong> next to the converter in the Advanced editor.</p>
     <div class="callout ok">
       <strong>Good to know:</strong> The key-value table can be <strong>exported to CSV</strong> and <strong>imported back</strong> using a Template Library script — great for managing large mapping tables.
+    </div>
+    <div class="callout warn">
+      <strong>Two gotchas:</strong> (1) <strong>Ranges are not supported</strong> — you cannot enter <code>0-3</code> as a Key; every key must be a single discrete value. (2) The <strong>first row</strong> of the table acts as the <strong>"else" / default case</strong>: if the source value matches no key, the output of the first row is used.
     </div>
   </div>
 
@@ -133,7 +136,8 @@ Scaled: 0 – 100   (HMI percentage)</code></pre>
 
   <div class="card">
     <h4>Expression Evaluator</h4>
-    <p>Performs <strong>arithmetic calculations</strong> using one or more input values. Write expressions like <code>{0} * 2 + {1}</code> where each placeholder maps to a different source variable.</p>
+    <p>Performs <strong>arithmetic and boolean calculations</strong> using one or more input values. Write expressions like <code>{0} * 2 + {1}</code> where each placeholder maps to a different source variable.</p>
+    <p>Placeholders can be either <strong>numbers</strong> <code>{0}</code>, <code>{1}</code>… or a <strong>named string</strong> <code>{#name}</code> — the named form makes long expressions easier to read. Each placeholder gets its own Dynamic Link field. Braces must be correctly opened/closed or the converter does not evaluate.</p>
   </div>
 
   <div class="card">

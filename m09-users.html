@@ -11,6 +11,7 @@
   <a href="#login-runtime">Login at Runtime</a>
   <a href="#logout-runtime">Logout at Runtime</a>
   <a href="#user-editor-runtime">User Editor at Runtime</a>
+  <a href="#audit-signing">Audit Signing &amp; 21 CFR Part 11</a>
   <a href="#hands-on">Hands-on</a>
 </nav>
 <main class="main">
@@ -183,6 +184,44 @@ Result: Button2 is enabled ONLY when the logged-in user belongs to the "Admins" 
 </div>
 </section>
 
+<!-- ────────────────── Audit Signing & 21 CFR Part 11 ────────────── -->
+<section id="audit-signing">
+<h2>Audit Signing &amp; 21 CFR Part 11</h2>
+<p><strong>21 CFR Part 11</strong> is the FDA regulation that defines the criteria for trustworthy <strong>electronic records</strong> (Subpart B) and <strong>electronic signatures</strong> (Subpart C). FT Optix supports it through <strong>access controls</strong> (unique IDs, role-based permissions, password policy), <strong>audit trails</strong> (time-stamped who-did-what records), and <strong>data security</strong>. Audit Signing forces users to provide an electronic signature to confirm critical or sensitive operations.</p>
+
+<h3>Electronic signature workflows</h3>
+<table>
+  <thead><tr><th>Workflow</th><th>Requires</th><th>Typical use</th></tr></thead>
+  <tbody>
+    <tr><td><strong>ConfirmWorkflow</strong></td><td>The user selects <strong>Confirm</strong> (no re-authentication).</td><td>Acknowledge a change summary.</td></tr>
+    <tr><td><strong>SignWorkflow</strong></td><td>The user <strong>authenticates</strong> (credentials) and selects Confirm.</td><td>Single-signature approval of a critical action.</td></tr>
+    <tr><td><strong>DoubleSignWorkflow</strong></td><td><strong>Two users</strong> authenticate and select Confirm.</td><td>Operator + supervisor approval of a critical parameter change.</td></tr>
+  </tbody>
+</table>
+<p>All workflows let the user add optional notes, which are recorded in the audit trail.</p>
+
+<h3>Setup</h3>
+<ol>
+  <li>From the <strong>Template Libraries</strong>, search for <strong>Signing Workflows</strong> and drag the component onto the project. A <code>SigningWorkflow</code> folder is created, containing <code>AuditDialogBox</code> (type), <code>SigningController</code>, and a pre-configured <code>SigningEventLogger</code>.</li>
+  <li>On <code>AuditDialogBox</code>, dynamic-link the <strong>Users</strong> property to <em>ProjectName &gt; Security &gt; Users</em>.</li>
+  <li>On <code>SigningController</code>, set the default workflow type and the users/groups allowed to sign and double-sign.</li>
+  <li>On any variable, add an <strong>AuditSigning Signature</strong> (Properties pane → <strong>+</strong>) to trigger a workflow when that variable's value changes.</li>
+</ol>
+
+<table>
+  <thead><tr><th>Object</th><th>Role</th></tr></thead>
+  <tbody>
+    <tr><td><strong>SigningController</strong></td><td>Defines the <em>default</em> signature settings (DefaultWorkflowType, users/groups allowed to Sign and Double Sign).</td></tr>
+    <tr><td><strong>AuditSigning Signature</strong></td><td>Attached to a variable; triggers a workflow on value change. Its configuration <strong>overrides</strong> the SigningController default for that variable.</td></tr>
+    <tr><td><strong>SigningEventLogger</strong></td><td>Pre-configured Event Logger that records each signing event (configurable fields) for the audit trail.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warn">
+  <strong>Override rule:</strong> when a variable has its own <code>AuditSigning</code> Signature, that variable-specific configuration takes precedence over the <code>SigningController</code> default — it does not raise an error and does not disable the workflow.
+</div>
+</section>
+
 <!-- ──────────────────────────── Hands-on ────────────────────────────── -->
 <section id="hands-on">
 <h2 class="handson">🛠 Hands-on Lab</h2>
@@ -225,6 +264,16 @@ Result: Button2 is enabled ONLY when the logged-in user belongs to the "Admins" 
   <li>Run the project and log in as <code>Admin1</code>.</li>
   <li>Wait for the idle timeout — verify the session returns to the Anonymous user.</li>
   <li>Confirm that the UI security updates accordingly (AdminButton disabled again).</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 5 — Audit Signing (21 CFR Part 11)</h4>
+<ol>
+  <li>From the Template Libraries, import <strong>Signing Workflows</strong>.</li>
+  <li>On <code>AuditDialogBox</code>, dynamic-link the <strong>Users</strong> property to the project <code>Security/Users</code> folder.</li>
+  <li>Add an <strong>AuditSigning Signature</strong> to <code>Variable1</code> with workflow <strong>ConfirmWorkflow</strong>, to <code>Variable2</code> with <strong>SignWorkflow</strong>, and to <code>Variable3</code> with <strong>DoubleSignWorkflow</strong>.</li>
+  <li>Drop the <code>SigningEventLogger</code> onto a DataGrid on the screen, run the Emulator, change each variable and complete its workflow, then Refresh to see the audit records.</li>
 </ol>
 </div>
 </section>

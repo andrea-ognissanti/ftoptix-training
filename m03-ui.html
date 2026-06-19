@@ -97,12 +97,17 @@
 <table>
   <thead><tr><th>Property</th><th>Description</th></tr></thead>
   <tbody>
-    <tr><td><strong>Width / Height</strong></td><td>Window dimensions in pixels.</td></tr>
-    <tr><td><strong>Full Screen</strong></td><td>When enabled, the UI fills the screen resolution and the title bar is hidden.</td></tr>
+    <tr><td><strong>X / Y</strong></td><td>Horizontal / vertical placement of the window on the desktop. Ignored when Full Screen is on.</td></tr>
+    <tr><td><strong>Width / Height</strong></td><td>Window dimensions in pixels. Set to <strong>Auto</strong> to size the window to its child objects.</td></tr>
+    <tr><td><strong>Full Screen</strong></td><td>When enabled, the UI fills the screen resolution and the title bar is hidden (X/Y ignored).</td></tr>
     <tr><td><strong>Always on Top</strong></td><td>Keeps the HMI window above all other applications.</td></tr>
     <tr><td><strong>Caption</strong></td><td>Text displayed in the window title bar (when not in full-screen mode).</td></tr>
   </tbody>
 </table>
+
+<div class="callout">
+  <strong>Web Presentation Engine:</strong> the browser-based engine <strong>ignores</strong> <code>X</code>, <code>Y</code>, and <code>Always on Top</code> — these only apply to the native (desktop) presentation engine.
+</div>
 
 <div class="callout warn">
   <strong>Important:</strong> A FactoryTalk Optix application is <strong>single-window</strong>. Switching between pages only changes the content inside the window (by swapping containers); it does <strong>not</strong> open or close additional windows.
@@ -211,6 +216,8 @@
     <ul>
       <li>Column/row definitions separated by <strong>semicolons</strong>.</li>
       <li>Example: <code>1fr;2fr;3fr</code> creates three columns where the third is 3× the first.</li>
+      <li>You can <strong>mix fixed and frame units</strong>: <code>100;2fr;1fr</code> → first column is 100&nbsp;px, the remaining space is split 2/3 and 1/3. Stretching the grid keeps the 100&nbsp;px fixed while the <code>fr</code> columns grow/shrink.</li>
+      <li>If you define <strong>only columns</strong>, Studio auto-defines the rows (and vice-versa).</li>
       <li>Edit visually via the <strong>pencil button</strong> in the IDE.</li>
     </ul>
     <details>
@@ -255,6 +262,10 @@ Rows:    1fr;1fr;1fr
     <tr><td><strong>Scroll Axes</strong></td><td>Which axes can be scrolled: <code>X</code>, <code>Y</code>, or <code>Both</code>.</td></tr>
   </tbody>
 </table>
+
+<div class="callout">
+  <strong>Tip — wrapped content inside a ScrollView:</strong> when nesting a <strong>Horizontal Layout</strong> with <code>Wrap = True</code> inside a ScrollView, set the layout's <strong>Height</strong> to <code>Auto</code> so it grows with the wrapped rows. If the editor won't accept <code>Auto</code>, enter <code>-1</code> as the Height value.
+</div>
 </section>
 
 <!-- ─────────────────────── Dropdown Button ──────────────────────────── -->

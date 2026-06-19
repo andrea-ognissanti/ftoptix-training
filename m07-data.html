@@ -12,6 +12,7 @@
   <a href="#datalogger">DataLogger</a>
   <a href="#eventlogger">EventLogger</a>
   <a href="#trends">Trends</a>
+  <a href="#xy-chart">XY Chart</a>
   <a href="#hands-on">Hands-on</a>
 </nav>
 <main class="main">
@@ -45,6 +46,16 @@
     <tr><td>Recipe</td><td>Store + Query (read and write)</td></tr>
   </tbody>
 </table>
+
+<h3>Embedded Database specifics</h3>
+<ul>
+  <li><strong>No read/write limits</strong> and supports up to <strong>2000 table columns</strong>. Storage is limited only by the <strong>disk size of the host device</strong>.</li>
+  <li><strong>In Memory</strong> property: <code>True</code> = non-persistent (data is cleared on application restart); <code>False</code> = persistent (data survives restarts).</li>
+  <li><strong>Record limit</strong> (per table): minimum value is <strong>1000</strong>, and it only takes effect if the table has a column named <code>Timestamp</code> or <code>Time</code> of <code>DateTime</code> type (added automatically when a logger writes to it). Once the count exceeds the limit by <strong>0.1%</strong>, the oldest records are purged — e.g. with a limit of 10000, at 10010 records the 10 oldest are deleted.</li>
+</ul>
+<div class="callout">
+  <strong>Runtime tip:</strong> after typing a value into a TextBox or SpinBox at runtime, press <strong>Enter</strong> to commit it before triggering a database method — otherwise the field value is not yet applied.
+</div>
 </section>
 
 <!-- ──────────────────── Working with Databases ──────────────────────── -->
@@ -114,7 +125,10 @@
 <h2>Database Queries</h2>
 
 <h3>Supported SQL statements</h3>
-<p><code>SELECT</code>, <code>DELETE</code>, <code>UPDATE</code>, <code>CREATE</code>, <code>DROP</code>, <code>JOIN</code></p>
+<p><code>SELECT</code>, <code>DELETE</code>, <code>UPDATE</code> (fully) plus <code>CREATE</code> and <code>DROP</code> (<strong>partially</strong> supported — only <code>TABLE</code> and <code>INDEX</code>), and <code>JOIN</code>.</p>
+<div class="callout warn">
+  <strong>Not a generic SQL engine:</strong> although the Embedded Database stores data in SQLite, the Optix query layer has <strong>its own engine based on the SQL STANDARD 2003</strong>. Vendor-specific dialects — SQL Server T-SQL, InfluxDB FLUX, etc. — are <strong>not</strong> supported. Stick to standard SQL.
+</div>
 
 <h3>String formatter placeholders</h3>
 <p>When building queries via SQL Methods, use placeholders to prevent injection and ensure proper formatting:</p>
@@ -238,6 +252,82 @@
 <div class="callout">
   <strong>Tip:</strong> For a complete monitoring setup, combine a Real-time Trend (for live view) with a Historical Trend (for review) on the same screen — both fed by the same variables and DataLogger.
 </div>
+
+<h3>Trend Mode</h3>
+<table>
+  <thead><tr><th>Mode</th><th>Behaviour</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Normal</strong></td><td>Default. Navigate and zoom the chart.</td></tr>
+    <tr><td><strong>Trace</strong></td><td>Add <strong>time traces</strong> to mark significant data points.</td></tr>
+    <tr><td><strong>Range</strong></td><td>Select, move and resize <strong>time ranges</strong> on the chart.</td></tr>
+  </tbody>
+</table>
+<p>Trend objects expose <strong>Clear time traces</strong> and <strong>Clear time ranges</strong> methods — bind them to button events so operators can reset traces/ranges at runtime.</p>
+
+<h3>Pen data source types</h3>
+<table>
+  <thead><tr><th>Data to plot</th><th>Pen data source</th></tr></thead>
+  <tbody>
+    <tr><td>Real-time value of a specific variable</td><td>Dynamic link to the variable.</td></tr>
+    <tr><td>Real-time value sampled by a data logger</td><td>Dynamic link to the DataLogger's <strong>Last value</strong> property.</td></tr>
+    <tr><td>Historical values stored in a database</td><td>The <strong>name of the database column</strong> (typed in, <strong>not</strong> a dynamic link).</td></tr>
+  </tbody>
+</table>
+<div class="callout warn">
+  <strong>Common mistake:</strong> for historical DB data, <strong>type the column name</strong> into the pen's data source. Do <strong>not</strong> create a dynamic link to the column.
+</div>
+
+<h3>Multiple Y-axes</h3>
+<p>Right-click a <strong>TrendPen → New → YAxis</strong> to add extra Y-axes. Useful when pens have different scales on the same chart; control each scale via the <strong>Minimum value</strong> / <strong>Maximum value</strong> properties.</p>
+
+<h3>Add / remove pens at runtime</h3>
+<p>Each pen has an <strong>Enabled</strong> property. Create a dynamic link from it to a <strong>Switch</strong> / <strong>Checkbox</strong> <code>Checked</code> value: when <code>false</code> the pen stops plotting, when <code>true</code> it plots again. This lets operators focus on selected signals without stopping the application.</p>
+
+<h3>Navigate &amp; zoom (Normal mode only)</h3>
+<ul>
+  <li>Drag the chart <strong>horizontally / vertically / diagonally</strong> to pan the X-axis, Y-axis, or both.</li>
+  <li>Mouse wheel = zoom both axes; <kbd>Ctrl</kbd>+wheel = <strong>X-axis only</strong>; <kbd>Alt</kbd>+wheel = <strong>Y-axis only</strong>; pinch-to-zoom on touch screens.</li>
+  <li><strong>Follow = True</strong> auto-scrolls with the current time. Interacting with the chart pauses it; scroll the X-axis back to the current instant to resume.</li>
+</ul>
+</section>
+
+<!-- ────────────────── XY Chart ───────────────────── -->
+<section id="xy-chart">
+<h2>XY Chart</h2>
+<p>An <strong>XY Chart</strong> plots paired data points on a two-dimensional (Cartesian) axis to directly <strong>correlate two variables</strong> &mdash; for example pressure vs. temperature. Each point is a pair of values (X, Y) sampled at the same instant, revealing how the two variables relate.</p>
+
+<div class="callout">
+  <strong>XY Chart vs. Trend:</strong> a Trend is <strong>time-based</strong> (the X-axis is time). An XY Chart maps <strong>one variable on X and another on Y</strong>, so it shows correlations &mdash; trends, outliers and deviations &mdash; that a time-based chart cannot. Common in quality control and process-performance analysis.
+</div>
+
+<h3>Create an XY Chart</h3>
+<p>In the <strong>Project view</strong>, right-click a container and select <strong>New &rarr; Data Controls &rarr; XY chart</strong>.</p>
+
+<h3>Chart properties</h3>
+<table>
+  <thead><tr><th>Property</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Zoom</strong></td><td>Zoom level of the chart.</td></tr>
+    <tr><td><strong>Center X</strong></td><td>X coordinate the chart is centred on.</td></tr>
+    <tr><td><strong>Center Y</strong></td><td>Y coordinate the chart is centred on.</td></tr>
+    <tr><td><strong>Key visible</strong></td><td>Show or hide the pens legend.</td></tr>
+  </tbody>
+</table>
+
+<h3>Pen types</h3>
+<table>
+  <thead><tr><th>Pen</th><th>Plots</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Scale line pen</strong></td><td>A single <strong>X</strong> and <strong>Y</strong> value &mdash; draws a single line between two variable values.</td></tr>
+    <tr><td><strong>Array line pen</strong></td><td>The values of a <strong>two-dimensional (matrix) variable</strong>. An XY Chart includes <strong>one Array line pen by default</strong>.</td></tr>
+    <tr><td><strong>Polygon pen</strong></td><td>The values of an <strong>array variable</strong>, drawn as a polygon.</td></tr>
+  </tbody>
+</table>
+<p>Add pens via the <strong>(+)</strong> icon of the chart's <strong>Pens</strong> property. For a Scale line pen, link its <strong>X</strong> and <strong>Y</strong> properties to the variables you want to correlate.</p>
+
+<div class="callout">
+  <strong>Other data-control charts:</strong> besides Trend and XY Chart, the data controls family also includes <strong>Pie chart</strong>, <strong>Histogram chart</strong> and <strong>Sparkline</strong> (single-pen mini chart). See the <a href="component-reference.html">Component Reference</a> for the full list.
+</div>
 </section>
 
 <!-- ──────────────────────────── Hands-on ────────────────────────────── -->
@@ -293,6 +383,29 @@
   <li>Configure the time range (e.g., last 5 minutes) and pen colors.</li>
   <li>Run the project, let the DataLogger collect samples, and verify the Trend displays historical curves.</li>
   <li>Test zooming and panning on the time axis.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 6 — Show/Hide a Pen at Runtime</h4>
+<ol>
+  <li>On the Trend screen, add a <strong>Switch</strong> (or Checkbox).</li>
+  <li>Select one pen and add a <strong>dynamic link</strong> from its <code>Enabled</code> property to the Switch's <code>Checked</code> value.</li>
+  <li>Run the project and let both pens collect data.</li>
+  <li>Toggle the switch — verify that pen appears/disappears while the other keeps plotting.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 7 — XY Chart with a Scale Line Pen</h4>
+<ol>
+  <li>On a Screen, right-click the container and add <strong>New &rarr; Data Controls &rarr; XY chart</strong>.</li>
+  <li>Select the chart and set <strong>Zoom</strong> to <code>2</code>; move/resize it so the Y-axis shows roughly <code>-100</code> to <code>100</code>.</li>
+  <li><strong>Delete</strong> the default <code>ArrayLinePen1</code> under the Pens property.</li>
+  <li>Click the Pens <strong>(+)</strong> icon and add a <strong>Scale line pen</strong>.</li>
+  <li>Link the pen's <strong>X</strong> property to <code>Variable1</code> and its <strong>Y</strong> property to <code>Variable2</code> (Model folder).</li>
+  <li>Add two <strong>SpinBox</strong>es bound to Variable1 and Variable2.</li>
+  <li>Run the Emulator, change the values, and observe the point/line move in the XY Chart.</li>
 </ol>
 </div>
 </section>

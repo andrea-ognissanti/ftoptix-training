@@ -88,7 +88,12 @@ Motor#1 → Instance of Motor (own Speed, Acceleration values)</code></pre>
   <li>Create a structured tag in a Model folder (e.g., <code>MyMotor</code> with <code>Speed</code>, <code>Power</code>, <code>Running</code>).</li>
   <li>Convert it to a Type using one of the two options above.</li>
   <li>The original object becomes an <strong>instance</strong> of the new type.</li>
-  <li>Create additional instances by dragging the type back into the Model, or right-click → <strong>New Instance</strong>.</li>
+  <li>Create additional instances in one of two ways:
+    <ul>
+      <li><strong>From the Types view:</strong> drag the type into a folder (or object) in the Project view.</li>
+      <li><strong>From the Project view:</strong> right-click the target folder, then navigate to and select the object type.</li>
+    </ul>
+  </li>
 </ol>
 
 <div class="callout">
@@ -163,9 +168,24 @@ Instance 3:  MotorAlias → Model/Motor3</code></pre>
 
 <p>Each instance renders the same layout but displays data from a different motor — <strong>zero duplication</strong>.</p>
 
+<h3>Alias scope (Operation)</h3>
+<p>When you create an alias in object <strong>A</strong> that points to source node <strong>B</strong>, the link reaches the whole sub-tree: from <strong>A</strong> <em>or any child node of A</em> you can create dynamic links to <strong>B</strong> <em>and any child node of B</em>.</p>
+<p>This is why a Label nested deep inside the widget can still bind to <code>{MotorAlias}/Speed</code> — the alias is visible to every descendant of the node that declares it.</p>
+
+<h3>The Kind property</h3>
+<p>Every Alias has a <strong>Kind</strong> property. The Kind points to the <strong>Type</strong> of the source node (e.g. <code>Motor</code> type) and is a <strong>design-time aid only</strong>: it tells the Dynamic Link editor which child nodes the alias exposes, so that <code>Speed</code>, <code>Acceleration</code>, etc. appear <em>by name</em> when you browse <code>{MotorAlias}/…</code>.</p>
+<ul>
+  <li>When you set the alias source <strong>at design time</strong>, the Kind is <strong>filled in automatically</strong> from the source node's Type.</li>
+  <li>When the source is set <strong>at runtime</strong> (reusable widget), set the Kind <strong>manually</strong> to the Type node so you can still build the internal links by name at design time.</li>
+  <li><strong>Kind is optional.</strong> Without it the alias still works — you just have to <em>type the child node paths manually</em> in the Dynamic Link browser (the IDE can't list them).</li>
+</ul>
+<div class="callout">
+  <strong>Important:</strong> The alias is a <strong>pointer</strong> — its value is the source node's <code>NodeId</code>, and it is resolved to the real node <strong>at runtime regardless of Kind</strong>. Kind has <em>no effect at runtime</em>; it only drives design-time browsing and autocompletion.
+</div>
+
 <h3>Show Instances</h3>
 <p>The <strong>Show Instances</strong> feature answers: <em>"Where are the instances of this type?"</em></p>
-<p>Right-click a Type and select <strong>Show Instances</strong> to list every instance in the project. This works for:</p>
+<p>Right-click a Type and select <strong>Show Instances</strong> to list every instance in the project, then select an instance and click <strong>Go to</strong> to navigate straight to it. This works for:</p>
 <ul>
   <li>Widgets and Panels</li>
   <li>Tag Types (Model)</li>
@@ -224,6 +244,7 @@ ComboBox = 3  →  Alias resolves to Model/Motor3</code></pre>
 <section id="multiple-aliases">
 <h2>Multiple Aliases</h2>
 <p>A Type can define <strong>more than one Alias</strong>. When an instance is configured and the type has multiple aliases, the <strong>Aliases editor panel</strong> appears automatically, letting you assign each alias individually.</p>
+<p>When several aliases are associated with an argument, click the <strong>Edit aliases</strong> icon to open a table of aliases and their values. In that table you can create <strong>dynamic links between alias values</strong> — for example, deriving <code>AlarmAlias</code> from the currently selected <code>MotorAlias</code>.</p>
 
 <pre><code>DetailWidget (Type)
 ├── Alias: MotorAlias    → binds to motor data
@@ -322,6 +343,7 @@ Instance on Screen:
 <ol>
   <li>Create a new <strong>Widget Type</strong> called <code>MotorWidget</code>.</li>
   <li>Inside the widget, add an <strong>Alias</strong> node called <code>MotorAlias</code>.</li>
+  <li>Set the alias <strong>Kind</strong>: beside the <code>Kind</code> property, click <strong>Set Kind</strong> and select the <code>Motor</code> type. Now <code>Power</code> and <code>Speed</code> appear <em>by name</em> when you browse <code>{MotorAlias}/…</code> in the dynamic link editor.</li>
   <li>Add UI elements (Labels, Gauges, etc.) and bind their properties to:
     <ul>
       <li><code>{MotorAlias}/Power</code></li>

@@ -87,15 +87,43 @@
      ═══════════════════════════════════════════════════════════════════ -->
 <section id="session-variables">
 <h2>UI Session &amp; Session Variables</h2>
-<p><strong>UISession</strong> allows customizing the session experience: Inactivity Timeout, Locale, Language, Measurement system.</p>
+<p>A <strong>session</strong> is a runtime context in which a user performs read/write operations based on their permissions. It also exposes contextual information such as the user's groups and locale, so you can build dynamic interfaces driven by permissions, settings or user properties.</p>
+<p>A session is <strong>automatically generated</strong> every time a client connects to a presentation engine. Each engine has its <strong>own independent session</strong>: a client on the <strong>WebPresentationEngine</strong> creates a session that is separate from the <strong>NativePresentationEngine</strong> session, and two browsers connected to the same WebPresentationEngine each get their own session.</p>
+
+<h3>Create a UI Session</h3>
+<p>A <strong>UISession</strong> defines a custom runtime session for both Native and Web presentation engines and controls how the UI behaves for a connected client.</p>
+<ol>
+  <li>Right-click the <strong>UI</strong> folder in the Project view and select <strong>New &rarr; UI Session</strong>.</li>
+  <li>Assign it to an engine by setting the engine's <strong>Session</strong> property to the new UISession (do this for NativePresentationEngine and/or WebPresentationEngine).</li>
+</ol>
+<table>
+  <thead><tr><th>Property</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Inactivity timeout duration</strong></td><td>Idle time after which the <strong>IdleTimeoutEvent</strong> can fire.</td></tr>
+    <tr><td><strong>Inactivity timeout active</strong></td><td>Boolean that controls whether the <strong>IdleTimeoutEvent</strong> is triggered after the timeout. <code>True</code> = the event fires (so you can run a command, e.g. logout or navigate); <code>False</code> = no event.</td></tr>
+    <tr><td><strong>Locale</strong></td><td>Regional formats (date, time, numbers).</td></tr>
+    <tr><td><strong>Language</strong></td><td>Language for the user interface.</td></tr>
+    <tr><td><strong>Measurement system</strong></td><td>Unit system for consistent unit display.</td></tr>
+    <tr><td><strong>Style sheet</strong></td><td>Style sheet for the session (defaults to the presentation engine's).</td></tr>
+    <tr><td><strong>Scale factor</strong></td><td>Scales the UI and fonts. Must be <code>&gt; 0</code> and <code>&le; 10</code>.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warn">
+  <strong>Common misconception:</strong> <em>Inactivity timeout active</em> does <strong>not</strong> stop or close the session. A session ends only when the application is closed (NativePresentationEngine) or the browser tab is closed (WebPresentationEngine). What the property does is enable the <strong>IdleTimeoutEvent</strong>; under <em>Events after IdleTimeoutEvent</em> you add a command (e.g. logout, navigate to a home screen, show a screen saver) that runs when the idle time elapses.
+</div>
+
+<h3>Create session variables</h3>
+<p>Session variables are created in the <strong>UISession Properties pane</strong>. They store <strong>user-specific data</strong> during runtime, providing isolated data per session so multiple users of the same application don't interfere with each other (independent inputs, filters and views).</p>
+<p>To read/write a session variable from a widget, add a <strong>Dynamic Link</strong> and navigate to <code>Aliases/{Session}/Session/UI Session/UISession1</code> &rarr; your variable.</p>
 
 <h3>Variable Scopes</h3>
 <table>
-  <thead><tr><th>Scope</th><th>Lifetime</th><th>Visibility</th></tr></thead>
+  <thead><tr><th>Scope</th><th>Context</th><th>Behaviour</th></tr></thead>
   <tbody>
-    <tr><td><strong>Model / CommDriver</strong></td><td>Project context</td><td>Same across all sessions</td></tr>
-    <tr><td><strong>Panel variables</strong></td><td>Panel lifetime</td><td>Lost when the panel changes</td></tr>
-    <tr><td><strong>Session variables</strong></td><td>Session lifetime</td><td>Retained across panel changes within the same session</td></tr>
+    <tr><td><strong>Model / CommDriver</strong></td><td>Project</td><td>Same value across all sessions and panels.</td></tr>
+    <tr><td><strong>Panel variables</strong></td><td>Panel</td><td>Differ between sessions; <strong>reset when switching panels</strong>.</td></tr>
+    <tr><td><strong>Session variables</strong></td><td>Session</td><td>Differ between sessions (user-specific); <strong>retained when switching panels</strong>.</td></tr>
   </tbody>
 </table>
 </section>
@@ -105,26 +133,35 @@
      ═══════════════════════════════════════════════════════════════════ -->
 <section id="retentivity">
 <h2>Retentivity</h2>
-<p>Retentivity allows <strong>storage of runtime changes</strong> so they persist across restarts.</p>
+<p>A Retentivity Storage object persists a <strong>portion of the project tree — both structure and values</strong> — so that runtime changes (setpoints, last known states, settings) survive an application restart or a system reboot.</p>
 
-<h3>What can be retained</h3>
+<h3>Default objects</h3>
+<p>Every new project already contains two retentivity storage objects:</p>
 <ul>
-  <li>Variables</li>
-  <li>Users</li>
-  <li>Dictionary of Translations</li>
-  <li>Any project node</li>
+  <li><strong>SecurityRetentivityStorage</strong> — records project users and user groups.</li>
+  <li><strong>AlarmsRetentivityStorage</strong> — records active alarm events.</li>
 </ul>
+<p>You can create additional Retentivity Storage objects (right-click <em>Retentivity</em> → <em>Retentivity storage</em>). What can be retained: variables, users, translation dictionaries — in fact <strong>any project node</strong>.</p>
 
 <h3>Properties</h3>
 <table>
   <thead><tr><th>Property</th><th>Description</th></tr></thead>
   <tbody>
-    <tr><td><strong>Nodes</strong></td><td>Folder containing nodes to retain.</td></tr>
-    <tr><td><strong>Write delay</strong></td><td><code>0</code> = immediate write.</td></tr>
-    <tr><td><strong>Delta observer enabled</strong></td><td>Only write when values actually change.</td></tr>
+    <tr><td><strong>Nodes</strong></td><td>One or more nodes (or a folder) to retain.</td></tr>
+    <tr><td><strong>Write delay</strong></td><td>How often to save changes (ms). Default <code>0</code> = immediate write — but can stress the disk if large portions are retained or values change often. A longer delay eases the disk but risks losing data changed within the delay interval.</td></tr>
+    <tr><td><strong>Delta observer enabled</strong></td><td><code>True</code> (default) = detect and persist future changes. <code>False</code> = apply/restore only the changes <em>already stored</em> and stop detecting new ones — useful to seed initial/default values that should not be overwritten later.</td></tr>
   </tbody>
 </table>
-<p>The retentivity database is stored in the <strong>ApplicationFiles</strong> folder.</p>
+
+<div class="callout warn">
+  <strong>Important:</strong> retentivity storage objects must monitor <strong>independent</strong> parts of the project tree — their node sets must <strong>not intersect</strong>.
+</div>
+
+<div class="callout">
+  <strong>Delta observer use case:</strong> on first machine startup, configure your parameters with the Delta observer <em>enabled</em> so they become the saved starting values; then <em>disable</em> it — later runtime changes are no longer persisted, and the machine always restarts from those defaults.
+</div>
+
+<p>The <code>RetentivityStorage.db</code> file is stored in the <strong>ApplicationFiles</strong> folder. Retentivity can also be <strong>uploaded from the target device</strong> (where the runtime runs) back into the IDE using the IDE's <strong>upload</strong> feature.</p>
 </section>
 
 <!-- ═══════════════════════════════════════════════════════════════════════
@@ -204,6 +241,19 @@
   </tbody>
 </table>
 
+<p>Each subscription has a <strong>payload format</strong>:</p>
+<table>
+  <thead><tr><th>Subscription type</th><th>What you must do</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Default JSON</strong></td><td>Manually create a folder with the <strong>same number of variables and the same data types</strong> as the payload. Values are then <strong>synchronized automatically</strong>.</td></tr>
+    <tr><td><strong>Plain Text</strong></td><td>Create a single Variable to write into, then add your own <strong>logic (NetLogic) to parse</strong> the incoming text and extract the value.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Note:</strong> “Cloud” here does not mean strictly online — the MQTT broker (server) can be <strong>locally hosted and offline</strong>. MQTT is equally valid for purely local machine-to-machine messaging.
+</div>
+
 <div class="callout warning">
 <strong>Limitations:</strong> Only <strong>scalar variables</strong> are supported. No <strong>Sparkplug B</strong> yet. No <strong>wildcards</strong> in topic subscriptions.
 </div>
@@ -226,17 +276,38 @@
 <h2>REST APIs</h2>
 
 <h3>HTTP Methods</h3>
+<p>REST (Representational State Transfer) uses HTTP/HTTPS as its delivery mechanism. The CRUD operations map directly to HTTP methods:</p>
 <table>
-  <thead><tr><th>Method</th><th>Operation</th></tr></thead>
+  <thead><tr><th>Method</th><th>CRUD</th><th>Purpose</th></tr></thead>
   <tbody>
-    <tr><td><code>POST</code></td><td>Create</td></tr>
-    <tr><td><code>GET</code></td><td>Read</td></tr>
-    <tr><td><code>PUT</code></td><td>Update</td></tr>
-    <tr><td><code>DELETE</code></td><td>Delete</td></tr>
+    <tr><td><code>POST</code></td><td>Create</td><td>Send data to an endpoint and <strong>create</strong> a resource.</td></tr>
+    <tr><td><code>GET</code></td><td>Read</td><td>Request/retrieve data from an endpoint.</td></tr>
+    <tr><td><code>PUT</code></td><td>Update</td><td>Send data to an endpoint and <strong>create or replace</strong> a resource.</td></tr>
+    <tr><td><code>DELETE</code></td><td>Delete</td><td>Remove a resource.</td></tr>
   </tbody>
 </table>
 
 <h3>RESTApiClient (Template Library)</h3>
+<p>FT Optix ships a <strong>REST API Client</strong> NetLogic script in the Template Libraries that exposes methods for HTTP requests. Drag it onto the <strong>NetLogic</strong> folder in the Project view. Two optional properties are available in the Properties pane:</p>
+<table>
+  <thead><tr><th>Property</th><th>Description</th><th>Default</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Timeout</strong></td><td>Time after which the request is cancelled if no response is received.</td><td><code>10 s</code></td></tr>
+    <tr><td><strong>UserAgent</strong></td><td>String identifying the application the request originates from.</td><td><code>FTOptix</code></td></tr>
+  </tbody>
+</table>
+
+<h4>Method arguments</h4>
+<table>
+  <thead><tr><th>Argument</th><th>Used by</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>apiUrl</code></td><td>GET, POST, PUT</td><td>Address of the API endpoint.</td></tr>
+    <tr><td><code>queryString</code></td><td>GET</td><td>Arguments passed to the endpoint.</td></tr>
+    <tr><td><code>requestBody</code></td><td>POST, PUT</td><td>Data to send to the server (e.g. a JSON payload).</td></tr>
+    <tr><td><code>contentType</code></td><td>POST, PUT</td><td>Media type of the resource (e.g. <code>application/json</code>).</td></tr>
+    <tr><td><code>bearerToken</code></td><td>GET, POST, PUT</td><td>Token to authenticate the request (leave blank if none).</td></tr>
+  </tbody>
+</table>
 <pre><code class="language-csharp">// GET
 restClient.Get(apiURL, queryString, bearerToken,
     out int code, out string response);
@@ -254,6 +325,10 @@ restClient.Put(apiURL, requestBody, bearerToken, contentType,
   <li><code>code</code> — HTTP response code (200, 404, 500, etc.)</li>
   <li><code>response</code> — Response body (typically JSON)</li>
 </ul>
+
+<div class="callout">
+  <strong>No-code approach:</strong> you don't have to write C#. The Get/Post/Put methods can be configured directly as <strong>Commands</strong> on a UI event (e.g. a button's <code>MouseClick</code>). Dynamic-link each input argument (apiUrl, requestBody, contentType…) to a TextBox, and use a <strong>VariableCommands/Set</strong> command to capture the <code>code</code>/<code>response</code> output parameters into variables.
+</div>
 
 <h3>Optix as REST Server</h3>
 <p>A sample is available on GitHub: <strong>REST_WEB_WS_Server</strong>.</p>
@@ -333,6 +408,29 @@ var completed = doc.RootElement.GetProperty("completed").GetBoolean();</code></p
 <div class="callout ok">
 <strong>Tip:</strong> FT Optix NetLogic uses .NET 8 — prefer <code>System.Text.Json</code> (built-in, no NuGet needed) over <code>Newtonsoft.Json</code> for new projects.
 </div>
+</div>
+
+<div class="handson">
+<h4>Exercise 5 – REST Calls with No Code (Commands)</h4>
+<ol>
+  <li>Drag the <strong>REST API Client</strong> script from the Template Libraries onto the <strong>NetLogic</strong> folder.</li>
+  <li>Add three buttons (GET, POST, PUT) plus TextBoxes for the URL, request body and content type.</li>
+  <li>On the GET button's <strong>MouseClick</strong>, add the client's <strong>Get</strong> method; dynamic-link <code>apiUrl</code> to the URL TextBox and <code>queryString</code> to a query TextBox; leave <code>bearerToken</code> blank.</li>
+  <li>On the POST/PUT buttons, add the <strong>Post</strong>/<strong>Put</strong> methods; dynamic-link <code>apiUrl</code>, <code>requestBody</code> and <code>contentType</code> (<code>application/json</code>) to their TextBoxes.</li>
+  <li>Use <strong>VariableCommands/Set</strong> to store each method's <code>code</code>/<code>response</code> outputs into variables shown on the screen.</li>
+  <li>Run the emulator and test against <code>https://api.restful-api.dev/objects</code> (GET/POST/PUT public endpoints).</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 4 – Session Variables across Sessions &amp; Panels</h4>
+<ol>
+  <li>Right-click the <strong>UI</strong> folder and add <strong>New → UI Session</strong> (UISession1). In its Properties pane, add a variable named <strong>SessionVariable</strong>.</li>
+  <li>Set the <strong>Session</strong> property of both <strong>NativePresentationEngine</strong> and <strong>WebPresentationEngine</strong> to UISession1.</li>
+  <li>On Screen1, add three TextBoxes and dynamic-link their <strong>Text</strong> to: a <strong>ModelVariable</strong>, the <strong>SessionVariable</strong> (via <code>Aliases/{Session}/Session/UI Session/UISession1</code>), and a <strong>PanelVariable</strong>.</li>
+  <li>Run the emulator and open multiple web instances (<code>http://127.0.0.1:8080</code>).</li>
+  <li>Verify behaviour: the Model variable is identical everywhere; the Session variable differs per session but is kept when navigating panels; the Panel variable differs per session and resets on panel change.</li>
+</ol>
 </div>
 </section>
 

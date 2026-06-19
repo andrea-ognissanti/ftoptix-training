@@ -59,7 +59,7 @@
 <table>
   <thead><tr><th>Type</th><th>Description</th><th>Use case</th></tr></thead>
   <tbody>
-    <tr><td><strong>Panel</strong></td><td>Container for Label, Rectangle, Image. Used to display variable values, titles, logos.</td><td>Cover page, summary block, KPI snapshot</td></tr>
+    <tr><td><strong>Panel</strong></td><td>Container for static items (Label, Rectangle, Image, Panel) and dynamic values (controller variables, real-time alarm event values), <strong>plus graphic objects</strong>: pie chart, trend, XY chart, histogram.</td><td>Cover page, summary block, KPI snapshot, pie/trend charts</td></tr>
     <tr><td><strong>DataGrid</strong></td><td>Table populated from a database query.</td><td>Alarm history, recipe parameters, audit log</td></tr>
     <tr><td><strong>Page Break</strong></td><td>Forces a new page in the generated PDF.</td><td>Separating chapters of a multi-section report</td></tr>
   </tbody>
@@ -79,6 +79,16 @@
     <tr><td><strong>Method</strong></td><td><code>Generate PDF</code> — invoked from a Button MouseClick command, or from NetLogic.</td></tr>
     <tr><td><strong>Output Path</strong></td><td>File path where the PDF will be saved. On OptixPanel use a writable mount; on iPC any local path.</td></tr>
     <tr><td><strong>Locale Id</strong></td><td>Optional — generate the report in a specific language (overrides session locale).</td></tr>
+  </tbody>
+</table>
+
+<h3>Output Path shortcuts</h3>
+<table>
+  <thead><tr><th>Shortcut</th><th>Resolves to</th></tr></thead>
+  <tbody>
+    <tr><td><code>%PROJECTDIR%</code></td><td>Directory of files transferred at runtime (images, documents).</td></tr>
+    <tr><td><code>%APPLICATIONDIR%</code></td><td>Directory of runtime objects — embedded database, retentivity storage, exported files. Example: <code>%APPLICATIONDIR%/Report.pdf</code>.</td></tr>
+    <tr><td><code>%USBn%</code></td><td>Path to USB device number <em>n</em> connected to the target device.</td></tr>
   </tbody>
 </table>
 

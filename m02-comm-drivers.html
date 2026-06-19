@@ -10,6 +10,7 @@
   <a href="#runtime-tag-import">Runtime Tag Import</a>
   <a href="#manual-tag-creation">Manual Tag Creation</a>
   <a href="#tag-rename">Tag Rename</a>
+  <a href="#device-object-libraries">Device Object Libraries</a>
   <a href="#hands-on">Hands-on</a>
 </nav>
 <main class="main">
@@ -166,6 +167,28 @@ public static void ImportFromRAEthernetIP()
 
 <div class="callout">
   <strong>Tip:</strong> Renaming imported tags does not break the link to the PLC — only the display name changes in the FT Optix project.
+</div>
+</section>
+
+<!-- ──────────────────── Device Object Libraries ──────────────────────── -->
+<section id="device-object-libraries">
+<h2>Device Object Libraries</h2>
+<p><strong>Device Object Libraries</strong> are pre-built, tested, and documented packages from Rockwell Automation that contain ready-to-use <strong>HMI faceplates</strong>, <strong>Add-On Instructions (AOIs)</strong>, and <strong>graphic symbols</strong> for RA intelligent devices (motor control, I/O, networking, sensors). Using them reduces engineering time and guarantees the HMI matches the device's real behavior and data structure — it is considered <strong>best practice</strong> on the RA ecosystem.</p>
+
+<h3>Available libraries</h3>
+<p>Power, IO, IO-Link, Safety, Network, Condition Monitoring, and Mettler Toledo Device Libraries. They are used together with the <strong>PlantPAx Process</strong> or <strong>Machine Builder</strong> application code libraries.</p>
+
+<h3>Import workflow</h3>
+<ol>
+  <li>Download the free library from the Rockwell Automation <strong>Product Compatibility and Download Center (PCDC)</strong>.</li>
+  <li>Run the <code>Setup.cmd</code> in the library root (registers it with Studio 5000 Application Code Manager and the FT Optix libraries), <em>or</em> copy the contents of the <code>FactoryTalkOptixLibraries</code> folder into <code>...\Documents\Rockwell Automation\FactoryTalk Optix\Libraries</code>.</li>
+  <li>If a <em>Conflicting types detected</em> dialog appears, choose <strong>Skip all</strong> to avoid overwriting existing types.</li>
+  <li>In Studio, open <strong>Template Libraries</strong>, pick the library, choose a component, and drag it into any folder in the Project view.</li>
+  <li>Configure the graphic symbol's parameters — e.g. dynamic-link <strong>Ref_Tag</strong> to the AOI tag on the ControlLogix EtherNet/IP station (imported via the Tag Importer).</li>
+</ol>
+
+<div class="callout">
+  <strong>Note:</strong> The same libraries ship HMI faceplates for FactoryTalk View ME/SE, FactoryTalk Optix, and Studio 5000 View Designer. Use them with Studio 5000 Application Code Manager for best results.
 </div>
 </section>
 
