@@ -1,0 +1,382 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>M17 – Troubleshooting &amp; Diagnostics | FT Optix Training</title><link rel="stylesheet" href="../assets/report.css"/><link rel="stylesheet" href="../assets/training.css"/></head><body>
+<div class="page">
+<nav class="sidebar">
+  <div class="logo">FT <span>Optix</span> Training</div>
+  <a href="../index.html">← Home</a>
+  <h2>This module</h2>
+  <a href="#mindset">Diagnostic Mindset</a>
+  <a href="#output-panel">Output Panel &amp; Logs</a>
+  <a href="#log-files">Log File Locations</a>
+  <a href="#project-diagnostic">Project Diagnostic Tool</a>
+  <a href="#netlogic-debug">Debugging NetLogic</a>
+  <a href="#opcua-issues">OPC-UA Connection Issues</a>
+  <a href="#sync-state">RA Ethernet/IP "Sync State" Logs</a>
+  <a href="#license-issues">License &amp; Token Issues</a>
+  <a href="#crash-dumps">Crash Dump Analysis</a>
+  <a href="#performance-analyzer">Performance Analyzer</a>
+  <a href="#playbook">Common Issues Playbook</a>
+  <a href="#hands-on">Hands-on</a>
+</nav>
+<main class="main">
+<div class="breadcrumb"><a href="../index.html">Home</a> <span>›</span> Module 17</div>
+
+<h1>Module 17 – Troubleshooting &amp; Diagnostics <span class="badge adv">advanced</span></h1>
+<p class="lead">When things break in the field, you need a systematic approach: read the right logs, ask the right questions, attach the right tools. This module covers the full troubleshooting toolbox — from the Output Panel to crash dumps to the Project Diagnostic Tool.</p>
+
+<!-- ──────────────────── Mindset ──────────────────────────────────────── -->
+<section id="mindset">
+<h2>Diagnostic Mindset</h2>
+<p>Before opening tools, ask:</p>
+<ol>
+  <li><strong>What changed?</strong> — A recent commit, a Studio update, a Windows patch, a new PLC firmware?</li>
+  <li><strong>What's the smallest reproducer?</strong> — Can you repeat the bug in the Emulator, or only in production?</li>
+  <li><strong>What does the user see vs what the log says?</strong> — Symptom vs cause are often different.</li>
+  <li><strong>Is it deterministic or intermittent?</strong> — Intermittent issues usually mean threading, timing, or external systems.</li>
+</ol>
+
+<div class="callout">
+  <strong>Rule of thumb:</strong> 80% of "FT Optix bugs" turn out to be PLC tag issues, network problems, or wrong-version libraries. Always check the Output Panel <em>first</em>.
+</div>
+</section>
+
+<!-- ──────────────────── Output Panel ─────────────────────────────────── -->
+<section id="output-panel">
+<h2>Output Panel &amp; Logs</h2>
+<p>The <strong>Output Panel</strong> in Studio (<code>View → Output</code>) is your primary log source during development. At runtime, the same messages go to the runtime log files.</p>
+
+<h3>Log levels</h3>
+<table>
+  <thead><tr><th>Level</th><th>When to use</th></tr></thead>
+  <tbody>
+    <tr><td><code>Verbose</code></td><td>Per-loop details, very chatty — only when chasing a specific bug.</td></tr>
+    <tr><td><code>Info</code></td><td>Normal operational events: connections opened, alarms triggered, recipes loaded.</td></tr>
+    <tr><td><code>Warning</code></td><td>Recoverable anomalies: slow query, partial communication failure, fallback used.</td></tr>
+    <tr><td><code>Error</code></td><td>Failed operations that the user/system should be aware of.</td></tr>
+  </tbody>
+</table>
+
+<h3>Logging from NetLogic</h3>
+<pre><code class="language-csharp">Log.Info("MyComponent", "User logged in: " + userName);
+Log.Warning("MyComponent", "Database query took " + ms + "ms");
+Log.Error("MyComponent", "Recipe save failed: " + ex.Message);</code></pre>
+
+<div class="callout warn">
+  <strong>Avoid:</strong> Logging in tight loops or on every variable change. The log buffer can saturate and slow down the runtime, hiding the real issue.
+</div>
+</section>
+
+<!-- ──────────────────── Log files ────────────────────────────────────── -->
+<section id="log-files">
+<h2>Log File Locations</h2>
+
+<h3>FT Optix Studio</h3>
+<table>
+  <thead><tr><th>What</th><th>Path</th></tr></thead>
+  <tbody>
+    <tr><td>Studio logs</td><td><code>%localappdata%\Rockwell Automation\FactoryTalk Optix\FTOptixStudio\Logs\</code></td></tr>
+    <tr><td>Studio crash dumps</td><td><code>%localappdata%\Rockwell Automation\FactoryTalk Optix\FTOptixStudio\Dumps\</code></td></tr>
+    <tr><td>Project backups</td><td><code>%localappdata%\Rockwell Automation\FactoryTalk Optix\FTOptixStudio\Backups\</code></td></tr>
+  </tbody>
+</table>
+
+<h3>FT Optix Runtime (iPC / Emulator)</h3>
+<table>
+  <thead><tr><th>What</th><th>Path</th></tr></thead>
+  <tbody>
+    <tr><td>Runtime logs</td><td><code>%localappdata%\Rockwell Automation\FactoryTalk Optix\FTOptixRuntime\Logs\</code> or under the project's Application folder</td></tr>
+    <tr><td>Runtime crash dumps</td><td>Same Logs folder, filename pattern <code>FTOptixRuntime_&lt;version&gt;_&lt;timestamp&gt;.dmp</code></td></tr>
+    <tr><td>cdb (Console Debug) reports</td><td><code>cdb_FTOptixRuntime_&lt;version&gt;_&lt;timestamp&gt;.txt</code> — auto-generated on crash</td></tr>
+  </tbody>
+</table>
+
+<h3>FT Optix Runtime (OptixPanel / Linux)</h3>
+<table>
+  <thead><tr><th>What</th><th>Path</th></tr></thead>
+  <tbody>
+    <tr><td>Runtime logs</td><td><code>/var/log/optix/</code> (or under the deployed application folder)</td></tr>
+    <tr><td>System Manager</td><td>Web interface on port 8443 (HTTPS) — logs export, restart, network config</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ──────────────────── Project Diagnostic ───────────────────────────── -->
+<section id="project-diagnostic">
+<h2>Project Diagnostic Tool</h2>
+<p>A static analyzer for FT Optix projects (NetLogic-based) that scans for common issues without running the project.</p>
+
+<h3>What it checks</h3>
+<ul>
+  <li><strong>UI analysis</strong> — orphan widgets, unused Types, missing aliases.</li>
+  <li><strong>Type Map</strong> — Type hierarchy, instance counts, polymorphism issues.</li>
+  <li><strong>Dynamic Links</strong> — broken, unresolved, complex, or repeated targets.</li>
+  <li><strong>Cross-references</strong> — what uses what across the project.</li>
+</ul>
+
+<h3>How to use</h3>
+<ol>
+  <li>Add the <code>ProjectDiagnostic_Simple.cs</code> NetLogic to a folder named <code>NetLogic</code>.</li>
+  <li>Right-click the NetLogic, run the <code>Analyze</code> ExportMethod.</li>
+  <li>Open the generated <code>ProjectDiagnostics.assets/report.html</code> file in a browser.</li>
+  <li>Use the filters (<em>broken</em>, <em>unresolved</em>, <em>complex</em>, <em>repeated</em>) to drill into issues.</li>
+</ol>
+
+<div class="callout">
+  <strong>Tip:</strong> Run the Project Diagnostic before every release as part of the QA checklist. It catches issues that won't show up until runtime.
+</div>
+</section>
+
+<!-- ──────────────────── NetLogic Debug ───────────────────────────────── -->
+<section id="netlogic-debug">
+<h2>Debugging NetLogic</h2>
+
+<h3>VS Code</h3>
+<ol>
+  <li>Open the NetSolution folder (<code>ProjectFiles/NetSolution/</code>) in VS Code.</li>
+  <li>Install the <strong>C# Dev Kit</strong> extension.</li>
+  <li>Run the project from Studio (Emulator).</li>
+  <li>In VS Code, <strong>Run → Attach to Process</strong> → select <code>FTOptixRuntime.exe</code>.</li>
+  <li>Set breakpoints in your NetLogic — they'll hit when the runtime executes them.</li>
+</ol>
+
+<h3>Visual Studio 2022</h3>
+<ol>
+  <li>Open the <code>NetSolution/*.sln</code> file in VS 2022.</li>
+  <li>Build with the absolute MSBuild path if <code>msbuild</code> isn't in PATH:<br>
+      <code>"C:\Program Files\Microsoft Visual Studio\2022\Professional\MSBuild\Current\Bin\MSBuild.exe" SYSX.sln /t:build</code></li>
+  <li>Use <strong>Debug → Attach to Process</strong> to attach to the running runtime.</li>
+</ol>
+
+<div class="callout warn">
+  <strong>Common gotcha:</strong> If the build fails on missing NuGet packages (e.g., <code>F23.StringSimilarity</code>), run <code>dotnet restore</code> first. If <code>NodeId</code> or other Optix types are unresolved, verify the <code>FTOptix.NetLogic</code> reference path in the .csproj.
+</div>
+</section>
+
+<!-- ──────────────────── OPC-UA Issues ────────────────────────────────── -->
+<section id="opcua-issues">
+<h2>OPC-UA Connection Troubleshooting</h2>
+
+<h3>Symptom: Client cannot connect</h3>
+<ol>
+  <li>Verify the endpoint URL is reachable: <code>ping</code> the host, <code>telnet host 4840</code> for default port.</li>
+  <li>Check the <strong>Security Mode</strong> matches between client and server (None / Sign / Sign &amp; Encrypt).</li>
+  <li>Check the <strong>Security Policy</strong> matches (None / Basic256Sha256 / Aes256_Sha256_RsaPss).</li>
+  <li>If using certificates, verify both sides have <strong>trusted</strong> each other's certificate (move from <code>rejected/</code> to <code>trusted/</code> in the PKI folder).</li>
+  <li>For user authentication, confirm the user exists and has the correct password / token.</li>
+</ol>
+
+<h3>Symptom: Variables show "Bad" status</h3>
+<ul>
+  <li>Tag was deleted on the server but is still referenced in the client.</li>
+  <li>Server lost connection — check Station Connection Status.</li>
+  <li>User lacks read permission on that node.</li>
+</ul>
+
+<h3>Symptom: Server doesn't expose expected nodes</h3>
+<ul>
+  <li>Check <strong>Nodes to Publish</strong> configuration — only nodes listed (or under listed folders) are exposed.</li>
+  <li>Verify per-user filtering: a user without the right role won't see filtered nodes.</li>
+  <li>Common typo: <code>Anonymus</code> instead of <code>Anonymous</code> — case-sensitive.</li>
+</ul>
+
+<div class="callout">
+  <strong>Tool:</strong> Use <strong>UAExpert</strong> (free) as a neutral OPC-UA client to isolate whether the problem is on the client or server side.
+</div>
+</section>
+
+<!-- ──────────────────── Sync State (RA Ethernet/IP) ──────────────────── -->
+<section id="sync-state">
+<h2>RA Ethernet/IP: "Sync State Changes" Log Messages</h2>
+<p>With the <strong>RA Ethernet/IP</strong> driver you may see recurring INFO-level log lines like:</p>
+<pre><code>Sync State Changes: UPDATING
+Sync State Changes: SYNCHED</code></pre>
+<p>These are <strong>not errors</strong>, but it's worth understanding what they mean before assuming something is wrong.</p>
+
+<h3>What's actually happening</h3>
+<p>The RA Ethernet/IP driver doesn't just poll tag values — it also keeps a local cached copy of the controller's <strong>Program / Tag / DataType / Alarm namespace</strong> (the same replication architecture historically used by FactoryTalk View SE/ME). To keep that cache in sync, it watches the Logix controller's own built-in <strong>Change Log</strong> — a CIP object the controller maintains internally to track online edits.</p>
+<ul>
+  <li>The driver periodically compares the controller's Change Log header (a generation/revision counter) against its own cached value.</li>
+  <li>If the counter moved, the state goes to <code>UPDATING</code> while the driver fetches and applies the delta (new/changed/removed tags, datatypes, programs, alarm definitions...).</li>
+  <li>Once caught up, the state returns to <code>SYNCHED</code>.</li>
+</ul>
+
+<div class="callout">
+  <strong>Key fact:</strong> the controller's Change Log counter only increments on a <strong>real online edit</strong> to that program/routine — it is a genuine, documented Rockwell Logix Designer feature (used for online-edit tracking/compare), not something the driver invents or checks "on its own initiative".
+</div>
+
+<h3>Diagnostic takeaway</h3>
+<p>If <code>UPDATING</code>/<code>SYNCHED</code> keeps cycling every few seconds for one specific program, it means that program's Change Log counter is genuinely incrementing that often — i.e., <strong>something is repeatedly making small online changes</strong> to that program in the controller. It's a symptom to investigate on the controller side, not a driver malfunction. Typical causes:</p>
+<ul>
+  <li>Another engineering workstation/Studio 5000 session is online with pending or active <strong>Test Edits</strong> on that program.</li>
+  <li>An automated tool or script is performing programmatic online edits on a timer.</li>
+  <li>(Rare) a controller firmware quirk bumping the counter without a genuine edit — would need Rockwell TechConnect confirmation.</li>
+</ul>
+
+<details>
+  <summary>How to verify on the controller side</summary>
+  <div class="inner">
+    <ol>
+      <li>In Studio 5000 Logix Designer, open the affected program's <strong>Properties → History</strong> to review its online edit history.</li>
+      <li>Check <strong>who else is online</strong> with the controller (another workstation, RSLinx session, or automation tool).</li>
+      <li>Look for pending/active <strong>Test Edits</strong> on that specific routine.</li>
+    </ol>
+  </div>
+</details>
+
+<div class="callout warn">
+  <strong>Common misconception:</strong> this is <em>not</em> the driver performing a periodic self-check, and it's <em>not</em> a sign of a dropped/flaky connection. It's a tag/program namespace replication mechanism reacting to real Change Log activity on the controller.
+</div>
+</section>
+
+<!-- ──────────────────── License ──────────────────────────────────────── -->
+<section id="license-issues">
+<h2>License &amp; Token Issues</h2>
+
+<h3>Symptom: Runtime won't start, "license missing"</h3>
+<ol>
+  <li>Verify the license is downloaded into the runtime device (FactoryTalk Hub → Activations).</li>
+  <li>Check the runtime version is compatible with the license type (Demo licenses have version locks).</li>
+  <li>For OptixPanels: ensure the activation matches the panel's serial number.</li>
+</ol>
+
+<h3>Symptom: Runtime starts but features fail with "no token"</h3>
+<ol>
+  <li>Open the runtime log — look for <code>[License]</code> entries listing requested vs available tokens.</li>
+  <li>Add up the actual feature usage (count drivers, web clients, alarms, dataloggers, DB instances).</li>
+  <li>Remember dependencies: Alarms+History needs Alarms (1) + EventLogger (1) + DB (1) = 3 tokens minimum.</li>
+  <li>Either upgrade the license size or remove non-essential features.</li>
+</ol>
+
+<h3>Symptom: Demo license expired</h3>
+<ul>
+  <li>Demo licenses are time-limited (90 days for Studio PRO, perpetual but feature-limited for Standard).</li>
+  <li>Renew via FactoryTalk Hub or contact your distributor for a permanent license.</li>
+</ul>
+</section>
+
+<!-- ──────────────────── Crash dumps ──────────────────────────────────── -->
+<section id="crash-dumps">
+<h2>Crash Dump Analysis</h2>
+<p>When the runtime crashes, two artifacts are produced:</p>
+<ul>
+  <li><strong><code>.dmp</code></strong> — Windows minidump file (binary), can be opened in WinDbg or Visual Studio.</li>
+  <li><strong><code>cdb_*.txt</code></strong> — text report with call stack and module list, generated by the bundled <code>cdb.exe</code>.</li>
+</ul>
+
+<h3>Quick triage from cdb_*.txt</h3>
+<ol>
+  <li>Open the .txt file, scroll to the <strong>FAULTING_IP</strong> or <strong>STACK_TEXT</strong> section.</li>
+  <li>Look for the topmost frame in <code>FTOptixRuntime!</code> or <code>FTOptix.*!</code> namespace — that's where the crash originated.</li>
+  <li>Frames in <code>kernelbase</code>, <code>ntdll</code>, or <code>vcruntime</code> are usually downstream — look further up the stack for the FT Optix or NetLogic frame.</li>
+  <li>If the top frame is in your <strong>NetLogic</strong> assembly, the bug is in your code. Otherwise, it's a runtime bug — file a Rockwell support ticket with the .dmp + project export.</li>
+</ol>
+
+<h3>WinDbg quick commands</h3>
+<pre><code>!analyze -v          # automated analysis
+k                    # show call stack
+~* k                 # call stacks for all threads
+lm                   # loaded modules
+.ecxr; k             # show stack at the exception</code></pre>
+</section>
+
+<!-- ──────────────────── Performance Analyzer ─────────────────────────── -->
+<section id="performance-analyzer">
+<h2>Performance Analyzer</h2>
+<p>FT Optix ships a <strong>Performance Analyzer</strong> tool (under <code>FTOptix\PerformanceAnalyzer\</code>) that profiles a running runtime to identify slow operations.</p>
+
+<h3>What it captures</h3>
+<ul>
+  <li>Per-node CPU time</li>
+  <li>UI rendering frame times</li>
+  <li>OPC-UA subscription rates</li>
+  <li>Database query durations</li>
+  <li>Memory growth over time</li>
+</ul>
+
+<h3>Workflow</h3>
+<ol>
+  <li>Start the runtime in the Emulator (or attach to a remote runtime via System Manager).</li>
+  <li>Launch the Performance Analyzer and connect to the runtime.</li>
+  <li>Reproduce the slow scenario (open the heavy screen, run the heavy report, etc.).</li>
+  <li>Stop the capture and review the flame graph / per-component breakdown.</li>
+  <li>Export the trace for sharing with support.</li>
+</ol>
+
+<div class="callout warn">
+  <strong>Always profile before optimizing.</strong> Don't guess — measure. The Performance Analyzer almost always reveals that the actual bottleneck is somewhere unexpected.
+</div>
+</section>
+
+<!-- ──────────────────── Playbook ─────────────────────────────────────── -->
+<section id="playbook">
+<h2>Common Issues Playbook</h2>
+<table>
+  <thead><tr><th>Symptom</th><th>Likely cause</th><th>First check</th></tr></thead>
+  <tbody>
+    <tr><td>Runtime starts then exits silently</td><td>Missing license / corrupted project</td><td>Logs folder, last entries before exit</td></tr>
+    <tr><td>Recipe writes go to wrong PLC variables</td><td>UDT layout changed in PLC, recipe schema stale</td><td>Re-run Tag Importer, verify schema target nodes</td></tr>
+    <tr><td>Web UI shows blank screen</td><td>Browser/Studio version mismatch, blocked WebSocket</td><td>Browser DevTools console, network tab</td></tr>
+    <tr><td>Slow Screen open</td><td>Large DataGrid query, too many widgets, heavy converter</td><td>Performance Analyzer trace</td></tr>
+    <tr><td>Memory grows continuously</td><td>NetLogic event handlers not disposed, RetentivityStorage growing unbounded</td><td>Log allocations, profile with PA</td></tr>
+    <tr><td>OPC-UA disconnects intermittently</td><td>Network timeout, certificate expiry, server restart</td><td>Server log, certificate validity dates</td></tr>
+    <tr><td>RA Ethernet/IP logs "Sync State Changes: UPDATING/SYNCHED" repeatedly</td><td>Controller's Change Log counter for that program is genuinely incrementing (real recurring online edits) — see <a href="#sync-state">above</a></td><td>Studio 5000 online edit history / who's online for that program</td></tr>
+    <tr><td>Alarms duplicate after restart</td><td>EventLogger writing to multiple DBs, stale rows</td><td>EventLogger config, DB integrity</td></tr>
+    <tr><td>Studio crashes opening project</td><td>Corrupted YAML, library version mismatch</td><td>Backups folder, restore previous, check library refs</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ──────────────────────────── Hands-on ────────────────────────────── -->
+<section id="hands-on">
+<h2 class="handson">🛠 Hands-on Lab</h2>
+
+<div class="handson">
+<h4>Exercise 1 — Read the Output Panel</h4>
+<ol>
+  <li>Open one of your projects from previous modules.</li>
+  <li>Set log level to <strong>Verbose</strong> in the runtime configuration.</li>
+  <li>Run the project and reproduce a typical user flow.</li>
+  <li>Identify which messages are <em>signal</em> (useful) vs <em>noise</em>.</li>
+  <li>Add 2–3 well-placed <code>Log.Info</code> calls in NetLogic to make a specific user action traceable.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 2 — Attach a Debugger</h4>
+<ol>
+  <li>Open the NetSolution in VS Code or VS 2022.</li>
+  <li>Run the project from Studio.</li>
+  <li>Attach the debugger to <code>FTOptixRuntime.exe</code>.</li>
+  <li>Set a breakpoint in a button click handler.</li>
+  <li>Click the button and inspect the call stack and local variables.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 3 — Triage a Crash Dump</h4>
+<ol>
+  <li>Take any <code>cdb_FTOptixRuntime_*.txt</code> file from the Logs folder (or from <code>d:\Downloads\</code>).</li>
+  <li>Open it and locate the <strong>FAULTING_IP</strong> or top stack frame.</li>
+  <li>Identify which module owns the faulting code (FTOptix internal vs NetLogic vs OS).</li>
+  <li>Write a 2–3 line summary suitable for a support ticket.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 4 — Run the Project Diagnostic</h4>
+<ol>
+  <li>Add the <code>ProjectDiagnostic_Simple.cs</code> NetLogic to one of your projects.</li>
+  <li>Run the <code>Analyze</code> ExportMethod from Studio.</li>
+  <li>Open the generated <code>report.html</code> in a browser.</li>
+  <li>Identify at least 2 issues from the report (broken link, unused Type, complex DynamicLink) and fix them.</li>
+</ol>
+</div>
+</section>
+
+<div class="nav-footer">
+  <a href="m16-advanced.html">← Module 16</a>
+  <a href="m18-performance.html">Module 18 →</a>
+</div>
+</main></div>
+<div class="theme-toggle"><button onclick="setTheme('light')" aria-pressed="false">☀</button><button onclick="setTheme('auto')" aria-pressed="true">Auto</button><button onclick="setTheme('dark')" aria-pressed="false">☾</button></div>
+<script>function setTheme(t){document.documentElement.removeAttribute('data-theme');if(t!=='auto')document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.theme-toggle button').forEach(b=>b.setAttribute('aria-pressed','false'));event.target.setAttribute('aria-pressed','true');localStorage.setItem('theme',t);}(function(){var t=localStorage.getItem('theme');if(t&&t!=='auto')document.documentElement.setAttribute('data-theme',t);})();</script>
+</body></html>

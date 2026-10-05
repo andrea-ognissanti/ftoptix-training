@@ -1,0 +1,489 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>M15 – NetLogic Scripting | FT Optix Training</title><link rel="stylesheet" href="../assets/report.css"/><link rel="stylesheet" href="../assets/training.css"/></head><body>
+<div class="page">
+<nav class="sidebar">
+  <div class="logo">FT <span>Optix</span> Training</div>
+  <a href="../index.html">← Home</a>
+  <h2>This module</h2>
+  <a href="#dotnet-overview">.NET Overview</a>
+  <a href="#netlogic-types">NetLogic Types</a>
+  <a href="#design-time">Design-Time NetLogic</a>
+  <a href="#create-types">Create Types &amp; Instances</a>
+  <a href="#script-params">Script Parameters</a>
+  <a href="#netlogic-donts">NetLogic Don'ts</a>
+  <a href="#cast-vs-type">Cast vs Type Parameter</a>
+  <a href="#runtime-netlogic">Runtime NetLogic</a>
+  <a href="#runtime-scope">Runtime Scope</a>
+  <a href="#owner-vs-project">Owner vs Project.Current</a>
+  <a href="#runtime-patterns">Runtime Patterns</a>
+  <a href="#debugging">Debugging</a>
+  <a href="#faqs">NetLogic FAQs</a>
+  <a href="#hands-on">Hands-on</a>
+</nav>
+<main class="main">
+<div class="breadcrumb"><a href="../index.html">Home</a> <span>›</span> Module 15</div>
+
+<h1>Module 15 – NetLogic Scripting <span class="badge mid">intermediate</span></h1>
+<p class="lead">This module covers the fundamentals of scripting in FT Optix using C# NetLogics — both Design-Time and Runtime — including best practices, debugging techniques, and common FAQs.</p>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: .NET OVERVIEW
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="dotnet-overview">
+<h2>.NET Overview</h2>
+<ul>
+  <li><strong>.NET</strong> is free, open-source, and cross-platform.</li>
+  <li><strong>.NET Core</strong> is the implementation used by FT Optix (cross-platform support).</li>
+  <li><strong>C#</strong> is the only supported language for NetLogic scripting.</li>
+  <li>The Optix version determines the .NET version — check the <strong>Install Guide</strong> for the exact mapping.</li>
+</ul>
+
+<div class="callout warning">
+<strong>NuGet packages</strong> must be compatible with the correct .NET version and must target <code>AnyCPU</code> (cross-platform). Windows-only frameworks like <strong>Windows Forms</strong> and <strong>WPF</strong> are <strong>NOT supported</strong>.
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: NETLOGIC TYPES
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="netlogic-types">
+<h2>NetLogic Types</h2>
+<table>
+  <thead><tr><th>Type</th><th>Executed</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Runtime NetLogic</strong></td><td>At Runtime</td><td>Runs when the application is executing (embedded, web, native).</td></tr>
+    <tr><td><strong>Design-Time NetLogic</strong></td><td>In the IDE</td><td>Runs inside FT Optix Studio during development.</td></tr>
+  </tbody>
+</table>
+
+<h3>Editors</h3>
+<ul>
+  <li><strong>VS Code</strong> (with the C# extension)</li>
+  <li><strong>Visual Studio 2022</strong></li>
+</ul>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: DESIGN-TIME NETLOGIC
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="design-time">
+<h2>Design-Time NetLogic</h2>
+<ul>
+  <li>Can be placed <strong>anywhere</strong> in the project tree (usually in a <code>NetLogic</code> folder).</li>
+  <li>Method is executed when an "exported method" is called from Studio.</li>
+  <li>The <code>[ExportMethod]</code> attribute is <strong>required</strong>.</li>
+  <li>Methods must be <code>public</code> and <code>void</code>.</li>
+  <li>Output values use the <code>out</code> modifier.</li>
+</ul>
+
+<h3>Example: Creating Variables</h3>
+<pre><code class="language-csharp">[ExportMethod]
+public void CreateSimpleVariables()
+{
+    var myFolder = Project.Current.Get&lt;Folder&gt;("Model/Variables");
+    if (myFolder != null) myFolder.Delete();
+
+    myFolder = InformationModel.Make&lt;Folder&gt;("Variables");
+
+    for (int i = 1; i &lt;= 3; i++)
+    {
+        var myVar = InformationModel.MakeVariable(
+            "Variable" + i, OpcUa.DataTypes.UInt16);
+        myFolder.Add(myVar);
+    }
+
+    Project.Current.Get("Model").Add(myFolder);
+}</code></pre>
+
+<div class="callout tip">
+<strong>TIP:</strong> Create the container first, add elements to it, then add the container to the project. This avoids multiple calls to the information model and is significantly faster.
+</div>
+
+<div class="callout warning">
+<strong>TIP:</strong> Always use Optix APIs (<code>InformationModel.Make&lt;&gt;</code>) — do <strong>not</strong> use plain C# constructors like <code>new IUAVariable()</code>.
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: CREATE TYPES & INSTANCES
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="create-types">
+<h2>Design-Time: Create Types &amp; Instances</h2>
+<p>You can programmatically create <strong>ObjectTypes</strong> and their instances:</p>
+
+<pre><code class="language-csharp">// Create a MotorType with Speed and Running properties
+var motorType = InformationModel.MakeObjectType("MotorType");
+
+var speed = InformationModel.MakeVariable("Speed", OpcUa.DataTypes.Float);
+motorType.Add(speed);
+
+var running = InformationModel.MakeVariable("Running", OpcUa.DataTypes.Boolean);
+motorType.Add(running);
+
+Project.Current.Get("Model").Add(motorType);
+
+// Create instances of MotorType
+var motor1 = InformationModel.MakeObject("Motor1", motorType.NodeId);
+var motor2 = InformationModel.MakeObject("Motor2", motorType.NodeId);
+
+Project.Current.Get("Model").Add(motor1);
+Project.Current.Get("Model").Add(motor2);</code></pre>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: SCRIPT PARAMETERS
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="script-params">
+<h2>Script Parameters</h2>
+<p>Variables added to the NetLogic object in the project tree act as <strong>script parameters</strong>.</p>
+<pre><code class="language-csharp">// Read a parameter from the NetLogic node
+var paramValue = LogicObject.GetVariable("Variable_Name").Value;</code></pre>
+
+<h3>Access Node Path</h3>
+<p><code>Log.Node(IUANode)</code> returns a string with the full project path of the node — useful for debugging.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: NETLOGIC DON'TS
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="netlogic-donts">
+<h2>NetLogic Don'ts</h2>
+<div class="callout warning">
+<ul>
+  <li><strong>Class name must match object name</strong> — always rename from Studio, never directly in source code.</li>
+  <li><strong>Don't delete a NetLogic from the solution/file system</strong> — always remove it from Studio.</li>
+</ul>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: CAST VS TYPE PARAMETER
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="cast-vs-type">
+<h2>Cast vs Type Parameter</h2>
+<table>
+  <thead><tr><th>Syntax</th><th>Behavior</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>Project.Current.Get&lt;Folder&gt;(path)</code></td>
+      <td>Returns <code>null</code> if the node is not of type <code>Folder</code>.</td>
+    </tr>
+    <tr>
+      <td><code>(Folder)Project.Current.Get(path)</code></td>
+      <td>Throws <code>InvalidCastException</code> if the node is not a <code>Folder</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout tip">
+<strong>Copy path:</strong> Right-click a node in Studio → <em>Copy path to node</em>. Remember to remove the project name prefix from the copied path.
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: RUNTIME NETLOGIC
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="runtime-netlogic">
+<h2>Runtime NetLogic</h2>
+<p>Runtime NetLogics can be placed in:</p>
+<ul>
+  <li><strong>NetLogic folder</strong> (global scope)</li>
+  <li><strong>MainWindow</strong></li>
+  <li><strong>Panel</strong></li>
+  <li><strong>Graphical object</strong></li>
+</ul>
+
+<table>
+  <thead><tr><th>Method</th><th>Called when…</th></tr></thead>
+  <tbody>
+    <tr><td><code>Start()</code></td><td>The node is created / the panel is opened.</td></tr>
+    <tr><td><code>Stop()</code></td><td>The node is destroyed / the panel is closed.</td></tr>
+    <tr><td><code>[ExportMethod]</code></td><td>Called by Events from the UI or other logic.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: RUNTIME SCOPE
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="runtime-scope">
+<h2>Runtime Scope</h2>
+<ul>
+  <li>Each session creates its own <strong>instance</strong> of session-scoped elements.</li>
+  <li>Session elements can only interact with the <strong>same session</strong> or <strong>global scope</strong>.</li>
+  <li>Global scope <strong>cannot</strong> interact with a specific session.</li>
+  <li>Dynamic links from global scope <strong>cannot</strong> point to session-scoped nodes.</li>
+</ul>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: OWNER VS PROJECT.CURRENT
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="owner-vs-project">
+<h2>Owner vs Project.Current</h2>
+<table>
+  <thead><tr><th>API</th><th>Use for</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>Owner.Get()</code></td>
+      <td>Access elements in the <strong>same session</strong></td>
+      <td><strong>MUST</strong> use for UI elements. Navigates relative to the NetLogic's parent.</td>
+    </tr>
+    <tr>
+      <td><code>Project.Current.Get()</code></td>
+      <td>Access type definitions or <strong>global</strong> objects</td>
+      <td><strong>Cannot</strong> access UI instances at runtime (they are session-scoped).</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout tip">
+<strong>Best practice:</strong> Place the NetLogic as close as possible to the element it interacts with, and use <code>Owner</code> for navigation.
+</div>
+
+<h3>Owner Usage Example</h3>
+<pre><code class="language-csharp">// Access a sibling label in the same panel
+var label = Owner.Get&lt;Label&gt;("StatusLabel");
+label.Text = "Running";
+
+// Access a variable on the Owner node
+var myVar = Owner.GetVariable("Speed");
+myVar.Value = 100;</code></pre>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: RUNTIME PATTERNS
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="runtime-patterns">
+<h2>Runtime Patterns &amp; Code Examples</h2>
+
+<h3>Variable Read / Write</h3>
+<pre><code class="language-csharp">// Read
+int val = Owner.GetVariable("Counter").Value;
+
+// Write
+Owner.GetVariable("Counter").Value = val + 1;</code></pre>
+
+<h3>VariableChange Subscription</h3>
+<pre><code class="language-csharp">private IEventRegistration registration;
+
+public override void Start()
+{
+    var myVar = LogicObject.GetVariable("MonitoredVar");
+    registration = myVar.VariableChange += MyVar_VariableChange;
+}
+
+private void MyVar_VariableChange(object sender,
+    VariableChangeEventArgs e)
+{
+    Log.Info("Value changed from " + e.OldValue + " to " + e.NewValue);
+}
+
+public override void Stop()
+{
+    registration?.Dispose();
+}</code></pre>
+
+<h3>RemoteVariableSynchronizer</h3>
+<pre><code class="language-csharp">private RemoteVariableSynchronizer synchronizer;
+
+public override void Start()
+{
+    synchronizer = new RemoteVariableSynchronizer();
+    var tag1 = Project.Current.GetVariable("CommDrivers/Driver1/Tag1");
+    var tag2 = Project.Current.GetVariable("CommDrivers/Driver1/Tag2");
+    synchronizer.Add(tag1);
+    synchronizer.Add(tag2);
+
+    // Synchronous read of all variables at once
+    synchronizer.Read();
+    Log.Info("Tag1 = " + tag1.Value + ", Tag2 = " + tag2.Value);
+}
+
+public override void Stop()
+{
+    synchronizer?.Dispose();
+}</code></pre>
+
+<h3>PeriodicTask / DelayedTask / LongRunningTask</h3>
+<pre><code class="language-csharp">private PeriodicTask periodicTask;
+private DelayedTask delayedTask;
+private LongRunningTask longTask;
+
+public override void Start()
+{
+    // Periodic: executes every 1000 ms
+    periodicTask = new PeriodicTask(PeriodicMethod, 1000, LogicObject);
+    periodicTask.Start();
+
+    // Delayed: executes once after 5000 ms
+    delayedTask = new DelayedTask(DelayedMethod, 5000, LogicObject);
+    delayedTask.Start();
+
+    // LongRunning: for blocking/continuous operations
+    longTask = new LongRunningTask(LongMethod, LogicObject);
+    longTask.Start();
+}
+
+private void PeriodicMethod()
+{
+    Log.Info("Periodic tick");
+}
+
+private void DelayedMethod()
+{
+    Log.Info("Delayed task executed");
+}
+
+private void LongMethod()
+{
+    while (!longTask.IsCancellationRequested)
+    {
+        // Do work...
+        Thread.Sleep(500);
+    }
+}
+
+public override void Stop()
+{
+    periodicTask?.Dispose();
+    delayedTask?.Dispose();
+    longTask?.Dispose();
+}</code></pre>
+
+<h3>Database Query (Insert / Delete / Update / Select)</h3>
+<pre><code class="language-csharp">// Get a reference to the Store
+var myStore = Project.Current.Get&lt;Store&gt;("DataStores/DB1");
+
+// INSERT
+myStore.Query("INSERT INTO Table1 (Name, Value) VALUES ('Tag1', 42)",
+    out _, out _);
+
+// UPDATE
+myStore.Query("UPDATE Table1 SET Value = 99 WHERE Name = 'Tag1'",
+    out _, out _);
+
+// DELETE
+myStore.Query("DELETE FROM Table1 WHERE Name = 'Tag1'",
+    out _, out _);
+
+// SELECT
+string[,] resultSet;
+string[] header;
+myStore.Query("SELECT * FROM Table1",
+    out header, out resultSet);
+
+for (int row = 0; row &lt; resultSet.GetLength(0); row++)
+{
+    string line = "";
+    for (int col = 0; col &lt; header.Length; col++)
+        line += header[col] + "=" + resultSet[row, col] + " ";
+    Log.Info(line);
+}</code></pre>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: DEBUGGING
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="debugging">
+<h2>Debugging</h2>
+
+<h3>VS Code</h3>
+<ol>
+  <li>Set a <strong>breakpoint</strong> in the .cs file.</li>
+  <li><strong>Attach to process</strong>:
+    <ul>
+      <li><code>FTOptixStudio</code> — for Design-Time NetLogics</li>
+      <li><code>FTOptixRuntime</code> — for Runtime NetLogics</li>
+    </ul>
+  </li>
+  <li>Press <kbd>F5</kbd> to start debugging.</li>
+  <li><strong>Step Over</strong> (<kbd>F10</kbd>), <strong>Step Into</strong> (<kbd>F11</kbd>).</li>
+</ol>
+
+<h3>Visual Studio 2022</h3>
+<p><strong>Debug → Attach to Process</strong> and select the appropriate process.</p>
+
+<h3>Logging</h3>
+<pre><code class="language-csharp">Log.Info("Informational message");
+Log.Warning("Warning message");
+Log.Error("Error message");</code></pre>
+
+<h3>Tips</h3>
+<ul>
+  <li>To debug the <code>Start()</code> method, add a small delay or a manual trigger so the debugger has time to attach.</li>
+  <li>If breakpoints don't hit: verify the process is correct, rebuild the project, and ensure the <code>.pdb</code> files are up to date.</li>
+</ul>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: FAQS
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="faqs">
+<h2>NetLogic FAQs</h2>
+<table>
+  <thead><tr><th>Question</th><th>Answer</th></tr></thead>
+  <tbody>
+    <tr><td>Can I use ActiveX controls?</td><td><strong>No.</strong> ActiveX is not supported.</td></tr>
+    <tr><td>Can I embed WPF?</td><td><strong>No.</strong> Use the <strong>WebBrowser</strong> widget to display HTML content instead.</td></tr>
+    <tr><td>Can I use any NuGet package?</td><td>Only <strong>cross-platform</strong> packages targeting <code>AnyCPU</code> and the correct .NET version.</td></tr>
+    <tr><td>Can Design-Time NetLogics access PLC tags?</td><td><strong>No.</strong> Communication drivers are not active at design time.</td></tr>
+    <tr><td>Can Design-Time NetLogics access databases?</td><td><strong>No.</strong> Database connections are only available at runtime.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION: HANDS-ON
+     ═══════════════════════════════════════════════════════════════════ -->
+<section id="hands-on">
+<h2>Hands-on Exercises</h2>
+
+<div class="handson">
+<h4>Exercise 1 – Design-Time Script</h4>
+<ol>
+  <li>Create a <strong>Design-Time NetLogic</strong> in a <code>NetLogic</code> folder.</li>
+  <li>Write an <code>[ExportMethod]</code> that creates a folder with 5 variables of type <code>Int32</code>.</li>
+  <li>Run the method from Studio and verify the nodes are created in the project tree.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 2 – Runtime Script</h4>
+<ol>
+  <li>Create a <strong>Runtime NetLogic</strong> on a Panel.</li>
+  <li>In <code>Start()</code>, subscribe to a variable change event.</li>
+  <li>In the event handler, update a label on the same panel using <code>Owner.Get&lt;Label&gt;()</code>.</li>
+  <li>In <code>Stop()</code>, dispose the event registration.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 3 – Project.Current vs Owner</h4>
+<ol>
+  <li>Place a Runtime NetLogic on a Panel.</li>
+  <li>Try accessing a UI label using <code>Project.Current.Get()</code> — observe that it returns <code>null</code>.</li>
+  <li>Switch to <code>Owner.Get()</code> and verify it works correctly.</li>
+  <li>Explain <strong>why</strong> <code>Project.Current</code> cannot reach session-scoped UI elements.</li>
+</ol>
+</div>
+<div class="handson">
+<h4>Exercise 4 – PeriodicTask for Data Logging</h4>
+<ol>
+  <li>Add a <strong>PeriodicTask</strong> to the project and set the interval to 10 seconds.</li>
+  <li>Create a Runtime NetLogic and attach it to the PeriodicTask.</li>
+  <li>In <code>Start()</code>, get a reference to a numeric variable and the DataLogger.</li>
+  <li>In the periodic callback, read the variable value and call the DataLogger's <code>Log()</code> method.</li>
+  <li>Run the project and verify that a new record appears in the DataGrid every 10 seconds.</li>
+  <li>Add a condition: only log if the value has changed since the last sample.</li>
+</ol>
+</div>
+</section>
+
+<div class="nav-footer">
+  <a href="m14-opcua.html">← Module 14</a>
+  <a href="m16-advanced.html">Module 16 →</a>
+</div>
+</main></div>
+<div class="theme-toggle"><button onclick="setTheme('light')" aria-pressed="false">☀</button><button onclick="setTheme('auto')" aria-pressed="true">Auto</button><button onclick="setTheme('dark')" aria-pressed="false">☾</button></div>
+<script>function setTheme(t){document.documentElement.removeAttribute('data-theme');if(t!=='auto')document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.theme-toggle button').forEach(b=>b.setAttribute('aria-pressed','false'));event.target.setAttribute('aria-pressed','true');localStorage.setItem('theme',t);}(function(){var t=localStorage.getItem('theme');if(t&&t!=='auto')document.documentElement.setAttribute('data-theme',t);})();</script>
+</body></html>

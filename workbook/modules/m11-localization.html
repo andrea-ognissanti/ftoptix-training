@@ -1,0 +1,148 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>M11 – Localization | FT Optix Training</title><link rel="stylesheet" href="../assets/report.css"/><link rel="stylesheet" href="../assets/training.css"/></head><body>
+<div class="page">
+<nav class="sidebar">
+  <div class="logo">FT <span>Optix</span> Training</div>
+  <a href="../index.html">← Home</a>
+  <h2>This module</h2>
+  <a href="#locale">Locale</a>
+  <a href="#languages">Languages &amp; Translations</a>
+  <a href="#measurement">Measurement System</a>
+  <a href="#analog-localization">Analog Variable Localization</a>
+  <a href="#hands-on">Hands-on</a>
+</nav>
+<main class="main">
+<div class="breadcrumb"><a href="../index.html">Home</a> <span>›</span> Module 11</div>
+
+<h1>Module 11 – Localization <span class="badge base">base</span></h1>
+<p class="lead">Make your application multi-language and multi-unit. This module covers locales, translations, the measurement system, and binding numeric values to engineering units that auto-convert at runtime.</p>
+
+<!-- ──────────────────── Locale ───────────────────────────────────────── -->
+<section id="locale">
+<h2>Locale</h2>
+<p>A <strong>Locale</strong> is a set of UI settings based on country/region. It is related to the <strong>Session</strong> — each user session can have its own locale.</p>
+
+<h3>What changing the Locale sets</h3>
+<ul>
+  <li><strong>Regional Settings</strong></li>
+  <li><strong>Language</strong></li>
+  <li><strong>Measurement System</strong></li>
+</ul>
+
+<h3>Change Locale at runtime</h3>
+<table>
+  <thead><tr><th>Method</th><th>Path</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Variable Commands → Set Variable Value</strong></td><td>Set the locale variable directly via a command.</td></tr>
+    <tr><td><strong>Aliases</strong></td><td><code>{Session} &gt; Session &gt; ActualLocaleIds</code> (array of locale IDs)</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ──────────────────── Languages & Translations ─────────────────────── -->
+<section id="languages">
+<h2>Languages &amp; Translations</h2>
+<p>The <strong>Translation Editor</strong> provides two views:</p>
+
+<table>
+  <thead><tr><th>View</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Translation Table</strong></td><td>Keys × languages matrix. Each key has a translation per language.</td></tr>
+    <tr><td><strong>Translation Key References</strong></td><td>Lists all project strings and their current translation status.</td></tr>
+  </tbody>
+</table>
+
+<h3>Add a new locale</h3>
+<ol>
+  <li>In the Translation Editor, click <strong>Add</strong>.</li>
+  <li>Select the <strong>ISO language code</strong> (e.g., <code>it-IT</code>, <code>de-DE</code>, <code>es-ES</code>).</li>
+</ol>
+
+<h3>Import/Export translations</h3>
+<p>Use the built-in <strong>Translation Importer/Exporter</strong> to import/export translation tables (e.g., CSV files for external translators).</p>
+
+<h3>Add a translatable string</h3>
+<ol>
+  <li>Open the <strong>Key Reference</strong> table.</li>
+  <li>Sync the string — this sets <code>Synchronized = true</code> and makes it available in the Translation Table.</li>
+</ol>
+
+<h3>Starting language</h3>
+<p>Determined by the <strong>Starting User's locale</strong>, or the <strong>first locale</strong> listed in the project's <code>Locales</code> property.</p>
+
+<h3>Change language at runtime</h3>
+<p>Set the <code>ActualLanguages</code> property on the Session object.</p>
+</section>
+
+<!-- ──────────────────── Measurement System ───────────────────────────── -->
+<section id="measurement">
+<h2>Measurement System</h2>
+
+<table>
+  <thead><tr><th>System</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>International SI</strong></td><td>Metric system (meters, kilograms, Celsius).</td></tr>
+    <tr><td><strong>US Customary</strong></td><td>US units (feet, pounds, Fahrenheit).</td></tr>
+    <tr><td><strong>British Imperial</strong></td><td>Imperial units (similar to US but with differences in volume, etc.).</td></tr>
+  </tbody>
+</table>
+
+<h3>Engineering Units</h3>
+<ul>
+  <li>Set an <strong>Engineering Unit</strong> on a variable — conversion is auto-applied when the measurement system changes.</li>
+  <li><strong>Custom units</strong> are supported (e.g., <code>Meter/min</code> ↔ <code>Foot/min</code>).</li>
+</ul>
+
+<h3>Change at runtime</h3>
+<p>Set the <code>ActualMeasurementSystem</code> property on the Session object.</p>
+</section>
+
+<!-- ──────────────────── Analog Variable Localization ─────────────────── -->
+<section id="analog-localization">
+<h2>Analog Variable Localization</h2>
+<ol>
+  <li>Define an <strong>AnalogVariable</strong> with an <strong>Engineering Unit</strong>.</li>
+  <li>Add the variable to your object.</li>
+  <li>Set an <strong>Advanced Dynamic Link</strong> with <code>"Binding mode between Source and Parent engineering unit"</code>.</li>
+  <li>Display the unit by creating a DynamicLink to <code>EngineeringUnit &gt; DisplayName</code>.</li>
+</ol>
+
+<div class="callout">
+  <strong>Tip:</strong> The binding mode ensures that when the user switches measurement system at runtime, the value and display unit update automatically without additional logic.
+</div>
+</section>
+
+<!-- ──────────────────────────── Hands-on ────────────────────────────── -->
+<section id="hands-on">
+<h2 class="handson">🛠 Hands-on Lab</h2>
+
+<div class="handson">
+<h4>Exercise 1 — Multi-language UI</h4>
+<ol>
+  <li>Add labels on UI objects that use <strong>translatable strings</strong> (LocalizedText).</li>
+  <li>Open the Translation Editor and <strong>import strings</strong> into the Translation Table.</li>
+  <li>Add at least one additional language (e.g., <code>it-IT</code> or <code>de-DE</code>).</li>
+  <li>Add a button or ComboBox to <strong>change language at runtime</strong> by setting <code>ActualLanguages</code>.</li>
+  <li><strong>Export</strong> the Translation Table, edit externally, then <strong>import</strong> it back.</li>
+</ol>
+</div>
+
+<div class="handson">
+<h4>Exercise 2 — Measurement System Switch</h4>
+<ol>
+  <li>Create a numeric variable <code>TankTemp</code> with Engineering Unit <strong>°C</strong>.</li>
+  <li>Display the value on a Screen with an Advanced Dynamic Link bound by engineering unit.</li>
+  <li>Display the unit symbol next to the value via <code>EngineeringUnit &gt; DisplayName</code>.</li>
+  <li>Add buttons to switch <code>ActualMeasurementSystem</code> between SI and US Customary.</li>
+  <li>Verify the value converts to °F automatically when switching to US.</li>
+</ol>
+</div>
+</section>
+
+<div class="nav-footer">
+  <a href="m10-deployment.html">← Module 10</a>
+  <a href="m12-reports.html">Module 12 →</a>
+</div>
+</main></div>
+<div class="theme-toggle"><button onclick="setTheme('light')" aria-pressed="false">☀</button><button onclick="setTheme('auto')" aria-pressed="true">Auto</button><button onclick="setTheme('dark')" aria-pressed="false">☾</button></div>
+<script>function setTheme(t){document.documentElement.removeAttribute('data-theme');if(t!=='auto')document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.theme-toggle button').forEach(b=>b.setAttribute('aria-pressed','false'));event.target.setAttribute('aria-pressed','true');localStorage.setItem('theme',t);}(function(){var t=localStorage.getItem('theme');if(t&&t!=='auto')document.documentElement.setAttribute('data-theme',t);})();</script>
+</body></html>

@@ -1,0 +1,343 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>M3 – User Interface Development | FT Optix Training</title><link rel="stylesheet" href="../assets/report.css"/><link rel="stylesheet" href="../assets/training.css"/></head><body>
+<div class="page">
+<nav class="sidebar">
+  <div class="logo">FT <span>Optix</span> Training</div>
+  <a href="../index.html">← Home</a>
+  <h2>This module</h2>
+  <a href="#presentation-engines">Presentation Engines</a>
+  <a href="#default-style-sheet">Default Style Sheet</a>
+  <a href="#main-window">Main Window</a>
+  <a href="#screens">Screens</a>
+  <a href="#panels">Panels</a>
+  <a href="#navigation">Navigation</a>
+  <a href="#responsive-design">Responsive Design</a>
+  <a href="#layouts">Layouts</a>
+  <a href="#scrollview">ScrollView</a>
+  <a href="#dropdown-button">Dropdown Button</a>
+  <a href="#accordion">Accordion</a>
+  <a href="#dialogbox">DialogBox</a>
+  <a href="#hands-on">Hands-on</a>
+</nav>
+<main class="main">
+<div class="breadcrumb"><a href="../index.html">Home</a> <span>›</span> Module 3</div>
+
+<h1>Module 3 – User Interface Development</h1>
+<p>This module covers the graphical layer of a FactoryTalk Optix application — from Presentation Engines and styling, through screens and navigation, to responsive layouts and dialog boxes.</p>
+
+<!-- ──────────────────── Presentation Engines ────────────────────────── -->
+<section id="presentation-engines">
+<h2>Presentation Engines <span class="badge base">base</span></h2>
+<p>FactoryTalk Optix supports two rendering paths to display your application UI. Both are configured under the <strong>UI</strong> node of the project.</p>
+
+<div class="card-grid">
+  <div class="card">
+    <h3>Native Presentation Engine</h3>
+    <p>Creates the UI <strong>directly on the target device</strong>. This is the standard engine for on-premise HMI panels and PCs.</p>
+    <table>
+      <thead><tr><th>Property</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Dynamic Variables Polling Time</strong></td><td>Refresh interval for bound variables. Also sets the communication driver polling rate for all active (visible) tags.</td></tr>
+        <tr><td><strong>Start Window</strong></td><td>The MainWindow displayed when the application starts.</td></tr>
+        <tr><td><strong>Starting User</strong></td><td>The user identity used at application startup (before any login).</td></tr>
+        <tr><td><strong>Style Sheet</strong></td><td>The default style sheet applied to the entire application UI.</td></tr>
+        <tr><td><strong>Enable Virtual Keyboard</strong></td><td>Shows an on-screen keyboard for touch-based input fields.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Web Presentation Engine</h3>
+    <p>Publishes the UI through an <strong>integrated Web Server</strong>, allowing any device with a browser to access the HMI.</p>
+    <table>
+      <thead><tr><th>Property</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Protocol</strong></td><td><code>http</code> or <code>https</code>.</td></tr>
+        <tr><td><strong>IP Address</strong></td><td>Binding address. Use <code>0.0.0.0</code> to listen on all network interfaces.</td></tr>
+        <tr><td><strong>Port</strong></td><td>TCP port for the web server (default 443 for https).</td></tr>
+        <tr><td><strong>Hostname</strong></td><td>Optional hostname for the web server.</td></tr>
+        <tr><td><strong>Max Connections</strong></td><td>Maximum number of simultaneous browser sessions.</td></tr>
+        <tr><td><strong>Allowed Remote Sources</strong></td><td>External websites that can be embedded within the application (e.g., inside a WebBrowser widget).</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="callout">
+  <strong>Tip:</strong> You can use both engines simultaneously — one for the local display and one for remote browser access.
+</div>
+</section>
+
+<!-- ─────────────────── Default Style Sheet ──────────────────────────── -->
+<section id="default-style-sheet">
+<h2>Default Style Sheet</h2>
+<p>Style sheets control the visual appearance of every object in the application. They are split into two layers:</p>
+
+<table>
+  <thead><tr><th>Layer</th><th>Scope</th><th>Examples</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Global Style</strong></td><td>Properties common to <strong>all</strong> object types</td><td>Corner radius, font family, base colors</td></tr>
+    <tr><td><strong>Control Styles</strong></td><td>Per-object-type overrides</td><td>Button colors, Switch track width, TextBox border</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Multi-theme support:</strong> You can define <strong>multiple style sheets</strong> (e.g., a <em>Light</em> and a <em>Dark</em> theme) and switch between them at runtime by changing the Presentation Engine's <code>StyleSheet</code> property.
+</div>
+
+<div class="callout ok">
+  <strong>Good to know:</strong> <strong>Template Libraries</strong> include pre-defined, ready-to-use style sheets. Import one to get a polished look instantly.
+</div>
+</section>
+
+<!-- ──────────────────────── Main Window ─────────────────────────────── -->
+<section id="main-window">
+<h2>Main Window</h2>
+<p>The <strong>MainWindow</strong> defines the single window that contains all graphical objects of the running application.</p>
+
+<table>
+  <thead><tr><th>Property</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>X / Y</strong></td><td>Horizontal / vertical placement of the window on the desktop. Ignored when Full Screen is on.</td></tr>
+    <tr><td><strong>Width / Height</strong></td><td>Window dimensions in pixels. Set to <strong>Auto</strong> to size the window to its child objects.</td></tr>
+    <tr><td><strong>Full Screen</strong></td><td>When enabled, the UI fills the screen resolution and the title bar is hidden (X/Y ignored).</td></tr>
+    <tr><td><strong>Always on Top</strong></td><td>Keeps the HMI window above all other applications.</td></tr>
+    <tr><td><strong>Caption</strong></td><td>Text displayed in the window title bar (when not in full-screen mode).</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Web Presentation Engine:</strong> the browser-based engine <strong>ignores</strong> <code>X</code>, <code>Y</code>, and <code>Always on Top</code> — these only apply to the native (desktop) presentation engine.
+</div>
+
+<div class="callout warn">
+  <strong>Important:</strong> A FactoryTalk Optix application is <strong>single-window</strong>. Switching between pages only changes the content inside the window (by swapping containers); it does <strong>not</strong> open or close additional windows.
+</div>
+</section>
+
+<!-- ──────────────────────────── Screens ─────────────────────────────── -->
+<section id="screens">
+<h2>Screens</h2>
+<p>Screens are the <strong>pages</strong> loaded into the running application. Each Screen's content is stretched to fit its parent container — typically a <code>PanelLoader</code> or <code>NavigationPanel</code>.</p>
+<ul>
+  <li>Screen sizes automatically adapt to the size of the parent container.</li>
+  <li>The background can be customized through the <strong>StyleSheet</strong> (color, gradient, image).</li>
+</ul>
+</section>
+
+<!-- ──────────────────────────── Panels ──────────────────────────────── -->
+<section id="panels">
+<h2>Panels</h2>
+<p>A <strong>Panel</strong> is a transparent container that groups graphical objects (widgets) together. Panels do not have a visible background — they are used purely for organization and behavior:</p>
+<ul>
+  <li>Group elements so they share the same <strong>visibility</strong>, <strong>enablement</strong>, or <strong>position</strong> rules.</li>
+  <li>Move or hide an entire group of widgets as one unit.</li>
+  <li>Serve as the building block for modular, reusable UI components.</li>
+</ul>
+</section>
+
+<!-- ──────────────────────────── Navigation ──────────────────────────── -->
+<section id="navigation">
+<h2>Navigation</h2>
+<p>There are two primary ways to navigate between screens and panels in FT Optix:</p>
+
+<div class="card-grid">
+  <div class="card">
+    <h3>Panel Loader</h3>
+    <p>A container that displays one panel or screen at a time. Call the <strong>"Change panel"</strong> method to load a different panel into it.</p>
+    <ul>
+      <li>Ideal for fully custom navigation logic controlled via NetLogic or events.</li>
+      <li>No built-in tab UI — you create your own menu or navigation bar.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Navigation Panel</h3>
+    <p>Automatically organizes child panels into <strong>navigable tabs</strong>. Add panels via Drag &amp; Drop in the IDE.</p>
+    <ul>
+      <li>Tabs appear automatically for each child panel.</li>
+      <li>Individual tabs can be <strong>hidden</strong> or <strong>disabled</strong> at runtime.</li>
+      <li>Great for quick prototyping and standard tabbed interfaces.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- ─────────────────────── Responsive Design ───────────────────────── -->
+<section id="responsive-design">
+<h2>Responsive Design</h2>
+<p>Responsive behaviour in FT Optix is achieved via <strong>relative positioning</strong> or <strong>scaling</strong>. The key concept is <strong>Alignment</strong>:</p>
+
+<table>
+  <thead><tr><th>Alignment</th><th>Behaviour</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Left / Right</strong></td><td>Anchors the object to the left or right edge of its parent.</td></tr>
+    <tr><td><strong>Top / Bottom</strong></td><td>Anchors the object to the top or bottom edge of its parent.</td></tr>
+    <tr><td><strong>Center</strong></td><td>Keeps the object centered within its parent.</td></tr>
+    <tr><td><strong>Stretch</strong></td><td>Expands the object to fill the parent, respecting margins.</td></tr>
+  </tbody>
+</table>
+
+<p><strong>Margins</strong> define the distance from the reference edge (anchor point) to the object boundary.</p>
+
+<div class="callout warn">
+  <strong>Important:</strong> For responsive behaviour to work correctly, you must set the <strong>Alignment</strong> property on the objects <strong>AND</strong> on all their parent containers (Panel, NavigationPanel, Screen, etc.). A misaligned parent breaks the chain.
+</div>
+</section>
+
+<!-- ──────────────────────────── Layouts ─────────────────────────────── -->
+<section id="layouts">
+<h2>Layouts</h2>
+<p>Layouts automate the positioning of child objects within a container. FT Optix provides four layout types:</p>
+
+<div class="card-grid">
+  <div class="card">
+    <h3>Horizontal Layout</h3>
+    <p>Arranges children <strong>side by side</strong> in a horizontal row.</p>
+    <ul>
+      <li><strong>Content alignment:</strong> Left, Center, Right</li>
+      <li><strong>Wrap:</strong> overflow items move to the next row</li>
+      <li><strong>Gaps:</strong> spacing between items</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Vertical Layout</h3>
+    <p>Arranges children <strong>stacked</strong> in a vertical column.</p>
+    <ul>
+      <li><strong>Content alignment:</strong> Top, Center, Bottom</li>
+      <li><strong>Wrap:</strong> overflow items move to the next column</li>
+      <li><strong>Gaps:</strong> spacing between items</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Grid Layout</h3>
+    <p>Organizes children in a <strong>rows × columns</strong> grid. Sizes can be specified in <strong>static pixels</strong> or <strong>relative frame units</strong> (<code>fr</code>).</p>
+    <ul>
+      <li>Column/row definitions separated by <strong>semicolons</strong>.</li>
+      <li>Example: <code>1fr;2fr;3fr</code> creates three columns where the third is 3× the first.</li>
+      <li>You can <strong>mix fixed and frame units</strong>: <code>100;2fr;1fr</code> → first column is 100&nbsp;px, the remaining space is split 2/3 and 1/3. Stretching the grid keeps the 100&nbsp;px fixed while the <code>fr</code> columns grow/shrink.</li>
+      <li>If you define <strong>only columns</strong>, Studio auto-defines the rows (and vice-versa).</li>
+      <li>Edit visually via the <strong>pencil button</strong> in the IDE.</li>
+    </ul>
+    <details>
+      <summary>3×3 Grid example</summary>
+      <div class="inner">
+<pre><code>Columns: 1fr;2fr;3fr
+Rows:    1fr;1fr;1fr
+
+┌──────┬────────────┬──────────────────┐
+│ 1fr  │    2fr     │       3fr        │
+├──────┼────────────┼──────────────────┤
+│ 1fr  │    2fr     │       3fr        │
+├──────┼────────────┼──────────────────┤
+│ 1fr  │    2fr     │       3fr        │
+└──────┴────────────┴──────────────────┘</code></pre>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h3>Scale Layout</h3>
+    <p>Adapts content to the container size using one of two modes:</p>
+    <ul>
+      <li><strong>Fit:</strong> maintains the aspect ratio — may show letterbox bars on the sides.</li>
+      <li><strong>Stretch:</strong> ignores the aspect ratio — fills the container but may distort content.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- ──────────────────────────── ScrollView ──────────────────────────── -->
+<section id="scrollview">
+<h2>ScrollView</h2>
+<p>The <strong>ScrollView</strong> enables <strong>pan and zoom</strong> on its content. Users can scroll with <kbd>Ctrl</kbd> + mouse wheel or multi-touch pinch gestures.</p>
+
+<table>
+  <thead><tr><th>Property</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Enable Zoom</strong></td><td>Allows pinch-to-zoom and Ctrl+scroll zoom.</td></tr>
+    <tr><td><strong>Min Zoom %</strong></td><td>Minimum zoom level (e.g., 50%).</td></tr>
+    <tr><td><strong>Max Zoom %</strong></td><td>Maximum zoom level (e.g., 400%).</td></tr>
+    <tr><td><strong>Scroll Axes</strong></td><td>Which axes can be scrolled: <code>X</code>, <code>Y</code>, or <code>Both</code>.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Tip — wrapped content inside a ScrollView:</strong> when nesting a <strong>Horizontal Layout</strong> with <code>Wrap = True</code> inside a ScrollView, set the layout's <strong>Height</strong> to <code>Auto</code> so it grows with the wrapped rows. If the editor won't accept <code>Auto</code>, enter <code>-1</code> as the Height value.
+</div>
+</section>
+
+<!-- ─────────────────────── Dropdown Button ──────────────────────────── -->
+<section id="dropdown-button">
+<h2>Dropdown Button</h2>
+<p>A button that, when clicked, presents <strong>another container</strong> — perfect for dropdown menus, faceplates, or contextual panels.</p>
+
+<table>
+  <thead><tr><th>Property</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Panel</strong></td><td>The panel/container to display when clicked.</td></tr>
+    <tr><td><strong>Panel Alias Node</strong></td><td>An alias reference to parameterize the dropdown content.</td></tr>
+    <tr><td><strong>Direction</strong></td><td><code>Vertical</code> (drops below/above) or <code>Horizontal</code> (opens to the side).</td></tr>
+    <tr><td><strong>Animation</strong></td><td><code>None</code>, <code>Slide</code>, or <code>Fade</code>.</td></tr>
+    <tr><td><strong>Close on Click Inside</strong></td><td>Closes the dropdown when the user clicks inside it.</td></tr>
+    <tr><td><strong>Close on Click Outside</strong></td><td>Closes the dropdown when the user clicks outside it.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ──────────────────────────── Accordion ───────────────────────────── -->
+<section id="accordion">
+<h2>Accordion</h2>
+<p>An <strong>Accordion</strong> is a configurable Dropdown Button with <strong>nesting capabilities</strong>. Multiple sections can expand and collapse, and child accordions can be nested to create multi-level expandable menus or tree structures.</p>
+</section>
+
+<!-- ──────────────────────────── DialogBox ───────────────────────────── -->
+<section id="dialogbox">
+<h2>DialogBox</h2>
+<p>Dialog boxes provide <strong>popup displays</strong> for confirmations, forms, or informational messages.</p>
+
+<div class="callout warn">
+  <strong>Key rules:</strong>
+  <ul>
+    <li>A DialogBox <strong>must be a Type</strong> (not a direct instance). Create a Type, then instantiate it.</li>
+    <li>It is <strong>transparent by default</strong> — add a background color or panel to make it visible.</li>
+    <li>It does <strong>NOT</strong> open a new window. It is rendered as a container on the <strong>highest Z-level</strong> of the MainWindow.</li>
+    <li>The <strong>"Close"</strong> method is exposed by the DialogBox itself — call it to dismiss the popup.</li>
+  </ul>
+</div>
+
+<h3>MoveTarget property</h3>
+<table>
+  <thead><tr><th>Value</th><th>Behaviour</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Self</strong></td><td>Dragging moves only the object itself.</td></tr>
+    <tr><td><strong>Parent</strong></td><td>Dragging moves the parent and all its children. Use this on a title bar to make the <strong>entire DialogBox</strong> draggable.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ──────────────────────────── Hands-on ────────────────────────────── -->
+<section id="hands-on">
+<h2 class="handson">🛠 Hands-on Lab</h2>
+<p><strong>Create an HMI with 2-3 screens and a Navigation Panel. Add a Web Presentation Engine and connect via browser. Try to make graphics responsive.</strong></p>
+<ol>
+  <li>In the <strong>UI</strong> node, create a <strong>MainWindow</strong> and set it to <strong>Full Screen</strong>.</li>
+  <li>Add a <strong>NavigationPanel</strong> to the MainWindow.</li>
+  <li>Create <strong>2-3 Screens</strong> (e.g., <em>Overview</em>, <em>Alarms</em>, <em>Settings</em>) and drag them into the NavigationPanel.</li>
+  <li>On the <em>Overview</em> screen, use a <strong>Grid Layout</strong> to arrange widgets in a 2×2 grid with <code>1fr;1fr</code> columns and rows.</li>
+  <li>Set the <strong>Alignment</strong> of the NavigationPanel and its children to <strong>Stretch</strong> so the UI adapts to different screen sizes.</li>
+  <li>Add a <strong>Web Presentation Engine</strong> under the UI node. Set Protocol to <code>https</code>, IP to <code>0.0.0.0</code>, and pick a port (e.g., <code>8443</code>).</li>
+  <li>Run the project and open a browser at <code>https://localhost:8443</code> to verify the Web Engine works.</li>
+  <li>Resize the browser window and confirm that your layouts adapt responsively.</li>
+</ol>
+</section>
+
+<div class="nav-footer">
+  <a href="m02-comm-drivers.html">← Module 2</a>
+  <a href="m04-dynamic-links.html">Module 4 →</a>
+</div>
+</main></div>
+<div class="theme-toggle"><button onclick="setTheme('light')" aria-pressed="false">☀</button><button onclick="setTheme('auto')" aria-pressed="true">Auto</button><button onclick="setTheme('dark')" aria-pressed="false">☾</button></div>
+<script>function setTheme(t){document.documentElement.removeAttribute('data-theme');if(t!=='auto')document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('.theme-toggle button').forEach(b=>b.setAttribute('aria-pressed','false'));event.target.setAttribute('aria-pressed','true');localStorage.setItem('theme',t);}(function(){var t=localStorage.getItem('theme');if(t&&t!=='auto')document.documentElement.setAttribute('data-theme',t);})();</script>
+</body></html>
