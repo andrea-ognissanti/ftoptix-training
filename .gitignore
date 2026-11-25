@@ -4,10 +4,15 @@
 # trainer-only source material), whether or not it is publicly deployed.
 # Ignore only dependencies, caches, reproducible generated output, test output,
 # logs, credentials and local noise.
-# Deliberately NOT ignored: package-lock.json, tools/wayground/ (ANSWER_KEY.md and the
-# spreadsheets, trainer-only), workbook/component-reference/component-data.js. The last two
-# are generated, but regenerating them needs tools that are not available everywhere
-# (openpyxl, a local Optix Studio Help install), so they are not reliably reproducible.
+# Deliberately NOT ignored: package-lock.json, tools/wayground/ spreadsheets (trainer-only),
+# workbook/component-reference/component-data.js. The last is generated, but regenerating
+# it needs tools that are not available everywhere (openpyxl, a local Optix Studio Help
+# install), so it is not reliably reproducible.
+#
+# Kept out of the public repo (this repo is public so GitHub Pages works):
+# trainer-only answer key and internal recovery reports. Files stay on disk locally.
+internal/
+ANSWER_KEY.md
 
 # --- Node / npm ---
 node_modules/
