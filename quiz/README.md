@@ -54,7 +54,7 @@ command cannot be given until the repository is published.
 See [RECOVERY_IMPLEMENTATION_LOG.md](../internal/recovery/RECOVERY_IMPLEMENTATION_LOG.md) for
 the Priority 1 evidence (its paths describe the pre-restructure layout) and
 [RESTRUCTURE_SUMMARY.md](../internal/recovery/RESTRUCTURE_SUMMARY.md) for the migration.
-The current layout is in [REPOSITORY_STRUCTURE.md](../docs/REPOSITORY_STRUCTURE.md).
+The current layout is in [ARCHITECTURE.md](../docs/ARCHITECTURE.md).
 
 ## Install and Start
 

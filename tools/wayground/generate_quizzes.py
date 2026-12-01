@@ -1,16 +1,7 @@
 """
 Generate Wayground / Quizizz-format quiz spreadsheets for the FT Optix training.
 
-Schedule (per AUDIT_REPORT.md, 19 modules / ~21.5h in 30h available):
-  Day 1 (Mon 14:00-18:00, ~4h): Welcome + M00 Architecture + M01 IDE + start M02
-                                -> 15-min QUIZ at end  (basics only)
-  Day 2 (Tue 8:30-17:30, ~9h):  M02 finish + M03 UI + M04 Dynamic Links + M05 OOP + M06 Events
-                                -> 30-min QUIZ at end
-  Day 3 (Wed 8:30-17:30, ~9h):  M07 Data + M08 Alarms/Recipes + M09 Users + M10 OPC-UA + M11 Deployment
-                                -> 30-min QUIZ at end
-  Day 4 (Thu 8:30-17:30, ~9h):  M12 Loc + M13 Reports + M14 Git + M15 NetLogic + M16 MQTT/REST/Docker
-                                + M17 Troubleshooting + M18 Performance + M19 Appendix (reference)
-                                -> 30-min QUIZ at end
+One spreadsheet per training day (day1 ... day4). Questions are defined in this file.
 
 Wayground spreadsheet schema (11 columns):
   Question Text | Question Type | Option 1 | Option 2 | Option 3 | Option 4 | Option 5

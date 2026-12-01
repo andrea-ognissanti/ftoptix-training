@@ -290,22 +290,5 @@ function setTheme(t){
 }
 (function(){var t=localStorage.getItem('theme');if(t&&t!=='auto'){document.documentElement.setAttribute('data-theme',t);document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.theme-toggle button').forEach(b=>{b.setAttribute('aria-pressed',b.textContent.trim()===(t==='light'?'☀':'☾')?'true':'false');});});}})();
 </script>
-<script>
-function launchQuiz(e) {
-  e.preventDefault();
-  var quizUrl = 'http://localhost:8000';
-  // Try reaching the server first
-  fetch(quizUrl, { mode: 'no-cors' }).then(function() {
-    window.open(quizUrl, '_blank');
-  }).catch(function() {
-    // Server not running — launch via bat file protocol
-    if (confirm('The quiz server is not running.\\n\\nClick OK to open the start-quiz.bat launcher, then come back and click the card again.')) {
-      window.open('file:///D:/github/optix-training-quiz/start-quiz.bat');
-      // Retry after a short delay
-      setTimeout(function() { window.open(quizUrl, '_blank'); }, 3000);
-    }
-  });
-}
-</script>
 </body>
 </html>

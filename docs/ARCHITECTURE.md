@@ -1,6 +1,6 @@
 # Architecture
 
-How the FT Optix Training Platform is built and how its parts fit together. For where files live see [REPOSITORY_STRUCTURE.md](REPOSITORY_STRUCTURE.md); for what is published see [PUBLISHING_AND_CONTENT_VISIBILITY.md](PUBLISHING_AND_CONTENT_VISIBILITY.md).
+How the FT Optix Training Platform is built and how its parts fit together. For what is published see [PUBLISHING_AND_CONTENT_VISIBILITY.md](PUBLISHING_AND_CONTENT_VISIBILITY.md).
 
 Audience: trainers who run events, developers who change the code, and contributors who add content.
 
@@ -55,7 +55,7 @@ The first arrow is editorial: question banks are written by people who know the 
 - Holds the course content: modules `m00` to `m19`, post-training exercises and a searchable component reference.
 - Runs entirely in the browser from static files; no build step, no server, no state beyond the theme setting.
 - Is the **only** part published to GitHub Pages (see the Pages deployment boundary below).
-- Has no runtime connection to the quiz. The published workbook cannot start or reach it. One unused `launchQuiz()` function remains in `workbook/index.html`; no element calls it.
+- Has no runtime connection to the quiz. The published workbook cannot start or reach it.
 
 ### Quiz runtime (browser files)
 
@@ -91,18 +91,61 @@ The first arrow is editorial: question banks are written by people who know the 
 
 ### Pages deployment boundary
 
-[.github/workflows/pages.yml](../.github/workflows/pages.yml) uploads one folder, `workbook/`. Everything else (quiz, tools, docs, roadmap, internal, trainer-only files) is versioned in Git but never deployed. The quiz needs a Node server, so **static hosting cannot provide it**. Details and the 48-file artifact are in [PUBLISHING_AND_CONTENT_VISIBILITY.md](PUBLISHING_AND_CONTENT_VISIBILITY.md).
+[.github/workflows/pages.yml](../.github/workflows/pages.yml) uploads one folder, `workbook/`. Everything else (quiz, tools, docs, roadmap, internal, trainer-only files) is versioned in Git but never deployed. The quiz needs a Node server, so **static hosting cannot provide it**. Details and the 27-file artifact are in [PUBLISHING_AND_CONTENT_VISIBILITY.md](PUBLISHING_AND_CONTENT_VISIBILITY.md).
 
-## 4. Repository Components
+## 4. Repository Layout
 
-| Folder | Role in the architecture |
-| --- | --- |
-| `workbook/` | The source of knowledge and the only published artifact |
-| `quiz/` | Server, runtime, question banks and tests: the quiz and leaderboard |
-| `tools/` | Optional helpers: workbook reader and component-data generators, `verify_workbook.js`, launchers, and the **trainer-only** Wayground material (`tools/wayground/`) |
-| `docs/` | Contributor documentation, including this document |
-| `roadmap/` | Where the platform is going ([TRAINING_PLATFORM_VISION.md](../roadmap/TRAINING_PLATFORM_VISION.md)) |
-| `internal/` | Frozen history of the recovery and migration; not needed to work on the platform |
+```text
+ftoptix-training/
+|-- workbook/        HTML workbook; the only folder published to GitHub Pages
+|   |-- index.html
+|   |-- modules/         20 module pages (m00 ... m19)
+|   |-- exercises/       post-training exercises
+|   |-- component-reference/
+|   `-- assets/          shared CSS and logo
+|-- quiz/            Quiz and leaderboard application (Node, no runtime dependencies)
+|   |-- server/          HTTP server: static files, score API, live updates
+|   |-- runtime/         browser files served at the site root
+|   |-- question-banks/  day1.json ... day4.json, served at /data/dayN.json
+|   `-- tests/
+|-- tools/           Generators, launchers and checks
+|   |-- workbook/        reader builder, component-data generator, verify_workbook.js
+|   |-- quiz/            question-bank curation script
+|   `-- wayground/       trainer-only: answer key, spreadsheets, generator
+|-- docs/            Contributor documentation
+|-- roadmap/         Vision and planned work
+|-- internal/        Maintainer-only history (git-ignored, local only)
+`-- .github/workflows/   GitHub Pages deployment
+```
+
+Only `workbook/` is published. `tools/wayground/` is **trainer-only**: versioned, never published.
+
+### Where new files belong
+
+- **Participant-facing content:** `workbook/`. Keep it free of answers, solution files and anything trainer-only.
+- **Quiz questions:** `quiz/question-banks/` (not secret: the server sends them to browsers).
+- **Trainer-only material:** `tools/wayground/` or a new folder outside `workbook/`.
+- **A script that generates or checks content:** `tools/<area>/`. Derive paths from the script's own location, not from a drive letter.
+- **Documentation:** `docs/`, or a README beside the component.
+- **Plans and visions:** `roadmap/`.
+
+### Conventions
+
+- **Line endings** are set by [.gitattributes](../.gitattributes): LF in the repository; CRLF in the working tree only for `.bat` and `.ps1`. `.xlsx` files are binary.
+- **Ignored files** are listed in [.gitignore](../.gitignore). Source files are never ignored just because they are not deployed.
+- **Relative links** between documents, so the repository works from any checkout location.
+- **Versioned generated files** (not reliably rebuildable everywhere): `workbook/component-reference/component-data.js` and the Wayground spreadsheets.
+
+### Checks
+
+Run from the repository root:
+
+```powershell
+node tools/workbook/verify_workbook.js        # workbook links and Pages boundary
+Set-Location quiz; npm ci; npm test           # quiz tests (they use a dedicated port)
+```
+
+`verify_workbook.js` has no dependencies and exits non-zero on any failure.
 
 ## 5. Data Flow
 

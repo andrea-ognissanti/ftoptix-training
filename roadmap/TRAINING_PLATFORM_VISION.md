@@ -1,6 +1,6 @@
 # FT Optix Training Platform: Vision and Roadmap
 
-Status: planning document. **No roadmap feature described here is implemented.** The repository layout is described in [docs/REPOSITORY_STRUCTURE.md](../docs/REPOSITORY_STRUCTURE.md); all documents are indexed in the [documentation map](../docs/README.md).
+Status: planning document. **No roadmap feature described here is implemented.** The repository layout is described in [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
 
 ## 1. Vision
 
@@ -33,7 +33,7 @@ The platform started as the FactoryTalk Optix training delivered in Prague in Ma
 - **Shared ownership.** Hosted under the **ASEM organization** as a company asset, not a personal account. Repository name and visibility are to be confirmed; nothing has been created or pushed yet.
 - Collaborative maintenance: **pull requests, reviews, bug tracking** (issues) and protected `main`.
 
-Layout (see [docs/REPOSITORY_STRUCTURE.md](../docs/REPOSITORY_STRUCTURE.md) for details):
+Layout (see [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) for details):
 
 ```text
 ftoptix-training
