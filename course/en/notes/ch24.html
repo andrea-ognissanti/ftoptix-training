@@ -1,0 +1,20 @@
+<section data-slide="ch24-t01-s01">
+  <h3>Teach</h3><p>Add the Trend from Data Controls and link a pen to level. Then add temperature and explain why separate Y-axis units or ranges may be necessary. A 0–100% level and a temperature are not interchangeable simply because their numeric ranges overlap.</p>
+  <h3>Ask</h3><p>Will returning tomorrow to this live-only screen show yesterday's batch? No. The temporary display samples are not a database archive. Explain the control/session lifetime rather than claiming every navigation action always destroys every cached view.</p>
+  <h3>Demonstrate</h3><p>Use a test variable, leave and recreate the Trend, and contrast it with the historical configuration. The Trend documentation is the source for real-time versus database-backed behavior.</p>
+</section>
+<section data-slide="ch24-t02-s01">
+  <h3>Demonstrate</h3><p>Configure the DataLogger and its store first. In the Trend, select the logger model and relevant query, then bind the pen through DataLogger &gt; Variables to Log &gt; the named variable &gt; Last Value as required by the documented setup. Distinguish this binding context from the stored rows returned by the historical query.</p>
+  <h3>Ask</h3><p>If the chart is empty, what should be checked before changing the pen color? Stored samples, query interval, timestamps, model, and pen binding. An attractive line style cannot supply missing data.</p>
+  <h3>Watch for</h3><p>Logger sampling, database retention, and Trend display range can differ. Verify one known time window rather than assuming the whole database is visible.</p>
+</section>
+<section data-slide="ch24-t03-s01">
+  <h3>Teach</h3><p>Show a level ramp with a missing interval. Zoom into the gap, use a time trace to compare pens, and discuss a threshold crossing. The maximum of recorded samples can miss a short peak between samples. An average of irregular change-based samples is not automatically a time-weighted process average.</p>
+  <h3>Ask</h3><p>Can a straight line over a communications gap prove the level changed smoothly? No. Rendering can connect available points without measuring the intervening process.</p>
+  <h3>Watch for</h3><p>Give each pen a meaningful title and appropriate axis placement. Review the actual statistic interval and calculation supported by the chosen Trend rather than inferring them from the visible viewport.</p>
+</section>
+<section data-slide="ch24-t03-s02">
+  <h3>Teach</h3><p>Use a motor example to distinguish speed-versus-time from flow-versus-speed. The former is a Trend; the latter is an XY relationship. A Sparkline trades detail for compactness. A pie chart is misleading when categories are not parts of one total. Optix's histogram control can display category bars; do not assume it computes statistical bins automatically.</p>
+  <h3>Ask</h3><p>Why can an alarm appear an hour away from a trend event even when both records are correct? Different local/UTC display settings or daylight-saving interpretation can shift presentation.</p>
+  <h3>Technical detail</h3><p>Use the Data controls catalog for chart purposes and the Time zones page for event and Trend time handling. Current live values and stored historical values must be labeled clearly.</p>
+</section>

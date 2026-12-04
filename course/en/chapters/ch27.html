@@ -1,0 +1,262 @@
+<section data-topic="ch27-t01" data-title="Execute with the local emulator" data-kind="practice" data-objective="Use the emulator for development while recognizing its copy, time, and target limitations." data-sources="t2-targets">
+  <article class="slide" id="ch27-t01-s01">
+    <h2>The emulator is a development target</h2>
+    <p class="claim">Selecting Emulator runs a local application copy on the engineering computer. It is useful for checking navigation, bindings, and simulated data without deploying to the skid. Inspect runtime diagnostics and entitlement usage, but do not equate emulator success with target acceptance. Current help states that the emulator stops after two hours even with a valid device license.</p>
+    <ol><li>Select Emulator explicitly before running.</li><li>Check the runtime copy and output messages.</li><li>Identify which checks still require the actual panel, network, and peripherals.</li></ol>
+    <p class="takeaway">Emulation finds development errors; it does not certify the production target.</p>
+  </article>
+</section>
+<section data-topic="ch27-t02" data-title="Prepare a local target and Runtime Tools" data-kind="concept" data-objective="Distinguish Runtime Tools, application runtime, and target-specific upgrade support." data-sources="t2-runtime-tools t2-deploy-faq t2-deploy">
+  <article class="slide" id="ch27-t02-s01">
+    <h2>Prepare the receiving device before transferring the application</h2>
+    <p class="claim">Runtime Tools support deployment and entitlement management on suitable targets. The update service receives application transfers; the application runtime executes the project. OptixPanel firmware and a Windows industrial PC have different maintenance paths. Verify the supported Studio, runtime, tools, and target combination before upgrading. Reinstalling older tools does not make an upgraded project backward compatible.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="studio" data-at="1,1" data-shape="code">Studio <em>builds the app</em></li>
+    <li data-id="upd" data-at="2,1" data-shape="gear" data-value="--">Update service <em>on target</em></li>
+    <li data-id="rt" data-at="3,1" data-shape="server" data-value="--">Runtime <em>executes project</em></li>
+    <li data-id="old" data-at="2,2" data-shape="package" data-hidden>Older Runtime Tools</li>
+    <li data-id="lic" data-at="3,2" data-shape="key">Entitlement <em>of the target</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="studio" data-to="upd">transfer</li>
+    <li data-from="upd" data-to="rt">activates</li>
+    <li data-from="lic" data-to="rt"></li>
+    <li data-from="old" data-to="upd">reinstall</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow studio upd app v1; set upd received">Studio builds the application and transfers it to the update service on the target device.</li>
+    <li data-act="flow upd rt app v1; flow lic rt; set rt app v1 running; ok rt">The update service activates the deployment. The runtime executes the project with the target's entitlement.</li>
+    <li data-act="flow studio upd app v2; flow upd rt app v2; set rt v2 + new runtime; glow rt">Deploying from a newer Studio release also updates the runtime. Check the supported Studio, runtime, tools and target combination first.</li>
+    <li data-act="show old; flow old upd reinstall; set upd older tools; clear rt; warn rt; set rt still v2">Reinstalling older Runtime Tools changes the service only. The upgraded application cannot be downgraded this way.</li>
+  </ol>
+  <figcaption>OptixPanel firmware and a Windows iPC follow different maintenance paths; check each target's guidance.</figcaption>
+</figure>
+    <p class="takeaway">Plan upgrades and recovery using target-specific compatibility guidance.</p>
+  </article>
+</section>
+<section data-topic="ch27-t03" data-title="Run a Windows target as a service" data-kind="concept" data-objective="Choose service mode for unattended applications without a Native Presentation Engine." data-sources="t2-runtime-service">
+  <article class="slide" id="ch27-t03-s01">
+    <h2>A service starts without an operator desktop login</h2>
+    <p class="claim">Windows service mode suits an unattended gateway or a remotely viewed HMI. It does not support a Native Presentation Engine's desktop interface. A Web Presentation Engine can provide remote UI access, or the application can run headlessly without one. Configure service mode through Runtime Tools and verify its filesystem and network access under the service identity.</p>
+    <figure data-scene="4x2">
+  <ul data-actors>
+    <li data-id="pc" data-at="1,1" data-shape="device" data-value="off">Windows iPC</li>
+    <li data-id="svc" data-at="2,1" data-shape="gear" data-value="--">Runtime service <em>no login</em></li>
+    <li data-id="web" data-at="3,1" data-shape="web">Web Presentation Engine</li>
+    <li data-id="remote" data-at="4,1" data-shape="browser">Remote operator <em>browser</em></li>
+    <li data-id="native" data-at="2,2" data-shape="screen" data-value="--">Native Presentation Engine</li>
+    <li data-id="files" data-at="3,2" data-shape="folder" data-value="--">Report folder <em>PDF output</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="pc" data-to="svc">starts</li>
+    <li data-from="svc" data-to="web"></li>
+    <li data-from="web" data-to="remote">remote UI</li>
+    <li data-from="svc" data-to="native"></li>
+    <li data-from="svc" data-to="files"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set pc booted; flow pc svc start; set svc running; ok svc">The device boots and Windows starts the runtime service. No user logs in to the desktop.</li>
+    <li data-act="flow svc native; set native not supported; fail native">Service mode does not support a Native Presentation Engine, so no desktop interface appears.</li>
+    <li data-act="flow svc web; flow web remote screens; ok web remote">A Web Presentation Engine serves the interface to a remote browser. A headless gateway needs neither engine.</li>
+    <li data-act="flow svc files PDF report; set files access denied; warn files">A PDF report is written under the service identity, whose file and network permissions can differ from an interactive user's.</li>
+    <li data-act="set files PDF written; clear files; ok files">Give that identity the access it needs, then retest the report in service mode.</li>
+  </ol>
+  <figcaption>Service mode is chosen when installing Runtime Tools, not switched on at runtime.</figcaption>
+</figure>
+    <p class="takeaway">Select the execution mode before designing startup behavior.</p>
+  </article>
+</section>
+<section data-topic="ch27-t04" data-title="Configure and select the local deployment target" data-kind="practice" data-objective="Verify the device identity, credentials, path, and selected target before transfer." data-sources="t2-target-add t2-deploy">
+  <article class="slide" id="ch27-t04-s01">
+    <h2>The selected target matters more than the Run icon</h2>
+    <p class="claim">A target configuration names the device, address, credentials, and deployment options. A friendly name is not proof that the address belongs to the intended skid. Confirm the target identity, destination path, and active selection before transfer. Deployment can stop the application already running there, so treat Run as an operational change rather than a harmless preview.</p>
+    <ol><li>Configure the target and authorized device account.</li><li>Compare the selected address with the approved equipment record.</li><li>Transfer only in the agreed test or maintenance window; inspect startup output.</li></ol>
+    <p class="takeaway">Verify where the application will run before pressing Run.</p>
+  </article>
+</section>
+<section data-topic="ch27-t05" data-title="Remote transfer through FactoryTalk Remote Access" data-kind="practice" data-objective="Establish authorized remote reachability without confusing it with application deployment." data-sources="t2-deploy">
+  <article class="slide" id="ch27-t05-s01">
+    <h2>A remote route connects you to a device, not to permission</h2>
+    <p class="claim">FactoryTalk Hub and FactoryTalk Remote Access organize remote devices and authorized connections. Select the correct domain and device, establish the supported VPN route, then deploy the intended project. Screen mirroring helps observe the remote desktop or HMI; it is not the project transfer itself. Confirm operational permission with the site before affecting a running application.</p>
+    <ol><li>Check account access, remote device status, and target identity.</li><li>Establish the authorized remote connection.</li><li>Deploy and separately verify the resulting application and operator view.</li></ol>
+    <p class="takeaway">Remote connectivity does not replace change authorization.</p>
+  </article>
+</section>
+<section data-topic="ch27-t06" data-title="Target launch and automatic startup" data-kind="practice" data-objective="Verify application startup after deployment and after a device restart." data-sources="t2-deploy t2-runtime-service">
+  <article class="slide" id="ch27-t06-s01">
+    <h2>A successful download is only the first startup test</h2>
+    <p class="claim">Supported update-service deployments launch the application after transfer. Manual copies may require manual execution or explicit automatic-start configuration. Test both immediate launch and restart behavior. Windows desktop startup and Windows service startup are different mechanisms: one can depend on user login, while the other supports unattended operation.</p>
+    <ol><li>Observe the application after transfer without relying only on Studio output.</li><li>Restart the test device under the approved procedure.</li><li>Check the expected HMI or gateway state and retained application data.</li></ol>
+    <p class="takeaway">Commission the restart path, not just the download path.</p>
+  </article>
+</section>
+<section data-topic="ch27-t07" data-title="Deployment protection, data preservation, and optimization" data-kind="concept" data-objective="Choose packaging and update options without losing runtime data or exposing source unnecessarily." data-sources="t2-deploy t2-packaging t2-optimize t2-target-add">
+  <article class="slide" id="ch27-t07-s01">
+    <h2>Update and Replace have different data consequences</h2>
+    <p class="claim">A runtime contains application files as well as the engineered project. Current deployment help distinguishes Update, which retains application files, from Replace, which overwrites them. Databases, retentive state, and runtime user changes can be affected by that decision. Preserve a recoverable backup and verify the project identity before choosing how to deploy.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="proj" data-at="1,1" data-shape="package" data-value="TankLine v2">Project <em>from Studio</em></li>
+    <li data-id="target" data-at="2,1" data-shape="device" data-value="TankLine v1">Target runtime</li>
+    <li data-id="data" data-at="3,1" data-shape="db" data-value="batch B12, users">Application files <em>on target</em></li>
+    <li data-id="backup" data-at="3,2" data-shape="folder" data-value="--">Backup <em>off target</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="proj" data-to="target">deploy</li>
+    <li data-from="target" data-to="data"></li>
+    <li data-from="data" data-to="backup">copy / restore</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow data; flow data backup copy; set backup batch B12, users">The application files hold batch B12, a retentive counter and a runtime-created user. First copy them off the target.</li>
+    <li data-act="flow proj target Update; set target TankLine v2; ok data">Update deploys v2 and retains the application files: batch B12 and the user survive.</li>
+    <li data-act="flow proj target Replace; set data overwritten; clear data; fail data">Replace overwrites project and application files. Batch B12 and the runtime user are gone, and nothing recovers them automatically.</li>
+    <li data-act="flow backup data restore; set data batch B12, users; clear data; ok data">Only the backup taken before deployment brings them back. Test that restore on a copy before relying on it.</li>
+  </ol>
+  <figcaption>Illustrative names. A renamed project can be treated as a different application and replaced.</figcaption>
+</figure>
+    <p class="takeaway">Never use Replace as an unexplained troubleshooting shortcut.</p>
+  </article>
+  <article class="slide" id="ch27-t07-s02">
+    <h2>Packaging is not the same as a source backup</h2>
+    <p class="claim">Project packaging can protect deployed intellectual property on supported targets, while a source-project download supports later engineering upload. These are distinct choices. Device-bound protection also affects portability to replacement hardware. Keep an authoritative source archive and recovery procedure outside the target; a running packaged application is not a substitute for either.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="archive" data-at="1,1" data-shape="folder">Source archive <em>off target</em></li>
+    <li data-id="studio" data-at="2,1" data-shape="code" data-value="--">Studio <em>engineering</em></li>
+    <li data-id="pa" data-at="3,1" data-shape="device" data-value="--">Panel A <em>packaged app</em></li>
+    <li data-id="pb" data-at="3,2" data-shape="device" data-value="--">Panel B <em>replacement</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="archive" data-to="studio">source</li>
+    <li data-from="studio" data-to="pa">download</li>
+    <li data-from="pa" data-to="pb">copy files</li>
+    <li data-from="studio" data-to="pb" data-hidden>redeploy</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow archive studio source; flow studio pa protected; set pa device-bound">Studio builds from the source archive and downloads a protected package to Panel A. The protection is bound to that device.</li>
+    <li data-act="flow pa studio upload; set studio what was included; warn studio">An authorized upload returns only what the download included. Review whether source, resources and NetSolution were packaged.</li>
+    <li data-act="cut pa pb; flow pa pb files; set pb not portable; warn pb">Device binding limits portability: copying the protected files to replacement Panel B is not a supported recovery route.</li>
+    <li data-act="link studio pb; clear studio pb; set studio source restored; flow archive studio source; flow studio pb redeploy; set pb running; ok archive pb">The off-target source archive and a recovery procedure redeploy Panel B. Test upload and restore before relying on them.</li>
+  </ol>
+  <figcaption>Protection, source download and recovery are three separate decisions.</figcaption>
+</figure>
+    <p class="takeaway">Protect the deployment without losing the ability to maintain it.</p>
+  </article>
+  <article class="slide" id="ch27-t07-s03">
+    <h2>Optimization must preserve the published contract</h2>
+    <p class="claim">Transfer optimized project stores tags externally and loads nodes when needed. Current help excludes this option when an OPC UA server exposes the whole model or any tag, and warns of slower screen loading on low-performance devices. Separate runtime dynamic-link optimization needs exceptions for links changed at runtime. Measure behavior rather than assuming every optimization improves it.</p>
+    <figure data-scene="4x2">
+  <ul data-actors>
+    <li data-id="build" data-at="1,1" data-shape="package">Build <em>transfer optimized</em></li>
+    <li data-id="repo" data-at="2,1" data-shape="db">Tag repository <em>external</em></li>
+    <li data-id="rt" data-at="3,1" data-shape="server" data-value="--">Runtime <em>loads on demand</em></li>
+    <li data-id="scr" data-at="4,1" data-shape="screen" data-value="--">Screen <em>low-perf device</em></li>
+    <li data-id="good" data-at="1,2" data-shape="package" data-value="baseline">Known-good build</li>
+    <li data-id="opc" data-at="3,2" data-shape="server" data-value="--">OPC UA server <em>published tags</em></li>
+    <li data-id="lnk" data-at="4,2" data-shape="tag" data-value="--">Dynamic link <em>runtime-changed</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="build" data-to="repo">tags</li>
+    <li data-from="repo" data-to="rt">nodes</li>
+    <li data-from="rt" data-to="scr"></li>
+    <li data-from="rt" data-to="opc"></li>
+    <li data-from="scr" data-to="lnk"></li>
+    <li data-from="good" data-to="build">compare</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow build repo tags; flow repo rt nodes; set rt nodes on demand">Transfer optimized: tags are stored in an external repository and the runtime loads nodes only when needed.</li>
+    <li data-act="flow rt scr; set scr slower to open; warn scr">On a low-performance device a screen can open more slowly. Time the same screen in both builds.</li>
+    <li data-act="flow rt opc tags; set opc exposes tags; fail opc">If an OPC UA server exposes the whole model or any tag, this transfer option cannot be used. Check published nodes explicitly.</li>
+    <li data-act="flow scr lnk; set lnk exception; ok lnk">Dynamic-link optimization is a separate project setting. Give links that logic changes at runtime an exception, then retest them.</li>
+    <li data-act="flow good build compare; glow good build">Keep the known-good build. Compare startup, memory, screens, published nodes and changed links on the same workload.</li>
+  </ol>
+  <figcaption>Transfer optimization, dynamic-link optimization and obfuscation are separate options.</figcaption>
+</figure>
+    <p class="takeaway">An optimization is successful only when behavior remains correct.</p>
+  </article>
+</section>
+<section data-topic="ch27-t08" data-title="Deployment paths and additional startup arguments" data-kind="practice" data-objective="Use explicit writable paths and avoid unexplained startup overrides." data-sources="t2-target-add t2-runtime-service">
+  <article class="slide" id="ch27-t08-s01">
+    <h2>Special startup settings need a documented reason</h2>
+    <p class="claim">A custom destination path must exist in the correct target context and be writable by the runtime identity. Additional startup arguments can change behavior, including diagnostics. Leave them empty for the normal deployment unless a documented procedure requires them. A path that works for the engineering user may fail when the same application runs as a service.</p>
+    <ol><li>Review target path and account permissions.</li><li>Record any required argument and its purpose.</li><li>Remove temporary diagnostic overrides after the controlled investigation.</li></ol>
+    <p class="takeaway">Do not carry unexplained development settings into production.</p>
+  </article>
+</section>
+<section data-topic="ch27-t09" data-title="Export and manually transfer an application" data-kind="practice" data-objective="Export for the correct platform and distinguish packaging protection from transfer." data-sources="t2-export">
+  <article class="slide" id="ch27-t09-s01">
+    <h2>An offline target still needs the right build</h2>
+    <p class="claim">Export FactoryTalk Optix Application prepares runtime files for a selected platform. Windows x64, supported Ubuntu x64, and OptixPanel targets are not interchangeable packages. Transfer the output through an approved route and follow that target's import procedure. Do not repeat the historical blanket claim that every export is unencrypted: current options vary by platform and packaging choice.</p>
+    <ol><li>Select the target platform and a secure export location.</li><li>Check the chosen package and source-inclusion options.</li><li>Import, launch, and verify entitlement and startup on the actual target.</li></ol>
+    <p class="takeaway">An export is a deployment artifact, not a universal executable.</p>
+  </article>
+</section>
+<section data-topic="ch27-t10" data-title="FTOptix 1.8 workstation clients" data-kind="concept" data-objective="Distinguish an installed workstation client from a standalone runtime." data-sources="t2-features t2-web-engine">
+  <article class="slide" id="ch27-t10-s01">
+    <h2>An installed client still depends on its runtime server</h2>
+    <p class="claim">A workstation client is installed from the browser and launched from the desktop, but it remains a client of the Optix runtime. It is not a new standalone process-control server. Configure maximum web and workstation connections separately. Network workstation clients require HTTPS; HTTP is limited to local development for this workflow.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="br" data-at="1,1" data-shape="browser">Browser <em>on workstation</em></li>
+    <li data-id="rt" data-at="2,1" data-shape="server" data-value="--">Runtime <em>WebPresentationEngine</em></li>
+    <li data-id="plc" data-at="3,1" data-shape="device" data-value="42 %">Controller <em>Tank1</em></li>
+    <li data-id="ws" data-at="1,2" data-shape="client" data-value="--" data-hidden>Workstation client <em>desktop</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="br" data-to="rt">HTTPS</li>
+    <li data-from="br" data-to="ws">install</li>
+    <li data-from="ws" data-to="rt" data-hidden>HTTPS</li>
+    <li data-from="rt" data-to="plc">driver</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow rt br app; show ws; flow br ws install">From the browser, the user installs the workstation client. It then launches from the desktop.</li>
+    <li data-act="link ws rt; flow ws rt HTTPS; flow rt ws Level 42 %; set ws Level 42 %; set rt workstation 1 of 2; ok ws">On the network it connects over HTTPS; HTTP is for local development only. It counts against the separate maximum workstation connections.</li>
+    <li data-act="cut ws rt; flow rt ws; set ws no data; fail ws; flow plc rt 42 %; ok rt">The network drops: the desktop client loses its data, while the runtime keeps reading the controller. The client is not a standalone server.</li>
+    <li data-act="link ws rt; flow rt ws Level 42 %; set ws reconnected; clear ws; ok ws">When the network returns, the client reconnects. Test loss and reconnection with the real hostname and certificate during commissioning.</li>
+  </ol>
+  <figcaption>Illustrative limits. Web and workstation connection maximums are configured separately.</figcaption>
+</figure>
+    <p class="takeaway">Validate certificates, connectivity, connection limits, and entitlement sizing.</p>
+  </article>
+</section>
+<section data-topic="ch27-t11" data-title="Repeatable engineering deployment and recovery" data-kind="concept" data-objective="Plan controlled automated deployment with recoverable source and runtime data." data-sources="t2-cli t2-deploy t2-deploy-faq t2-curriculum-overview">
+  <article class="slide" id="ch27-t11-s01">
+    <h2>Automation should reproduce an approved release</h2>
+    <p class="claim">Studio CLI build, deploy, and export workflows can make engineering steps repeatable when supported by the selected release. Record project revision, tool version, target, and result. Disaster-recovery integration, including AssetCentre where supported, needs compatibility validation. Recovery must address both source configuration and application data; restoring yesterday's source alone may lose today's batch state.</p>
+    <figure data-scene="4x2">
+  <ul data-actors>
+    <li data-id="git" data-at="1,1" data-shape="git" data-value="r42">Approved revision</li>
+    <li data-id="cli" data-at="2,1" data-shape="code">Studio CLI <em>build, deploy</em></li>
+    <li data-id="tgt" data-at="3,1" data-shape="device" data-value="--">Target <em>Line 1 panel</em></li>
+    <li data-id="rec" data-at="4,1" data-shape="doc" data-value="--">Release record</li>
+    <li data-id="bk" data-at="2,2" data-shape="folder" data-value="--">Backup <em>data + identity</em></li>
+    <li data-id="data" data-at="3,2" data-shape="db" data-value="--">Application data <em>on target</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="git" data-to="cli">source</li>
+    <li data-from="cli" data-to="tgt">deploy</li>
+    <li data-from="tgt" data-to="rec">result</li>
+    <li data-from="tgt" data-to="data"></li>
+    <li data-from="bk" data-to="data">restore</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow git cli r42; flow cli tgt r42; set tgt r42">The CLI builds approved revision r42 with a known tool version and deploys it to the target.</li>
+    <li data-act="flow tgt rec result; set rec r42, tool, OK; ok rec">The record captures revision, tool version, target and result, so the release can be reproduced.</li>
+    <li data-act="flow tgt data batch B12; set data batch B12; flow data bk; set bk B12 + certs">Today's batch B12 accumulates in application data on the target. It is backed up with certificates and target settings.</li>
+    <li data-act="set tgt replaced; flow cli tgt r42 only; set data empty; warn data">The target is replaced. Redeploying r42 alone restores the configuration, but batch B12 is missing.</li>
+    <li data-act="flow bk data restore; set data batch B12; clear data; ok tgt data">A tested recovery also restores data, certificates, target settings and entitlement through supported procedures.</li>
+  </ol>
+  <figcaption>Illustrative revisions. AssetCentre integration needs release-specific compatibility checks.</figcaption>
+</figure>
+    <p class="takeaway">A rollback plan is a tested procedure, not an older filename.</p>
+  </article>
+</section>
+<section data-topic="ch27-t12" data-title="Remote deployment permissions and workflow" data-kind="practice" data-objective="Select the supported desktop or web-editor remote deployment route and confirm the target." data-sources="t2-deploy">
+  <article class="slide" id="ch27-t12-s01">
+    <h2>Keep engineering, network access, and remote viewing separate</h2>
+    <p class="claim">The desktop editor supports local and remote deployment; current help restricts the web editor to remote deployment through FactoryTalk Remote Access. Hub permissions, remote device access, and target deployment credentials serve different purposes. Before transfer, verify the selected device and agree how the site will confirm the new application's identity and behavior.</p>
+    <ol><li>Check the organization, remote-access domain, and device.</li><li>Confirm the editor's supported route and target credentials.</li><li>Deploy, observe independently, and close unnecessary remote access afterward.</li></ol>
+    <p class="takeaway">Seeing the desktop is not proof that the intended project was deployed.</p>
+  </article>
+</section>

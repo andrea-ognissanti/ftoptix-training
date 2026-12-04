@@ -1,0 +1,111 @@
+<section data-topic="ch37-t01" data-title="Certificate authorities and OPC UA trust" data-kind="concept" data-objective="Explain CA issuance without assuming a public CA or browser trust is sufficient for OPC UA." data-sources="t2-ua-keys t2-certificate-create">
+  <article class="slide" id="ch37-t01-s01">
+    <h2>A CA signs an identity binding; peers decide whether to trust it</h2>
+    <p class="claim">A Certificate Authority signs certificates according to its issuance policy. It may be a public provider or a private plant authority operated by IT. A certificate contains the application's public key; its fingerprint identifies that certificate. OPC UA peers still need the appropriate trust chain and application profile. Familiarity with the issuer's name is not enough.</p>
+    <figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="app" data-at="1,1" data-shape="server" data-value="key pair">Application <em>TankHMI</em></li>
+    <li data-id="ca" data-at="2,1" data-shape="shield">CA <em>public or plant IT</em></li>
+    <li data-id="cert" data-at="3,1" data-shape="cert" data-hidden>Certificate <em>TankHMI</em></li>
+    <li data-id="peer" data-at="4,1" data-shape="client">OPC UA peer <em>trust store</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="app" data-to="ca">request</li>
+    <li data-from="ca" data-to="cert">signs</li>
+    <li data-from="cert" data-to="peer">presented</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow app ca public key; glow ca">The application owner requests a certificate that binds the TankHMI identity to its public key.</li>
+    <li data-act="show cert; flow ca cert signed; set cert fp 3A:7F:C2">The CA checks the request against its issuance policy and signs the certificate. Its fingerprint identifies this exact certificate.</li>
+    <li data-act="flow cert peer; fail peer; set peer CA not trusted">The peer checks the chain, but this CA is not in its trust store. The certificate is rejected, however familiar the issuer's name.</li>
+    <li data-act="clear peer; set peer chain trusted; flow cert peer; ok peer cert">With the CA certificate and its CRL installed on the peer, the chain validates. Identity, usage and dates are still checked.</li>
+  </ol>
+  <figcaption>Each peer decides trust from its own trust store; the fingerprint is illustrative.</figcaption>
+</figure>
+    <p class="takeaway">Choose a CA that can issue the certificate profile the application requires.</p>
+  </article>
+</section>
+<section data-topic="ch37-t02" data-title="Create a laboratory certificate in Studio" data-kind="practice" data-objective="Generate a self-signed test identity and explain its manual trust requirement." data-sources="t2-certificate-create">
+  <article class="slide" id="ch37-t02-s01">
+    <h2>A test identity is useful when its limits are explicit</h2>
+    <p class="claim">Studio's Create certificate command produces a self-signed certificate and matching key for a configured identity. Choose a clear filename and controlled output location. Peers must explicitly trust the test certificate; creation does not distribute trust automatically. Current Optix help warns against using these self-signed certificates in production, so use this exercise only in an isolated lab.</p>
+    <ol><li>Open Studio options and Create certificate.</li><li>Enter the intended application identity and secure output location.</li><li>Inspect the generated public certificate and keep the private key private.</li></ol>
+    <p class="takeaway">Generating files is not the same as commissioning trust.</p>
+  </article>
+</section>
+<section data-topic="ch37-t03" data-title="Certificate fields: identity, names, algorithms, and expiry" data-kind="practice" data-objective="Populate certificate fields to match the actual application endpoint and security policy." data-sources="t2-certificate-create t2-ua-policy t2-ua-keys">
+  <article class="slide" id="ch37-t03-s01">
+    <h2>Certificate names must describe the deployed endpoint</h2>
+    <p class="claim">Common Name and organizational fields identify the responsible application and organization. Application URI and endpoint names bind the certificate to the deployed service. Include the DNS names and required IP addresses clients actually use. A certificate does not become suitable merely because its filename matches the project; validation checks its contents.</p>
+    <ol><li>Enter application and organization details, including the two-letter country code.</li><li>Review application identity, DNS names, and any IP-address entries.</li><li>Compare these values with the planned client endpoint before creation.</li></ol>
+    <p class="takeaway">A changed endpoint name may require a new certificate.</p>
+  </article>
+  <article class="slide" id="ch37-t03-s02">
+    <h2>Validity and key settings are operational choices</h2>
+    <p class="claim">Select RSA key strength and signature algorithm compatible with the intended OPC UA policy. Set an expiry that fits the site's renewal process, not an arbitrary distant date. File Name and Location only control where artifacts are saved. Private-key storage, backup, and renewal responsibility must be established before those artifacts are deployed.</p>
+    <ul><li>Check supported key sizes and algorithms in the selected release.</li><li>Record the owner, expiry date, and replacement procedure.</li><li>Keep a protected recovery copy outside the deployed project.</li></ul>
+    <p class="takeaway">Certificate generation is the start of an identity lifecycle.</p>
+  </article>
+</section>
+<section data-topic="ch37-t04" data-title="OpenSSL self-signed workflow and artifact conversion" data-kind="practice" data-objective="Distinguish private-key generation, CSR creation, certificate signing, and DER conversion." data-sources="t2-openssl-key t2-openssl-req t2-openssl-x509 t2-openssl-rsa t2-ua-keys">
+  <article class="slide" id="ch37-t04-s01">
+    <h2>A certificate is more than an exported public key</h2>
+    <p class="claim">An OpenSSL workflow generates a private key, creates a Certificate Signing Request, and signs a certificate using the required identity extensions. Export the X.509 certificate as DER and provide the private key in the supported PEM form. Exporting only the raw public key as DER does not produce the certificate Optix expects.</p>
+    <ol><li>Identify the key, CSR, and signed certificate as separate artifacts.</li><li>Inspect the certificate's identity, extensions, and validity.</li><li>Convert the certificate encoding, not its meaning or trust status.</li></ol>
+    <p class="takeaway">Verify artifact type before importing a .der or .pem file.</p>
+  </article>
+</section>
+<section data-topic="ch37-t05" data-title="OpenSSL workflow with a certificate authority" data-kind="concept" data-objective="Explain which artifact goes to a CA and which secret remains with the application owner." data-sources="t2-certificate-create t2-openssl-req t2-openssl-x509 t2-ua-keys">
+  <article class="slide" id="ch37-t05-s01">
+    <h2>Send the request, not the private key</h2>
+    <p class="claim">For CA-issued identity, generate the application key locally and send a CSR to the approved authority. The CA performs its checks and returns a certificate and relevant chain material. Confirm that the issued certificate contains the required OPC UA identity and usage, then prepare the documented DER certificate and PEM private-key artifacts.</p>
+    <figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="key" data-at="1,1" data-shape="key">Private key <em>generated locally</em></li>
+    <li data-id="csr" data-at="2,1" data-shape="doc">CSR <em>names + public key</em></li>
+    <li data-id="ca" data-at="3,1" data-shape="shield">Approved CA</li>
+    <li data-id="cert" data-at="4,1" data-shape="cert" data-hidden>Issued certificate <em>+ chain</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="key" data-to="csr">public part only</li>
+    <li data-from="csr" data-to="ca">submit</li>
+    <li data-from="ca" data-to="cert">returns</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow key csr public key; set csr TankHMI">The owner generates the key pair on the application side and builds a CSR with the intended names, URI and public key.</li>
+    <li data-act="flow csr ca CSR; set key never sent; glow key">Only the CSR travels to the CA. The private key stays with the owner; the CA does not need it to sign.</li>
+    <li data-act="set ca profile OK; ok ca; show cert; flow ca cert signed; set cert received">The CA validates the identity and the requested profile, then returns the signed certificate with its chain.</li>
+    <li data-act="warn cert; set cert inspect fields">Inspect the result: issuance policy may change or omit extensions. Peers validate the issued certificate, not the request.</li>
+    <li data-act="clear cert; set cert DER; set key PEM; ok cert key">With OPC UA identity and usage confirmed, prepare the certificate as DER and the protected private key as PEM.</li>
+  </ol>
+  <figcaption>No peer, and not even the CA, ever needs the application's private key.</figcaption>
+</figure>
+    <p class="takeaway">Check the issued certificate; do not assume every CSR field was retained.</p>
+  </article>
+</section>
+<section data-topic="ch37-t06" data-title="Certificate lifecycle and import verification" data-kind="concept" data-objective="Plan certificate renewal and validate both identity artifacts and deployed trust." data-sources="t2-ua-keys t2-certificate-create t2-openssl-x509 t2-ha t2-web-engine">
+  <article class="slide" id="ch37-t06-s01">
+    <h2>Renewal changes evidence that other systems rely on</h2>
+    <p class="claim">Replacing an expired certificate can change its fingerprint and require trust updates. Plan renewal before expiry, protect private keys, and preserve intentional application identity across deployment. Validate certificate chains and client-facing names for each service. A successful file import proves neither a correct X.509 artifact nor successful reconnection by all affected clients.</p>
+    <figure data-scene="3x1">
+  <ul data-actors>
+    <li data-id="c1" data-at="1,1" data-shape="client">Client A <em>trusts the CA</em></li>
+    <li data-id="srv" data-at="2,1" data-shape="server" data-value="fp 4F:A0">OPC UA server <em>TankHMI</em></li>
+    <li data-id="c2" data-at="3,1" data-shape="client">Client B <em>explicit trust</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="c1" data-to="srv">CA chain</li>
+    <li data-from="srv" data-to="c2">cert in trust list</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set srv 4F:A0, 30 d left; warn srv">The server certificate expires in 30 days. Renewal starts now, with time to test, not after clients fail.</li>
+    <li data-act="clear srv; set srv fp 9C:21 (new); glow srv">A replacement is issued, inspected and deployed together with its key pair. The fingerprint changed from 4F:A0 to 9C:21.</li>
+    <li data-act="flow srv c1 9C:21; ok c1; set c1 reconnected">Client A trusts the issuing CA and the chain did not change, so the new certificate validates and the client reconnects.</li>
+    <li data-act="cut srv c2; flow srv c2 9C:21; fail c2; set c2 expects 4F:A0">Client B explicitly trusted the old certificate and rejects 9C:21. The import on the server succeeded, yet this client is disconnected.</li>
+    <li data-act="link srv c2; clear c2; set c2 trusts 9C:21; flow srv c2 9C:21; ok c2">Add the approved new certificate to Client B, reconnect, then check identity, data quality and access on every affected client.</li>
+  </ol>
+  <figcaption>Before renewing, list every client that trusts the old certificate; fingerprints are illustrative.</figcaption>
+</figure>
+    <p class="takeaway">Treat certificate renewal as a tested operational procedure.</p>
+  </article>
+</section>

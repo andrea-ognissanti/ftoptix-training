@@ -24,3 +24,6 @@
 
 # Added beyond the agreed list: the Wayground spreadsheets are zip containers and must never be converted.
 *.xlsx binary
+
+# The curriculum snapshot stays byte-identical to the external master CSV; course/coverage.json records its SHA-256.
+course/curriculum.csv -text

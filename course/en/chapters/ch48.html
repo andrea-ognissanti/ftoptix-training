@@ -1,0 +1,49 @@
+<section data-topic="ch48-t01" data-title="Behavior belongs to an object type" data-kind="concept" data-objective="Explain how type methods become available on instances." data-sources="t3-create t3-opcua">
+<article class="slide" id="ch48-t01-s01"><h2>Give a reusable object a meaningful action</h2><p class="claim">An object type can describe both data and callable behavior. Its instances inherit the exposed methods, while each call operates on a particular instance. This keeps a batch operation close to the data it uses.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="type" data-at="2,1" data-shape="type">BatchType <em>masses + CalcYield</em></li>
+    <li data-id="a" data-at="1,2" data-shape="node" data-value="in 100, out 92">Batch A</li>
+    <li data-id="ui" data-at="2,2" data-shape="event">Caller <em>button or client</em></li>
+    <li data-id="b" data-at="3,2" data-shape="node" data-value="in 50, out 45">Batch B</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="type" data-to="a">instance</li>
+    <li data-from="type" data-to="b">instance</li>
+    <li data-from="ui" data-to="a">call</li>
+    <li data-from="ui" data-to="b">call</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow type">BatchType defines data, an input and an output mass, and one exposed method, CalcYield.</li>
+    <li data-act="flow type a CalcYield; flow type b CalcYield; glow a b">Batch A and Batch B are instances. Both inherit CalcYield; each keeps its own property values.</li>
+    <li data-act="flow ui a CalcYield; set a yield 92 %; ok a">A call on Batch A runs the shared code with Node referring to A, so it reads A's masses: 92 %.</li>
+    <li data-act="flow ui b CalcYield; set b yield 90 %; ok b">The same call on Batch B reads B's masses and gives 90 %. One implementation, two separate instance states.</li>
+  </ol>
+  <figcaption>Shared implementation does not mean shared instance state.</figcaption>
+</figure><p class="takeaway">Expose domain actions, not unrestricted access to implementation details.</p></article>
+</section>
+<section data-topic="ch48-t02" data-title="Create a custom behavior" data-kind="practice" data-objective="Connect a generated behavior class to the intended object type." data-sources="t3-create">
+<article class="slide" id="ch48-t02-s01"><h2>Define the model before writing its behavior</h2><p class="claim">Create the object and its properties, convert it to an object type, then add Custom Behavior through Studio. Use the generated class structure to implement methods against the instance represented by Node.</p><ul><li>Keep generated regions intact.</li><li>Use supported exported void methods and out arguments.</li><li>Validate inputs and instance state before applying a change.</li></ul><p class="takeaway">The generated Node context identifies the instance receiving the call.</p></article>
+</section>
+<section data-topic="ch48-t03" data-title="Calling behavior from UI and OPC UA" data-kind="concept" data-objective="Preserve validation and permissions regardless of the caller." data-sources="t3-create t3-opcua">
+<article class="slide" id="ch48-t03-s01"><h2>The same method may have more than one caller</h2><p class="claim">A UI event and an authorized OPC UA client can invoke an exposed method. Hiding a button does not remove the method's other entry points. The behavior must check its own inputs and enforce the required model/application rules.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="btn" data-at="1,1" data-shape="screen" data-value="visible">Button <em>Events: SetTarget</em></li>
+    <li data-id="m" data-at="2,1" data-shape="code" data-value="--">SetTarget <em>exposed method</em></li>
+    <li data-id="obj" data-at="3,1" data-shape="node" data-value="50 kg">Batch1 <em>Target</em></li>
+    <li data-id="ua" data-at="1,2" data-shape="client">OPC UA client <em>authorized</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="btn" data-to="m">UI event</li>
+    <li data-from="ua" data-to="m">OPC UA call</li>
+    <li data-from="m" data-to="obj">applies</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow btn m 60 kg; flow m obj 60 kg; set obj 60 kg">An operator presses the button. Its event calls SetTarget with 60 kg, and the method updates Batch1.</li>
+    <li data-act="set btn hidden; dim btn">The button is hidden for this user. The method is still exposed, and other callers can still reach it.</li>
+    <li data-act="flow ua m -5 kg; flow m obj -5 kg; set obj -5 kg; fail obj">An OPC UA client calls SetTarget directly with -5 kg. The range check lived only in the button, so the bad value gets through.</li>
+    <li data-act="set obj 60 kg; clear obj; set m checks inputs; glow m">Fix: restore the target and move the checks into the method itself: caller identity, permissions, input range and instance state.</li>
+    <li data-act="flow ua m -5 kg; set m rejected -5 kg; warn ua; ok obj">The same call is now rejected for every caller, with a meaningful status, and Batch1 keeps its valid target.</li>
+  </ol>
+  <figcaption>Different entry points must not create different safety assumptions.</figcaption>
+</figure><p class="takeaway">Interface visibility is not an authorization boundary.</p></article>
+</section>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30 Reports | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch30" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1"><b>T1</b> Essentials</a><a href="../index.html#tier-2" aria-current="true"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-2">T2 Developer</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">30</span> Reports</h1><span class="context-pill"><span>Data context</span>Data reporting</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch30-t01-s01" data-topic-link="ch30-t01" title="PDF reports: data and layout"><span class="topic-index">01</span><span class="topic-title">PDF reports: data and layout</span></a></li><li><a href="#ch30-t02-s01" data-topic-link="ch30-t02" title="Report page properties and style"><span class="topic-index">02</span><span class="topic-title">Report page properties and style</span></a></li><li><a href="#ch30-t03-s01" data-topic-link="ch30-t03" title="Report headers and footers"><span class="topic-index">03</span><span class="topic-title">Report headers and footers</span></a></li><li><a href="#ch30-t04-s01" data-topic-link="ch30-t04" title="Report Panel, DataGrid, and page-break sections"><span class="topic-index">04</span><span class="topic-title">Report Panel, DataGrid, and page-break sections</span></a></li><li><a href="#ch30-t05-s01" data-topic-link="ch30-t05" title="Worked report section arrangement"><span class="topic-index">05</span><span class="topic-title">Worked report section arrangement</span></a></li><li><a href="#ch30-t06-s01" data-topic-link="ch30-t06" title="Generate a PDF from a runtime event"><span class="topic-index">06</span><span class="topic-title">Generate a PDF from a runtime event</span></a></li><li><a href="#ch30-t07-s01" data-topic-link="ch30-t07" title="Report output path and file ownership"><span class="topic-index">07</span><span class="topic-title">Report output path and file ownership</span></a></li><li><a href="#ch30-t08-s01" data-topic-link="ch30-t08" title="Charts, wrapping, and target report support"><span class="topic-index">08</span><span class="topic-title">Charts, wrapping, and target report support</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch23.html" target="_blank" rel="noopener"><span class="chapter-number">23</span> Loggers<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch30-t01-s01" data-topic-id="ch30-t01" data-topic-title="PDF reports: data and layout" data-kind="concept">
+    <h2>A report freezes a selected view of the process</h2>
+    <p class="claim">A Report produces a PDF from application values and database records using a defined layout. Header, sections, footer, and StyleSheet determine presentation; the chosen sources determine meaning. A batch report should identify the batch and time range, not silently mix historical samples with unrelated live values captured when somebody presses Print.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="db" data-at="1,1" data-shape="db">Batch records <em>DataLogger</em></li>
+    <li data-id="report" data-at="2,1" data-shape="doc">Report <em>header, sections</em></li>
+    <li data-id="pdf" data-at="3,1" data-shape="doc" data-value="--">PDF file</li>
+    <li data-id="live" data-at="2,2" data-shape="node" data-value="42 %">Live value <em>Tank1.Level</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="db" data-to="report">batch query</li>
+    <li data-from="live" data-to="report">read at Print</li>
+    <li data-from="report" data-to="pdf">Generate PDF</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set db B-117, 08-10 h; glow db">Data selection: the DataLogger holds the samples of batch B-117, recorded from 08:00 to 10:00.</li>
+    <li data-act="flow db report B-117 rows; set report B-117; ok db">The report queries only that batch. Its header names B-117 and the time range; its sections lay out the records.</li>
+    <li data-act="flow live report 42 % at 14:30; warn live">A live value read when somebody presses Print at 14:30 is not a batch sample. Label it as such, or leave it out.</li>
+    <li data-act="flow report pdf PDF; set pdf B-117 snapshot; ok pdf">Generate PDF writes the selected view to a file for review and distribution.</li>
+    <li data-act="set live 55 %; glow pdf">Tank1.Level moves on to 55 %. The PDF keeps what was selected when it was generated.</li>
+  </ol>
+  <figcaption>Illustrative batch and values. A PDF is a generated artifact, not a live HMI screen.</figcaption>
+</figure>
+    <p class="takeaway">Define the report&#x27;s evidence before styling its pages.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/reports.html" target="_blank" rel="noopener">Reports overview</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/reports/reports-object.html" target="_blank" rel="noopener">Report objects and layout</a></li></ul></details><article class="slide" id="ch30-t02-s01" data-topic-id="ch30-t02" data-topic-title="Report page properties and style" data-kind="practice">
+    <h2>Design for the output page, not the editor window</h2>
+    <p class="claim">Page size, orientation, margins, and StyleSheet define the usable report area. A wide batch table may need landscape orientation rather than smaller text. Leave space for repeated page furniture and realistic content lengths. The PDF must remain readable on screen and on the intended printer, not merely fit the designer&#x27;s preview.</p>
+    <ol><li>Choose a real paper size and set margins.</li><li>Apply a consistent report style.</li><li>Generate a long test report and check clipping and page breaks.</li></ol>
+    <p class="takeaway">Test the final PDF at the size people will read.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/reports/reports-object.html" target="_blank" rel="noopener">Report objects and layout</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/reports.html" target="_blank" rel="noopener">Reports overview</a></li></ul></details><article class="slide" id="ch30-t03-s01" data-topic-id="ch30-t03" data-topic-title="Report headers and footers" data-kind="practice">
+    <h2>Every page needs enough identity to stand alone</h2>
+    <p class="claim">A header can identify the site, tank, and report, while a footer supplies page numbering and generation context. Set each region&#x27;s visibility and height deliberately. A repeated logo is less important than a batch identifier that prevents two printed reports being mixed. Reserve enough room for translated text and long timestamps.</p>
+    <ol><li>Configure header and footer content and height.</li><li>Generate a multi-page batch report.</li><li>Check whether a detached middle page still identifies its origin.</li></ol>
+    <p class="takeaway">Repeated context makes multi-page evidence less ambiguous.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/reports/reports-object.html" target="_blank" rel="noopener">Report objects and layout</a></li></ul></details><article class="slide" id="ch30-t04-s01" data-topic-id="ch30-t04" data-topic-title="Report Panel, DataGrid, and page-break sections" data-kind="concept">
+    <h2>Different content belongs in different sections</h2>
+    <p class="claim">A Panel section arranges labels, rectangles, images, nested panels, and dynamic values. A DataGrid section presents database query results such as logged samples or alarm history. A page break separates report sections when a new page improves meaning. Choose sections by information purpose rather than trying to force every record into positioned labels.</p>
+    <figure data-scene="4x2">
+  <ul data-actors="">
+    <li data-id="panel" data-at="1,1" data-shape="doc">Panel section <em>batch summary</em></li>
+    <li data-id="grid" data-at="2,1" data-shape="table">DataGrid section <em>sample rows</em></li>
+    <li data-id="brk" data-at="3,1" data-shape="doc">Page break</li>
+    <li data-id="appr" data-at="4,1" data-shape="doc">Panel section <em>approvals</em></li>
+    <li data-id="vars" data-at="1,2" data-shape="node" data-value="B-117">Batch values <em>ID, target</em></li>
+    <li data-id="db" data-at="2,2" data-shape="db" data-value="12 rows">Query <em>logged samples</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="vars" data-to="panel">labels</li>
+    <li data-from="db" data-to="grid">rows</li>
+    <li data-from="panel" data-to="grid"></li>
+    <li data-from="grid" data-to="brk"></li>
+    <li data-from="brk" data-to="appr"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow vars panel B-117; set panel page 1; ok panel">Panel section: positioned labels, an image and dynamic values summarise batch B-117 and its target settings.</li>
+    <li data-act="flow db grid 12 rows; set grid 12 rows; ok grid">DataGrid section: the filtered history query returns 12 samples, and the grid renders one row per record.</li>
+    <li data-act="set db 240 rows; flow db grid 240 rows; set grid 240 rows, p. 1-5">A longer batch returns 240 rows. The same section repeats them over several pages; positioned labels, one per sample, could not.</li>
+    <li data-act="glow brk; flow brk appr new page; set appr page 6; ok appr">A page break between sections starts the approval panel on a fresh page instead of directly after the last row.</li>
+  </ol>
+  <figcaption>Illustrative row counts and pages. The section structure stays fixed while the data varies.</figcaption>
+</figure>
+    <p class="takeaway">Use a table section for variable-length records.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/reports/reports-object.html" target="_blank" rel="noopener">Report objects and layout</a></li></ul></details><article class="slide" id="ch30-t05-s01" data-topic-id="ch30-t05" data-topic-title="Worked report section arrangement" data-kind="practice">
+    <h2>Tell the batch story in a deliberate order</h2>
+    <p class="claim">Begin with a header that identifies the report, then a Panel summary, a DataGrid of batch records, and a second Panel explaining selected results. Add a page break where the next section should start fresh; finish pages with a useful footer. This sequence turns unrelated values into an understandable account of one batch.</p>
+    <ol><li>Header and Panel 1: batch identity and target settings.</li><li>DataGrid 1 and Panel 2: recorded samples and summary.</li><li>Page break and following section: exceptions; footer: page context.</li></ol>
+    <p class="takeaway">Layout order should follow the reader&#x27;s questions.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/reports/reports-object.html" target="_blank" rel="noopener">Report objects and layout</a></li></ul></details><article class="slide" id="ch30-t06-s01" data-topic-id="ch30-t06" data-topic-title="Generate a PDF from a runtime event" data-kind="practice">
+    <h2>The event starts generation; its arguments define the artifact</h2>
+    <p class="claim">Associate the Report&#x27;s Generate PDF method with an intended event, such as a button click. Provide OutputPath and an appropriate LocaleId so the resulting file has the right destination, translations, units, and formats. A report generated on the runtime device is not automatically downloaded to the operator&#x27;s browser.</p>
+    <ol><li>Configure MouseClick to call Generate PDF.</li><li>Use a test output path and explicit report locale.</li><li>Open the resulting PDF and verify batch, language, units, and timestamps.</li></ol>
+    <p class="takeaway">Generation and delivery are separate steps.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/reports/configure-an-event-to-generate-a-pdf.html" target="_blank" rel="noopener">Configure an event to generate a PDF</a></li></ul></details><article class="slide" id="ch30-t07-s01" data-topic-id="ch30-t07" data-topic-title="Report output path and file ownership" data-kind="practice">
+    <h2>OutputPath belongs to the runtime filesystem</h2>
+    <p class="claim">A path such as <code>%APPLICATIONDIR%/BatchReport.pdf</code> refers to application storage on the runtime target. It is not the operator laptop&#x27;s Downloads folder. Choose naming and access rules that avoid unintentionally overwriting prior batch evidence. Verify write permissions and a deliberate retrieval route, especially when runtime runs as a service or on an embedded device.</p>
+    <ul><li>Identify the owning device and execution account.</li><li>Check free space, filename collisions, and retention.</li><li>Expose only intended files through an approved download mechanism.</li></ul>
+    <p class="takeaway">A generated file needs a storage and retrieval policy.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/reports/configure-an-event-to-generate-a-pdf.html" target="_blank" rel="noopener">Configure an event to generate a PDF</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/configure-a-web-presentation-engine.html" target="_blank" rel="noopener">Configure a Web Presentation Engine and workstation clients</a></li></ul></details><article class="slide" id="ch30-t08-s01" data-topic-id="ch30-t08" data-topic-title="Charts, wrapping, and target report support" data-kind="practice">
+    <h2>Report capability must be checked where it will run</h2>
+    <p class="claim">Charts and trends can make batch evidence easier to interpret when supported by the report layout. Optix 1.8 adds report DataGrid word wrapping for long content. Validate realistic timestamps and operator notes rather than short sample labels. Headless report generation on OptixEdge or Embedded Edge Compute must be checked against the exact supported firmware and runtime combination.</p>
+    <ol><li>Generate a report containing long text and representative chart data.</li><li>Check locale, pagination, output permissions, and image fidelity.</li><li>Repeat on the intended target; do not infer support from the desktop emulator.</li></ol>
+    <p class="takeaway">A correct desktop PDF is not evidence of every target&#x27;s support.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/reports.html" target="_blank" rel="noopener">Reports overview</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/reports/reports-object.html" target="_blank" rel="noopener">Report objects and layout</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/system-features.html" target="_blank" rel="noopener">FactoryTalk Optix system features</a></li><li><a href="https://massimovar.github.io/LearningFTOptix/chapters/FTOptix_overview.html" target="_blank" rel="noopener">Supplied training overview: release and integration claims require current verification</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch31.html" hidden>Next chapter: 31 Locales and Languages<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">30</span> Reports</p><ul class="prereq-list"><li><a href="ch23.html" target="_blank" rel="noopener"><span class="chapter-number">23</span> Loggers<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

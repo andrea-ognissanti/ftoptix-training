@@ -1,0 +1,262 @@
+<section data-topic="ch36-t01" data-title="Asymmetric cryptography: two related keys" data-kind="concept" data-objective="Distinguish the public key from the private key and explain why only one may be shared." data-sources="t2-ua-keys">
+  <article class="slide" id="ch36-t01-s01">
+    <h2>Share the public key, guard the private key</h2>
+    <p class="claim">Asymmetric cryptography uses two mathematically related keys. A public key can be distributed; its matching private key remains with its owner. Cryptographic algorithms let the pair support encryption and digital signatures, but these solve different problems. A key pair alone does not prove which tank controller owns it.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="srv" data-at="1,1" data-shape="server">Tank server <em>key owner</em></li>
+    <li data-id="priv" data-at="1,2" data-shape="lock" data-value="--">Private key <em>never shared</em></li>
+    <li data-id="hmi" data-at="3,1" data-shape="screen" data-value="--">Maintenance HMI</li>
+    <li data-id="cert" data-at="2,2" data-shape="cert" data-hidden>Certificate <em>identity + key</em></li>
+    <li data-id="att" data-at="3,2" data-shape="user" data-hidden>Attacker</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="srv" data-to="priv"></li>
+    <li data-from="srv" data-to="hmi">public key</li>
+    <li data-from="att" data-to="hmi" data-hidden></li>
+    <li data-from="cert" data-to="hmi" data-hidden></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set priv stays here; glow priv">The tank server owns a key pair. The private key remains with its owner and is never copied to other systems.</li>
+    <li data-act="flow srv hmi public key; set hmi key received">The public key can be distributed. The maintenance HMI receives a copy.</li>
+    <li data-act="flow priv srv sign; flow srv hmi signed proof; set hmi proof verified; ok hmi">The server signs a proof with its private key. The HMI verifies it with the public key: the sender holds the matching private key.</li>
+    <li data-act="show att; link att hmi; flow att hmi other key; clear hmi; warn hmi; set hmi whose key?">An attacker offers another public key that verifies the attacker's own proofs. A working key alone does not say which tank controller owns it.</li>
+    <li data-act="show cert; link cert hmi; flow cert hmi identity + key; clear hmi; ok hmi cert; set hmi Tank server; dim att">A validated certificate binds the public key to the tank server's identity. The HMI trusts that identity, not any key that happens to work.</li>
+  </ol>
+  <figcaption>Possessing a key and trusting an identity are separate decisions.</figcaption>
+</figure>
+    <p class="takeaway">Exchange certificates, never private keys.</p>
+  </article>
+</section>
+<section data-topic="ch36-t02" data-title="Encryption example: Alice sends to Bob" data-kind="concept" data-objective="Explain confidentiality and why unauthenticated public-key exchange is insufficient." data-sources="t2-ua-keys t2-ua-security">
+  <article class="slide" id="ch36-t02-s01">
+    <h2>A secret message needs the intended recipient's key</h2>
+    <p class="claim">Imagine Alice's HMI sending a batch instruction to Bob's server. In a simplified public-key example, Alice encrypts using Bob's public key, and Bob decrypts using his private key. If Alice accepts an attacker's key instead, encryption protects the wrong conversation. Verifying the recipient matters as much as hiding the message.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="alice" data-at="1,1" data-shape="screen" data-value="--">Alice <em>batch HMI</em></li>
+    <li data-id="bob" data-at="3,1" data-shape="server" data-value="--">Bob <em>batch server</em></li>
+    <li data-id="att" data-at="2,2" data-shape="user" data-value="--">Attacker <em>poses as Bob</em></li>
+    <li data-id="bkey" data-at="3,2" data-shape="lock">Bob's private key</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="alice" data-to="bob"></li>
+    <li data-from="alice" data-to="att"></li>
+    <li data-from="bob" data-to="bkey"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow att alice attacker key; set alice key unchecked; warn alice">Alice receives a public key that claims to be Bob's and accepts it without checking. It belongs to the attacker.</li>
+    <li data-act="flow alice att 80 °C, encrypted; set att reads 80 °C; fail alice">Alice encrypts the batch instruction with that key. The attacker decrypts it: the encryption protected the wrong conversation.</li>
+    <li data-act="cut alice att; flow bob alice certificate; clear alice; set alice Bob verified; ok alice">Alice now validates Bob's certificate before trusting its public key. The attacker's key is no longer accepted.</li>
+    <li data-act="flow alice bob 80 °C, encrypted; flow bkey bob decrypt; set bob 80 °C; ok bob; set att --; dim att">Alice encrypts with Bob's verified public key. Only Bob's private key, which stays on his system, decrypts the instruction.</li>
+  </ol>
+  <figcaption>A teaching model for confidentiality, not a packet-by-packet OPC UA implementation.</figcaption>
+</figure>
+    <p class="takeaway">Encryption without identity checking can protect an impostor.</p>
+  </article>
+</section>
+<section data-topic="ch36-t03" data-title="OPC UA application certificates and SecureChannel" data-kind="concept" data-objective="Explain how application certificates support establishment of a protected OPC UA channel." data-sources="t2-ua-security t2-ua-keys">
+  <article class="slide" id="ch36-t03-s01">
+    <h2>The channel connects applications, not operators</h2>
+    <p class="claim">An Application Instance Certificate is an X.509 identity document containing an application's public key. The OPC UA client and server use application identities when establishing a SecureChannel. Its negotiated settings protect communication; the operator's identity and permitted actions are checked separately.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="viewer" data-at="1,1" data-shape="user" data-value="--">Viewer <em>operator</em></li>
+    <li data-id="tech" data-at="1,2" data-shape="user">Technician <em>operator</em></li>
+    <li data-id="hmi" data-at="2,1" data-shape="screen" data-value="--">Maintenance HMI <em>X.509 cert</em></li>
+    <li data-id="srv" data-at="3,1" data-shape="server" data-value="--">Tank server <em>OPC UA</em></li>
+    <li data-id="pump" data-at="3,2" data-shape="motor" data-value="Stopped">Pump P1</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="viewer" data-to="hmi"></li>
+    <li data-from="tech" data-to="hmi"></li>
+    <li data-from="hmi" data-to="srv">SecureChannel</li>
+    <li data-from="srv" data-to="pump"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow hmi srv certificate; set srv HMI recognized; ok hmi">The HMI presents its Application Instance Certificate, an X.509 document with its public key. The server recognizes the maintenance HMI.</li>
+    <li data-act="flow srv hmi settings; set hmi channel secured; glow hmi srv">Client and server establish a SecureChannel with negotiated settings. It protects communication between the two applications, whoever operates them.</li>
+    <li data-act="flow viewer hmi Start; flow hmi srv Start (viewer); set viewer denied; fail viewer">A viewer presses Start. The channel carries the request, but the server checks the operator's permissions separately and denies it.</li>
+    <li data-act="flow tech hmi Start; flow hmi srv Start (tech); flow srv pump Start; set pump Running; ok tech pump">A technician presses Start over the same channel. The technician's permissions allow it, and the pump runs.</li>
+  </ol>
+  <figcaption>One trusted application can carry requests from operators with different permissions.</figcaption>
+</figure>
+    <p class="takeaway">Trusting an application does not authorize every operator.</p>
+  </article>
+  <article class="slide" id="ch36-t03-s02">
+    <h2>Check the certificate before connecting</h2>
+    <p class="claim">Before a protected connection can proceed, check whether the certificate is trusted, identifies the intended endpoint, and is valid. Passing these checks supports channel eligibility; it does not authenticate an operator or authorize a command.</p>
+    <figure data-scene="4x1" data-demo="certificate">
+  <ul data-actors>
+    <li data-id="trust" data-at="1,1" data-shape="shield">Trust list <em>client side</em></li>
+    <li data-id="client" data-at="2,1" data-shape="client">OPC UA client</li>
+    <li data-id="server" data-at="3,1" data-shape="server">Tank server <em>endpoint</em></li>
+    <li data-id="cert" data-at="4,1" data-shape="cert" data-value="valid">Server certificate</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="trust" data-to="client"></li>
+    <li data-from="client" data-to="server">SecureChannel</li>
+    <li data-from="server" data-to="cert"></li>
+  </ul>
+  <ol data-steps>
+    <li>Trust: the issuer, or the certificate itself, must be approved by the configured trust model. The demo starts untrusted, so the channel is blocked.</li>
+    <li>Identity: the certificate must match the application and endpoint the client contacted. Clear that check to see a wrong host fail.</li>
+    <li>Validity: dates, chain and applicable revocation requirements. Clear that check: an expired certificate fails even when its issuer is trusted.</li>
+    <li>With all three checks passing, the channel is eligible. Compatible security settings and private-key proof are still required; operator access is decided later.</li>
+  </ol>
+  <figcaption>Simulation. The server checks the client's certificate in the same way.</figcaption>
+</figure>
+    <p class="takeaway">Certificate checks enable transport, not operator permission.</p>
+  </article>
+</section>
+<section data-topic="ch36-t04" data-title="OPC UA sessions: user authentication and authorization" data-kind="concept" data-objective="Separate application trust from user login and permission to operate equipment." data-sources="t2-ua-security t2-ua-user t2-ua-certs t2-ua-user-login">
+  <article class="slide" id="ch36-t04-s01">
+    <h2>Who are you, and what may you do?</h2>
+    <p class="claim">A session carries application-layer reads, settings, and commands for a user. Authentication establishes that user's identity; authorization decides which operations are allowed. A trusted maintenance HMI can still connect as a user who cannot change a batch setpoint. Anonymous is a user-identity choice, not a synonym for an unencrypted channel.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="hmi" data-at="1,1" data-shape="screen">Maintenance HMI <em>trusted app</em></li>
+    <li data-id="usr" data-at="1,2" data-shape="user" data-value="--">Session user</li>
+    <li data-id="srv" data-at="2,1" data-shape="server">Tank server</li>
+    <li data-id="lvl" data-at="3,1" data-shape="node" data-value="42 %">Level <em>read</em></li>
+    <li data-id="sp" data-at="3,2" data-shape="node" data-value="75 °C">Batch setpoint <em>write</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="hmi" data-to="srv"></li>
+    <li data-from="usr" data-to="hmi"></li>
+    <li data-from="srv" data-to="lvl"></li>
+    <li data-from="srv" data-to="sp"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow hmi srv certificate; ok hmi; glow srv">Gate 1: the server accepts the HMI's certificate. The application is trusted, but no operation is allowed yet.</li>
+    <li data-act="set usr viewer; flow usr hmi password; flow hmi srv viewer; glow usr">Gate 2: the session selects a user identity: Anonymous, username/password, or a supported X.509 user certificate. Here a viewer logs in with a password.</li>
+    <li data-act="flow srv lvl read; flow lvl srv 42 %; ok lvl">Gate 3, authorization: reading Level is allowed for the viewer. The server returns 42 %.</li>
+    <li data-act="cut srv sp; flow hmi srv write 80 °C; flow srv sp 80 °C; warn hmi; glow sp">Writing the batch setpoint is denied for the viewer. The trusted HMI and the valid login did not bypass this gate.</li>
+    <li data-act="set usr technician; flow usr hmi login; link srv sp; clear hmi; flow hmi srv write 80 °C; flow srv sp 80 °C; set sp 80 °C; ok sp usr">A technician logs in on the same HMI. The server authorizes the write, and the setpoint becomes 80 °C.</li>
+  </ol>
+  <figcaption>Illustrative users and values. Passing an earlier gate does not bypass a later gate.</figcaption>
+</figure>
+    <p class="takeaway">Test allowed and denied operations, not only successful connection.</p>
+  </article>
+  <article class="slide" id="ch36-t04-s02">
+    <h2>A user certificate has a different job</h2>
+    <p class="claim">An X.509 user certificate identifies the user rather than the application. In Optix, certificate user login has its own trust configuration, separate from application transport trust. Username/password also needs protected handling. Encrypting a credential token does not mean every process value in a None-mode channel is confidential.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="appc" data-at="1,1" data-shape="cert">HMI certificate <em>application</em></li>
+    <li data-id="ttrust" data-at="2,1" data-shape="shield">Transport trust</li>
+    <li data-id="srv" data-at="3,1" data-shape="server" data-value="--">Tank server</li>
+    <li data-id="userc" data-at="1,2" data-shape="cert">User certificate <em>CN=tech.anna</em></li>
+    <li data-id="utrust" data-at="2,2" data-shape="shield">User-login trust</li>
+    <li data-id="usr" data-at="3,2" data-shape="user" data-value="--">Server user <em>tech.anna</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="appc" data-to="ttrust"></li>
+    <li data-from="ttrust" data-to="srv"></li>
+    <li data-from="userc" data-to="ttrust" data-hidden></li>
+    <li data-from="userc" data-to="utrust"></li>
+    <li data-from="utrust" data-to="usr"></li>
+    <li data-from="srv" data-to="usr"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow appc ttrust HMI certificate; ok ttrust; flow ttrust srv trusted; set srv This is the HMI">Application identity: transport trust accepts the HMI certificate. The server now knows: “This is the maintenance HMI.”</li>
+    <li data-act="link userc ttrust; flow userc ttrust user cert; warn userc; set usr no login">A user certificate placed only in the transport trusted folder logs nobody in. Application trust and user-login trust are separate configurations.</li>
+    <li data-act="unlink userc ttrust; clear userc; flow userc utrust user cert; ok utrust; flow utrust usr CN=tech.anna; set usr technician; ok usr">Certificate user login has its own trust configuration. The Common Name identifies an existing server user: “This is the authorized technician.”</li>
+    <li data-act="flow usr srv credential; set srv None: values open; warn srv">Username/password also needs protected handling. In a None-mode channel the credential can be encrypted, yet process values still travel unprotected.</li>
+  </ol>
+  <figcaption>Illustrative names. Consult the certificate user login page before provisioning.</figcaption>
+</figure>
+    <p class="takeaway">Do not use one successful trust check as evidence for both identities.</p>
+  </article>
+</section>
+<section data-topic="ch36-t05" data-title="SecureChannel modes and cryptographic policies" data-kind="concept" data-objective="Choose a compatible message mode and policy without confusing integrity with confidentiality." data-sources="t2-ua-mode t2-ua-policy t2-ua-keys">
+  <article class="slide" id="ch36-t05-s01">
+    <h2>Mode says what protection; policy says how</h2>
+    <p class="claim">Message security mode selects the protection of OPC UA messages. None permits unsigned, unencrypted traffic. Sign protects integrity and authenticity, but not payload confidentiality. SignAndEncrypt protects both. A security policy specifies algorithms and key requirements. A minimum setting establishes a floor; the client still needs a compatible offered endpoint.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="hmi" data-at="1,1" data-shape="screen" data-value="--">Maintenance HMI</li>
+    <li data-id="srv" data-at="3,1" data-shape="server" data-value="Level 42 %">Tank server</li>
+    <li data-id="mode" data-at="1,2" data-shape="gear" data-value="--">Security mode</li>
+    <li data-id="obs" data-at="2,2" data-shape="user" data-value="--">Observer <em>on the network</em></li>
+    <li data-id="pol" data-at="3,2" data-shape="key" data-value="--">Security policy</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="hmi" data-to="srv"></li>
+    <li data-from="mode" data-to="hmi"></li>
+    <li data-from="pol" data-to="srv"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set mode None; flow srv hmi 42 %; set hmi 42 %; set obs reads 42 %; warn obs">None: the level value travels unsigned and unencrypted. An observer on the network can read it, and nothing detects a modified message.</li>
+    <li data-act="set mode Sign; flow srv hmi 42 %, signed; ok hmi; clear obs; glow obs">Sign: messages are signed, so the receiver detects tampering and verifies the sender. The value is not hidden; the observer still reads 42 %.</li>
+    <li data-act="set mode SignAndEncrypt; flow srv hmi encrypted; set obs unreadable; clear obs; dim obs">SignAndEncrypt: messages are signed and encrypted. The observer sees unreadable bytes, and tampering is still detected.</li>
+    <li data-act="set pol Basic256Sha256; flow pol srv algorithms; glow pol">The security policy, here Basic256Sha256, specifies the algorithms and key requirements. The client still needs a compatible endpoint that the server offers.</li>
+  </ol>
+  <figcaption>Three protection choices, not three user roles.</figcaption>
+</figure>
+    <p class="takeaway">Use SignAndEncrypt when message confidentiality is required.</p>
+  </article>
+  <article class="slide" id="ch36-t05-s02">
+    <h2>Negotiate a policy both peers actually support</h2>
+    <p class="claim">Optix 1.8 documents Basic256Sha256, Aes128_Sha256_RsaOaep, and Aes256_Sha256_RsaPss policies. These names identify algorithm suites, not user privileges. Select an approved compatible policy with suitable certificates and keys. Older Basic256 and Basic128Rsa15 policies are deprecated compatibility options, not recommendations for a new installation.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="cli" data-at="1,1" data-shape="client" data-value="Basic256 only">OPC UA client</li>
+    <li data-id="srv" data-at="3,1" data-shape="server">OPC UA server <em>Basic256Sha256</em></li>
+    <li data-id="pol" data-at="2,2" data-shape="key" data-value="--">Common policy</li>
+    <li data-id="cert" data-at="3,2" data-shape="cert" data-value="valid">Server certificate</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="cli" data-to="srv">endpoint</li>
+    <li data-from="cli" data-to="pol"></li>
+    <li data-from="pol" data-to="srv"></li>
+    <li data-from="srv" data-to="cert"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="cut cli srv; flow cli srv Basic256; set pol none; fail pol">The client supports only deprecated Basic256; the server offers Basic256Sha256. No common policy, no channel. The None policy would mean no signing or encryption.</li>
+    <li data-act="set cli Basic256Sha256; clear pol; set pol Basic256Sha256; ok pol">Upgrade the client rather than lowering every server endpoint. Both peers now support Basic256Sha256.</li>
+    <li data-act="set cert expired; fail cert; flow cli srv connect">The server certificate has expired. The approved policy cannot repair the identity, so validation still fails and the channel stays closed.</li>
+    <li data-act="set cert renewed; clear cert; ok cert; link cli srv; flow cli srv SignAndEncrypt; ok cli srv">After renewal, check mode, policy, certificate validity and endpoint identity together. The channel opens; record the endpoint and mode actually chosen.</li>
+  </ol>
+  <figcaption>Basic256 and Basic256Sha256 are different suites; read the full name.</figcaption>
+</figure>
+    <p class="takeaway">A “strong” policy name cannot repair an untrusted or expired identity.</p>
+  </article>
+</section>
+<section data-topic="ch36-t06" data-title="PKI and X.509 certificate artifacts" data-kind="concept" data-objective="Distinguish a certificate, its encoding, its private key, and the trust lifecycle." data-sources="t2-ua-keys t2-ua-certs">
+  <article class="slide" id="ch36-t06-s01">
+    <h2>PKI is the management system around the keys</h2>
+    <p class="claim">Public Key Infrastructure covers issuing, distributing, storing, trusting, renewing, and revoking certificates. X.509 defines certificate information, including identity, public key, issuer, and validity. Optix uses DER-encoded certificates and PEM-encoded private keys for these settings. An extension describes an artifact's encoding; it does not prove the artifact is valid or trusted.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="key" data-at="1,1" data-shape="lock" data-value="--">Private key <em>PEM file</em></li>
+    <li data-id="ca" data-at="2,1" data-shape="shield">Certificate authority</li>
+    <li data-id="app" data-at="1,2" data-shape="cert" data-value="--">Tank server <em>DER certificate</em></li>
+    <li data-id="peer" data-at="3,2" data-shape="screen" data-value="--">HMI <em>trust list</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="key" data-to="app"></li>
+    <li data-from="ca" data-to="app"></li>
+    <li data-from="ca" data-to="peer"></li>
+    <li data-from="app" data-to="peer"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow ca app signed binding; set app valid; glow app">Issue: the CA signs a certificate binding the tank server's identity to its public key. X.509 defines identity, key, issuer and validity.</li>
+    <li data-act="set key stays local; glow key">Deploy: the private key remains under its owner's control, stored as a PEM file. It is never distributed to peers.</li>
+    <li data-act="flow ca peer CA cert + CRL; set peer CA trusted; flow app peer certificate; ok peer app">The HMI trusts the CA: its DER certificate plus the required CRL. The tank server's certificate is then accepted.</li>
+    <li data-act="set app expires in 30 d; clear app; warn app">Maintain: renew before expiry. A certificate approaching its end date needs a planned replacement, not a surprise outage.</li>
+    <li data-act="flow ca peer updated CRL; set app revoked; clear app; fail app; cut app peer">If the identity is compromised, the CA revokes it. The updated CRL reaches the HMI, which then rejects the certificate.</li>
+  </ol>
+  <figcaption>Illustrative timings. PKI includes people and procedures, not only files.</figcaption>
+</figure>
+    <p class="takeaway">A certificate file is only one part of a managed identity.</p>
+  </article>
+</section>
+<section data-topic="ch36-t07" data-title="Certificate exchange: rejected does not mean approved" data-kind="practice" data-objective="Diagnose an untrusted peer and approve only a verified certificate." data-sources="t2-ua-keys t2-ua-certs t2-ua-runtime-trust">
+  <article class="slide" id="ch36-t07-s01">
+    <h2>Investigate rejection before granting trust</h2>
+    <p class="claim">A first connection can place a peer's DER certificate in a rejected store. That is evidence of an attempted connection, not permission to approve it. Compare the certificate identity and fingerprint with the intended peer through a trusted route. Only then install it in the appropriate trusted store and reconnect.</p>
+    <ol><li>Configure compatible endpoints and locate the rejected certificate.</li><li>Check identity, dates, endpoint names, and the expected fingerprint.</li><li>Approve the verified certificate; repeat the reciprocal check where required.</li></ol>
+    <p class="takeaway">Never trust every rejected certificate or disable validation as a repair.</p>
+  </article>
+</section>

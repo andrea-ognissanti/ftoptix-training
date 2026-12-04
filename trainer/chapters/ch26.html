@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trainer companion: OPCUA Server | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../../workbook/assets/course.css">
+<script defer src="../../workbook/assets/course.js"></script></head>
+<body class="content-page" data-root="../../workbook/" data-chapter="" data-private="true">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../../workbook/index.html"><img src="../../workbook/assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../../workbook/index.html#tier-1"><b>T1</b> Essentials</a><a href="../../workbook/index.html#tier-2"><b>T2</b> Developer</a><a href="../../workbook/index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../../workbook/index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<main id="main" class="notes-page"><p class="eyebrow">Trainer companion - not included in Pages</p><h1>OPCUA Server</h1><p><a href="../index.html">All trainer chapters</a></p><p>Documentation-grounded explanations. Product exercises must be validated on the actual training target; browser figures are simulations.</p><article class="note-card" id="ch26-t01-s01"><h2>Publish a deliberate service, not an accidental project mirror</h2><p><a href="../../workbook/chapters/ch26.html#ch26-t01-s01">Open participant slide</a></p><details open><summary>Speaker notes</summary><section data-slide="ch26-t01-s01">
+  <h3>Demonstrate</h3><p>Add OPCUAServer, identify the protocol/host/port components, and explain that localhost only names the local machine. Configure maximum connections, sampling interval, and explicit Nodes to publish before adding peers. Use the Security and Certificate chapters for mode, policy, public certificate, and private key provisioning.</p>
+  <h3>Ask</h3><p>Can two clients using the same endpoint double field demand? Depending on their subscriptions and rates, they can increase work. Capacity must be assessed for the combined workload, not only a single successful browse.</p>
+  <h3>Watch for</h3><p>Firewall reachability, certificates, user identity, and published-node permissions are distinct checks. The server source documents one server per project and multiple permitted client connections.</p>
+</section></details></article><article class="note-card" id="ch26-t02-s01"><h2>An empty publication list exposes the whole project</h2><p><a href="../../workbook/chapters/ch26.html#ch26-t02-s01">Open participant slide</a></p><details open><summary>Speaker notes</summary><section data-slide="ch26-t02-s01">
+  <h3>Teach</h3><p>The current Add an OPC UA server page explicitly confirms whole-project exposure when the list is empty and child publication for each selected node. Each explicit configuration needs at least one user; Anonymous is an explicit option, not an automatically safe default. Multiple nodes and users can be assigned across configurations.</p>
+  <h3>Ask</h3><p>If only Model/Tank is selected, can a command method under Tank still be exposed? Yes; inspect descendants and operations. Publication is not a read-only selector.</p>
+  <h3>Technical detail</h3><p>The CSV&#x27;s blanket historical “no way to set read-only” should not become a claim about every access-control mechanism. This lesson makes the narrower verified point: Nodes to publish does not itself grant a read-only guarantee. Test denied writes/methods explicitly, and review PublishDynamicConfigurationNodes before exposing business-logic nodes.</p>
+</section></details></article><article class="note-card" id="ch26-t03-s01"><h2>A small published model is easier to govern</h2><p><a href="../../workbook/chapters/ch26.html#ch26-t03-s01">Open participant slide</a></p><details open><summary>Speaker notes</summary><section data-slide="ch26-t03-s01">
+  <h3>Teach</h3><p>Define a client-facing interface for the tank instead of exposing engineering internals. Check variable writes and methods as well as browsing. Review server capacity against requested sampling and publishing intervals. Preserve approved certificate and trust-store material during controlled redeployment.</p>
+  <h3>Ask</h3><p>Why does a client reject an HA service after failover if each pod generated its own certificate? The peer identity changed. Current HA guidance requires a supplied server certificate/private key and expected client trust material shared in the deployment.</p>
+  <h3>Watch for</h3><p>The Virtual IP is the documented client endpoint. HA still has a transition interval and reconnect behavior; neither stable addressing nor shared identity promises uninterrupted logging or zero downtime.</p>
+</section></details></article></main>
+<footer class="course-footer">FactoryTalk Optix Technical Training &middot; English &middot; Documentation baseline 1.8 &middot; Interactive figures are teaching simulations, not connected equipment.</footer>
+</body></html>

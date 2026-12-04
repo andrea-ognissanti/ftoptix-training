@@ -1,0 +1,25 @@
+<section data-slide="ch25-t01-s01">
+  <h3>Demonstrate</h3><p>Configure Server endpoint URL with protocol, host, and port. Explain Events None, All, and Alarms using a level change and alarm occurrence. Show Synchronize the Node IDs on start as a mapping aid when the server's node identifiers may differ. It is not a guarantee that any changed server structure remains compatible.</p>
+  <h3>Ask</h3><p>If the PLC updates once per second, will a 10 ms publishing request make it a 10 ms measurement? No. Sampling, field acquisition, server capabilities, and publishing are distinct stages.</p>
+  <h3>Technical detail</h3><p>The client configuration page distinguishes requested sampling from requested publishing and documents startup synchronization. Avoid equating the requested interval with a guaranteed negotiated or physical rate.</p>
+</section>
+<section data-slide="ch25-t02-s01">
+  <h3>Teach</h3><p>The importer creates local nodes representing remote nodes; it does not copy a controller program. Choose a server subtree, import required types, then use the client-side nodes in dynamic links. Revisit the importer when server structure changes. Current help notes automatically created base object/variable nodes for imported types.</p>
+  <h3>Ask</h3><p>Why can browsing as an administrator succeed while runtime reads fail? Runtime may use a different configured User Identity with a smaller published scope or permissions.</p>
+  <h3>Watch for</h3><p>Full runtime structural synchronization is documented only with an Optix server. Importing an alarm instance without required alarm types can leave the client unable to represent every alarm correctly. Use the official OPC UA overview's alarm-type warning.</p>
+</section>
+<section data-slide="ch25-t03-s01">
+  <h3>Teach</h3><p>Review asymmetric keys from Chapter 36: the client presents its public certificate while retaining its private key. The official client page documents Verify server identity=True for CA-issued certificates and False to accept self-signed certificates, with a production warning against self-signed use. A planned isolated self-signed lab configuration is not a troubleshooting instruction to disable identity checking in production.</p>
+  <h3>Ask</h3><p>Will waiting for runtime create a missing client certificate? No, not according to the client documentation. Create and configure the client certificate/key pair explicitly.</p>
+  <h3>Technical detail</h3><p>Use Client certificate file and Client private key file with the documented Own/Client artifacts. Explain None, Sign, and SignAndEncrypt separately from Basic256Sha256 and the AES-based policies. Protect credentials and require an approved production trust model.</p>
+</section>
+<section data-slide="ch25-t04-s01">
+  <h3>Demonstrate</h3><p>Use an isolated client/server pair. Configure endpoint and matching security settings, present the client's public certificate, and examine a rejection before importing tags. BadSecurityChecksFailed is not a uniquely identifying error: inspect certificate dates, Application URI, names, key pairing, trust, and policy compatibility.</p>
+  <h3>Ask</h3><p>Should the newest file in Rejected automatically become Trusted? No. Compare it against a fingerprint and identity obtained from the intended peer. A malicious or accidental peer can also leave a rejected certificate.</p>
+  <h3>Technical detail</h3><p>The runtime procedure moves approved files from ApplicationFiles/PKI/Rejected to ApplicationFiles/PKI/Trusted/Certs and documents recognition after a few seconds without restarting. Design-time importer trust is a separate context; use the relevant workflow for each side.</p>
+</section>
+<section data-slide="ch25-t05-s01">
+  <h3>Teach</h3><p>For Optix-to-Optix localized values, the overview describes imported translation keys and the need to import the localization dictionary and configure locales. For other servers, inspect Connection locale ID. Check both readable values and exposed methods with the runtime user identity.</p>
+  <h3>Ask</h3><p>A level remains at 42% during an outage. What should the operator conclude? Nothing about the current tank without quality or freshness evidence. The UI should communicate loss of trustworthy data.</p>
+  <h3>Watch for</h3><p>An unsecured endpoint, if retained at all, belongs only to a controlled isolated diagnostic comparison and must not become the production solution. HA clients use the documented Virtual IP, stable certificate identity, and expected reconnection behavior rather than a physical node address.</p>
+</section>

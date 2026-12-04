@@ -1,0 +1,69 @@
+<section data-topic="ch10-t01" data-title="Data-driven appearance and animation timelines" data-kind="concept" data-objective="Choose between a linked state display and a visual animation." data-sources="t1-animation t1-animation-properties t1-links">
+  <article class="slide" id="ch10-t01-s01"><h2>First decide whether the picture follows data or time</h2><p class="claim">A dynamic link can make visibility, enablement, size or color reflect a real value. A timed animation adds visual movement between appearances. These mechanisms answer different questions.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="level" data-at="1,1" data-shape="node" data-value="42 %">Level <em>variable</em></li>
+    <li data-id="fill" data-at="2,1" data-shape="screen" data-value="42 %">Tank fill <em>Height</em></li>
+    <li data-id="anim" data-at="3,1" data-shape="timer">Animation <em>timeline</em></li>
+    <li data-id="fault" data-at="1,2" data-shape="node" data-value="false">Fault <em>variable</em></li>
+    <li data-id="icon" data-at="2,2" data-shape="alarm" data-value="hidden">Warning icon <em>Visible</em></li>
+    <li data-id="marker" data-at="3,2" data-shape="screen" data-value="at start">Marker <em>position</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="level" data-to="fill">dynamic link</li>
+    <li data-from="fault" data-to="icon">dynamic link</li>
+    <li data-from="anim" data-to="marker">over time</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set level 60 %; flow level fill 60 %; set fill 60 %">Level rises to 60 %. A dynamic link on the fill's Height follows the variable, so the picture reports a measured value.</li>
+    <li data-act="set fault true; flow fault icon true; set icon visible; warn icon">Fault becomes true. A dynamic link on the icon's Visible property shows the warning: a state change, again driven by data.</li>
+    <li data-act="flow anim marker move; set marker at end">The timeline moves the marker. Nothing was measured: the movement comes from elapsed time, not from a process value.</li>
+    <li data-act="glow level fault; dim anim marker">Only the linked graphics report process data. Motion that is not linked must never suggest a process change.</li>
+  </ol>
+  <figcaption>Use motion only when it adds useful information.</figcaption>
+</figure><p class="takeaway">A moving graphic must not imply an unmeasured process change.</p></article>
+  <article class="slide" id="ch10-t01-s02"><h2>Build a timeline from simple parts</h2><p class="claim">Number animation changes a supported visual property over time. Sequential animation plays parts in order; parallel animation plays parts together. Animation of behavior can smooth supported property transitions.</p><figure data-scene="2x2">
+  <ul data-actors>
+    <li data-id="seq" data-at="1,1" data-shape="timer">Sequential <em>move, then fade</em></li>
+    <li data-id="m1" data-at="2,1" data-shape="screen" data-value="start">Marker A</li>
+    <li data-id="par" data-at="1,2" data-shape="timer">Parallel <em>move and fade</em></li>
+    <li data-id="m2" data-at="2,2" data-shape="screen" data-value="start">Marker B</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="seq" data-to="m1">2 Number children</li>
+    <li data-from="par" data-to="m2">2 Number children</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow seq m1 move; set m1 moved">A Number animation changes one supported property over time. The sequence's first child moves Marker A from left to right.</li>
+    <li data-act="flow seq m1 fade; set m1 moved, faded">Only when the move ends does the second child fade Marker A. Sequential plays its parts in order.</li>
+    <li data-act="flow par m2 move + fade; set m2 moved, faded">Parallel starts both children together: Marker B moves and fades during the same interval.</li>
+    <li data-act="set seq 2 s total; set par 1 s total; glow seq par">With two 1 s children, the sequence takes 2 s and the parallel group 1 s. Keep durations short and loops rare.</li>
+  </ol>
+  <figcaption>Durations are illustrative. Configure start, duration and repetition deliberately.</figcaption>
+</figure><p class="takeaway">The timeline should explain a transition, not distract from operating data.</p></article>
+</section>
+<section data-topic="ch10-t02" data-title="Animation overlays do not change the underlying value" data-kind="concept" data-objective="Explain why an animation is not a source of process or control data." data-sources="t1-animation">
+  <article class="slide" id="ch10-t02-s01"><h2>The visible value can differ from the stored value</h2><p class="claim">Optix animations act as a presentation overlay and do not change the object's actual property value. A visual movement therefore must not be used as proof that a variable or controller changed.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="alarm" data-at="1,1" data-shape="alarm" data-value="inactive">High alarm <em>input: Level</em></li>
+    <li data-id="shown" data-at="2,1" data-shape="screen" data-value="42 %">Tank fill <em>as drawn</em></li>
+    <li data-id="anim" data-at="3,1" data-shape="timer">Animation <em>overlay</em></li>
+    <li data-id="level" data-at="1,2" data-shape="node" data-value="42 %">Level <em>variable</em></li>
+    <li data-id="prop" data-at="2,2" data-shape="tag" data-value="42 %">Fill Height <em>actual property</em></li>
+    <li data-id="label" data-at="3,2" data-shape="screen" data-value="42 %">Label <em>reads Height</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="level" data-to="alarm">input</li>
+    <li data-from="level" data-to="prop">dynamic link</li>
+    <li data-from="prop" data-to="shown">drawn as</li>
+    <li data-from="anim" data-to="shown">visual only</li>
+    <li data-from="prop" data-to="label">reads</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow level prop 42 %; flow prop shown 42 %; flow prop label 42 %">The dynamic link sets the fill's Height to 42 %. The fill is drawn at 42 %, and a label reading Height shows the same.</li>
+    <li data-act="flow anim shown move up; set shown looks full; warn shown">An animation moves the fill up. On screen the tank now looks full, but the animation is only a presentation overlay.</li>
+    <li data-act="glow prop label">The Height property still holds 42 %, so the label still reads 42 %. The animation did not change the actual property value.</li>
+    <li data-act="glow level; ok alarm">Has Level reached its high limit? No. The alarm evaluates its input, Level at 42 %, not the rendered animation frame.</li>
+  </ol>
+  <figcaption>Native animation is different from repeatedly writing values with a script.</figcaption>
+</figure><p class="takeaway">Presentation motion is not process feedback.</p></article>
+</section>

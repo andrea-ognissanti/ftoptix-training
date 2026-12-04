@@ -8,7 +8,7 @@ Audience: trainers who run events, developers who change the code, and contribut
 
 The FT Optix Training Platform delivers a FactoryTalk Optix training course and checks what participants learned:
 
-- the **workbook** is the course material, a static HTML book of 20 modules, exercises and a component reference;
+- the **workbook** is the participant course: 50 chapters and 305 CSV topics across three tiers, plus optional exercises and a component reference;
 - the **quiz** is a self-paced quiz for each training day with a shared, live leaderboard.
 
 The workbook is the source of knowledge, and the quiz consumes that knowledge. The platform started as the Prague training of May 2026 and is meant to be reusable for other courses; see section 6.
@@ -18,7 +18,7 @@ The workbook is the source of knowledge, and the quiz consumes that knowledge. T
 ```text
    +-------------------------------+
    | Workbook (workbook/)          |   Source of knowledge. Static HTML.
-   | 20 modules, exercises         |   Published to GitHub Pages.
+   | 50 chapters, 305 topics       |   Published to GitHub Pages.
    +---------------+---------------+
                    |  authoring (manual today)
                    v
@@ -52,8 +52,13 @@ The first arrow is editorial: question banks are written by people who know the 
 
 ### Workbook
 
-- Holds the course content: modules `m00` to `m19`, post-training exercises and a searchable component reference.
-- Runs entirely in the browser from static files; no build step, no server, no state beyond the theme setting.
+- Contains generated semantic slides, a tier catalog with metadata search, prerequisite dialogs, topic navigation, animated concept scenes (`visuals.js`) and controlled interactive simulations.
+- Reads entirely from static files, including direct `file:` access. No runtime fetch, frontend framework, CDN, backend or persistent learning-progress state is required.
+- Is generated from a strict CSV snapshot and English HTML fragments by standard-library Python. Common page functions keep the shell in one place; no extra template framework is needed.
+- Has stable `chNN-tNN-sNN` anchors and a fingerprint lock that rejects unreviewed topic identity changes.
+- Keeps source metadata and coverage outside participant output. Public search reads only chapter and topic metadata (`course-data.js`), never slide bodies or speaker notes.
+- Keeps speaker notes in a separate `trainer` companion; this is a delivery boundary, not a claim of repository confidentiality.
+- Retains `m00` to `m19` as small migration pages preserving every original fragment anchor. These are not a competing copy of the course.
 - Is the **only** part published to GitHub Pages (see the Pages deployment boundary below).
 - Has no runtime connection to the quiz. The published workbook cannot start or reach it.
 
@@ -91,7 +96,7 @@ The first arrow is editorial: question banks are written by people who know the 
 
 ### Pages deployment boundary
 
-[.github/workflows/pages.yml](../.github/workflows/pages.yml) uploads one folder, `workbook/`. Everything else (quiz, tools, docs, roadmap, internal, trainer-only files) is versioned in Git but never deployed. The quiz needs a Node server, so **static hosting cannot provide it**. Details and the 27-file artifact are in [PUBLISHING_AND_CONTENT_VISIBILITY.md](PUBLISHING_AND_CONTENT_VISIBILITY.md).
+[.github/workflows/pages.yml](../.github/workflows/pages.yml) checks the course and uploads only `workbook/`. Author sources, trainer notes, quiz and tools are not deployed. Some private local files are also git-ignored. The quiz needs a Node server, so **static hosting cannot provide it**. See [PUBLISHING_AND_CONTENT_VISIBILITY.md](PUBLISHING_AND_CONTENT_VISIBILITY.md).
 
 ## 4. Repository Layout
 
@@ -99,17 +104,21 @@ The first arrow is editorial: question banks are written by people who know the 
 ftoptix-training/
 |-- workbook/        HTML workbook; the only folder published to GitHub Pages
 |   |-- index.html
-|   |-- modules/         20 module pages (m00 ... m19)
+|   |-- chapters/        50 generated participant chapter pages
+|   |-- modules/         20 legacy landing pages; optional generated reader
 |   |-- exercises/       post-training exercises
 |   |-- component-reference/
-|   `-- assets/          shared CSS and logo
+|   `-- assets/          course CSS/JS, scene engine, generated catalog metadata, existing logo
+|-- course/          CSV snapshot, topic identity lock, sources and coverage
+|   `-- en/              authored chapter fragments and separate speaker notes
+|-- trainer/         generated instructor companion; never a Pages input
 |-- quiz/            Quiz and leaderboard application (Node, no runtime dependencies)
 |   |-- server/          HTTP server: static files, score API, live updates
 |   |-- runtime/         browser files served at the site root
 |   |-- question-banks/  day1.json ... day4.json, served at /data/dayN.json
 |   `-- tests/
 |-- tools/           Generators, launchers and checks
-|   |-- workbook/        reader builder, component-data generator, verify_workbook.js
+|   |-- workbook/        course/reader builders, tests and publishing checks
 |   |-- quiz/            question-bank curation script
 |   `-- wayground/       trainer-only: answer key, spreadsheets, generator
 |-- docs/            Contributor documentation
@@ -118,11 +127,12 @@ ftoptix-training/
 `-- .github/workflows/   GitHub Pages deployment
 ```
 
-Only `workbook/` is published. `tools/wayground/` is **trainer-only**: versioned, never published.
+Only `workbook/` is published. `tools/wayground/` is trainer-only delivery material; the local answer key is git-ignored. Files tracked in a public repository remain publicly readable even outside Pages.
 
 ### Where new files belong
 
-- **Participant-facing content:** `workbook/`. Keep it free of answers, solution files and anything trainer-only.
+- **Course authoring:** `course\en\chapters` and corresponding notes; run the generator, rather than editing generated participant pages.
+- **Participant-facing output:** `workbook/`. Keep it free of answers, solution files and anything trainer-only.
 - **Quiz questions:** `quiz/question-banks/` (not secret: the server sends them to browsers).
 - **Trainer-only material:** `tools/wayground/` or a new folder outside `workbook/`.
 - **A script that generates or checks content:** `tools/<area>/`. Derive paths from the script's own location, not from a drive letter.
@@ -132,20 +142,20 @@ Only `workbook/` is published. `tools/wayground/` is **trainer-only**: versioned
 ### Conventions
 
 - **Line endings** are set by [.gitattributes](../.gitattributes): LF in the repository; CRLF in the working tree only for `.bat` and `.ps1`. `.xlsx` files are binary.
-- **Ignored files** are listed in [.gitignore](../.gitignore). Source files are never ignored just because they are not deployed.
+- **Ignored files** are listed in [.gitignore](../.gitignore), including private local `ANSWER_KEY.md` and `internal/`.
 - **Relative links** between documents, so the repository works from any checkout location.
-- **Versioned generated files** (not reliably rebuildable everywhere): `workbook/component-reference/component-data.js` and the Wayground spreadsheets.
+- **Versioned generated files:** course chapters, catalog and catalog metadata, coverage and the trainer companion, so a checkout is readable without building; also the pre-existing component data and Wayground spreadsheets.
 
 ### Checks
 
 Run from the repository root:
 
 ```powershell
-node tools/workbook/verify_workbook.js        # workbook links and Pages boundary
-Set-Location quiz; npm ci; npm test           # quiz tests (they use a dedicated port)
+python .\tools\workbook\build_course.py --check
+node .\tools\workbook\verify_workbook.js
 ```
 
-`verify_workbook.js` has no dependencies and exits non-zero on any failure.
+The root README lists Python, Node and Playwright checks. `verify_workbook.js` has no package dependencies and exits non-zero on any failure, including the pre-existing missing local answer key. Quiz tests are separate.
 
 ## 5. Data Flow
 

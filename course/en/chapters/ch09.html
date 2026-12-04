@@ -1,0 +1,189 @@
+<section data-topic="ch09-t01" data-title="Object-oriented thinking without a programming prerequisite" data-kind="concept" data-objective="Explain type, instance and the purpose of grouping data and behavior." data-sources="t1-objects t1-nodes t1-aliases">
+  <article class="slide" id="ch09-t01-s01"><h2>A type describes; an instance represents</h2><p class="claim">A type is a reusable definition, similar to a class in programming. An instance is one actual object made from it. Variables describe its state; methods describe actions it exposes.</p><figure data-scene="3x1">
+  <ul data-actors>
+    <li data-id="inlet" data-at="1,1" data-shape="motor">Inlet motor <em>instance</em></li>
+    <li data-id="type" data-at="2,1" data-shape="type" data-value="Speed, Running">Motor <em>type</em></li>
+    <li data-id="outlet" data-at="3,1" data-shape="motor">Outlet motor <em>instance</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="type" data-to="inlet">instance of</li>
+    <li data-from="type" data-to="outlet">instance of</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow type">The Motor type is the definition: it lists the variables Speed and Running that every motor made from it will have.</li>
+    <li data-act="flow type inlet Speed, Running; set inlet Speed 1450 rpm">Inlet motor is created from the type. It gets the same members and holds its own values.</li>
+    <li data-act="flow type outlet Speed, Running; set outlet Speed 0 rpm">Outlet motor is a second instance: same structure, separate values. It is stopped.</li>
+    <li data-act="set inlet Speed 1500 rpm; glow inlet outlet">Inlet speed changes to 1500 rpm. Outlet still reads 0 rpm, because each instance stores its own values.</li>
+  </ol>
+  <figcaption>Native types supply foundations; custom types such as Motor describe your equipment.</figcaption>
+</figure><p class="takeaway">Shared structure does not mean shared process values.</p></article>
+  <article class="slide" id="ch09-t01-s02"><h2>Reuse works best behind a small interface</h2><p class="claim">Object-oriented design groups related data and behavior, hides unnecessary detail and builds specialized definitions from common ones. Consumers should depend on a clear interface rather than every internal child.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="base" data-at="1,1" data-shape="type" data-value="Speed, Running">Motor <em>base type</em></li>
+    <li data-id="m1" data-at="2,1" data-shape="motor" data-value="1450 rpm">Motor1 <em>Motor instance</em></li>
+    <li data-id="disp" data-at="3,1" data-shape="screen">Speed display <em>consumer</em></li>
+    <li data-id="derived" data-at="1,2" data-shape="type">DriveMotor <em>derived type</em></li>
+    <li data-id="m2" data-at="2,2" data-shape="motor" data-value="900 rpm">Motor2 <em>DriveMotor instance</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="base" data-to="derived">derives</li>
+    <li data-from="base" data-to="m1">instance</li>
+    <li data-from="derived" data-to="m2">instance</li>
+    <li data-from="m1" data-to="disp">Speed</li>
+    <li data-from="m2" data-to="disp" data-hidden>Speed</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow base">The Motor base type exposes a small interface: Speed and Running, the values a display needs.</li>
+    <li data-act="flow base derived Speed, Running; set derived + drive details">DriveMotor derives from Motor. It inherits Speed and Running and adds drive-specific details.</li>
+    <li data-act="flow m1 disp 1450 rpm; set disp 1450 rpm">The display reads Speed from Motor1 through the common interface.</li>
+    <li data-act="unlink m1 disp; link m2 disp; flow m2 disp 900 rpm; set disp 900 rpm; ok disp">Pointed at Motor2, a DriveMotor, the same display still works. It needs only Speed, not the drive details.</li>
+    <li data-act="set derived drive details v2; glow derived disp">Redesigning the drive details does not break the display, because it never depended on them.</li>
+  </ol>
+  <figcaption>Encapsulation, abstraction, inheritance and polymorphism describe these design ideas.</figcaption>
+</figure><p class="takeaway">Reuse should simplify understanding, not create a deep hierarchy.</p></article>
+</section>
+<section data-topic="ch09-t02" data-title="Custom types for reusable Model tags" data-kind="concept" data-objective="Predict which changes belong to a motor type and which belong to an instance." data-sources="t1-objects">
+  <article class="slide" id="ch09-t02-s01"><h2>One motor definition, two independent motors</h2><p class="claim">A MyMotor type can define common member variables. MyMotor1 and MyMotor2 inherit that structure but represent different equipment, with separate values and controller bindings.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="plc1" data-at="1,1" data-shape="device">Inlet motor <em>controller tags</em></li>
+    <li data-id="m1" data-at="2,1" data-shape="node">MyMotor1 <em>instance</em></li>
+    <li data-id="type" data-at="3,1" data-shape="type" data-value="3 members">MyMotor <em>type</em></li>
+    <li data-id="plc2" data-at="1,2" data-shape="device">Outlet motor <em>controller tags</em></li>
+    <li data-id="m2" data-at="2,2" data-shape="node">MyMotor2 <em>instance</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="type" data-to="m1">instance</li>
+    <li data-from="type" data-to="m2">instance</li>
+    <li data-from="plc1" data-to="m1">inlet links</li>
+    <li data-from="plc2" data-to="m2">outlet links</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow type; flow type m1 members; flow type m2 members">MyMotor defines Running, Speed and Fault. MyMotor1 and MyMotor2 inherit that structure from the type.</li>
+    <li data-act="flow plc1 m1 Speed 1450; set m1 Speed 1450">MyMotor1 links to the inlet motor's controller tags, so it holds the inlet motor's values.</li>
+    <li data-act="flow plc2 m2 Speed 0; set m2 Speed 0">MyMotor2 links to the outlet motor's tags. Same members, different equipment, separate values.</li>
+    <li data-act="set type 4 members; flow type m1 + Description; flow type m2 + Description; glow m1 m2">Add a Description member to the type once: both instances receive it. Their values and controller links stay their own.</li>
+  </ol>
+  <figcaption>Add common members to the type; configure equipment identity on each instance.</figcaption>
+</figure><p class="takeaway">Put shared design in the type and equipment-specific data in instances.</p></article>
+</section>
+<section data-topic="ch09-t03" data-title="Create and instantiate a structured Model type" data-kind="practice" data-objective="Promote a useful structured object to a reusable type and verify its instances." data-sources="t1-objects">
+  <article class="slide" id="ch09-t03-s01"><h2>Promote a tested structure, then reuse it</h2><p class="claim">Start with a small structured Model object that already has meaningful members. Turn it into a type using Studio, then create separate instances rather than copy unrelated variable groups.</p><ol><li>Create Motor with Running and Speed beneath Model.</li><li>Use the type-creation/refactoring workflow available in Studio.</li><li>Create two instances and verify a type change on both.</li></ol><p class="takeaway">A reusable type needs a clear contract before many objects depend on it.</p></article>
+</section>
+<section data-topic="ch09-t04" data-title="Reusable graphics with local properties" data-kind="concept" data-objective="Expose a simple widget property while keeping its graphic implementation internal." data-sources="t1-graphic-management t1-links">
+  <article class="slide" id="ch09-t04-s01"><h2>Expose the choice, hide the drawing detail</h2><p class="claim">A reusable panel can expose a BackgroundColor property. Its internal rectangle links to that property, so consumers configure one meaningful setting instead of reaching into the panel's graphic children.</p><figure data-scene="3x1">
+  <ul data-actors>
+    <li data-id="inst" data-at="1,1" data-shape="screen">Panel1 <em>instance</em></li>
+    <li data-id="prop" data-at="2,1" data-shape="tag" data-value="White">BackgroundColor <em>local property</em></li>
+    <li data-id="rect" data-at="3,1" data-shape="screen" data-value="White">Rectangle <em>internal child</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="inst" data-to="prop">sets</li>
+    <li data-from="prop" data-to="rect">fill color link</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow prop; dim rect">Panel_with_BG exposes one local property, BackgroundColor. The rectangle that draws the background stays an internal child.</li>
+    <li data-act="clear rect; flow prop rect White; glow rect">Inside the type, the rectangle's fill color is linked to BackgroundColor.</li>
+    <li data-act="flow inst prop Blue; set prop Blue; flow prop rect Blue; set rect Blue; ok inst rect">Panel1 sets only BackgroundColor to Blue. The link carries it to the rectangle's fill; nobody edits the rectangle.</li>
+  </ol>
+  <figcaption>The same pattern supports small widgets, panels and dialogs.</figcaption>
+</figure><p class="takeaway">A good reusable graphic exposes intent, not implementation details.</p></article>
+</section>
+<section data-topic="ch09-t05" data-title="Reusable motor graphics with an alias" data-kind="concept" data-objective="Explain how an alias lets one widget definition display different equipment." data-sources="t1-aliases">
+  <article class="slide" id="ch09-t05-s01"><h2>An alias changes which motor the widget means</h2><p class="claim">An alias points to a source node. Links inside the widget follow that alias to the motor's members, allowing the same graphic definition to display different motor instances.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="m1" data-at="1,1" data-shape="node" data-value="1450 rpm">MyMotor1 <em>Speed</em></li>
+    <li data-id="aa" data-at="2,1" data-shape="tag">Motor alias <em>in widget A</em></li>
+    <li data-id="wa" data-at="3,1" data-shape="screen">Widget A <em>speed text</em></li>
+    <li data-id="m2" data-at="1,2" data-shape="node" data-value="900 rpm">MyMotor2 <em>Speed</em></li>
+    <li data-id="ab" data-at="2,2" data-shape="tag">Motor alias <em>in widget B</em></li>
+    <li data-id="wb" data-at="3,2" data-shape="screen">Widget B <em>speed text</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="m1" data-to="aa" data-hidden>points to</li>
+    <li data-from="m2" data-to="ab" data-hidden>points to</li>
+    <li data-from="aa" data-to="wa">Speed link</li>
+    <li data-from="ab" data-to="wb">Speed link</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow wa wb">Widgets A and B come from one widget type. Its speed text links to Speed through the Motor alias, not through a fixed path.</li>
+    <li data-act="link m1 aa; set aa MyMotor1; flow m1 aa 1450 rpm; flow aa wa 1450 rpm; set wa 1450 rpm">Widget A: its Motor alias points to MyMotor1, so the speed text shows MyMotor1's Speed.</li>
+    <li data-act="link m2 ab; set ab MyMotor2; flow m2 ab 900 rpm; flow ab wb 900 rpm; set wb 900 rpm">Widget B: same definition, but its alias points to MyMotor2, so it shows MyMotor2's Speed.</li>
+    <li data-act="set m1 1500 rpm; flow m1 aa 1500 rpm; flow aa wa 1500 rpm; set wa 1500 rpm; ok wa wb">MyMotor1 speeds up to 1500 rpm and Widget A follows. The alias references the node; it does not copy its values.</li>
+  </ol>
+  <figcaption>Alias Kind declares the expected source type, so design-time links offer meaningful members.</figcaption>
+</figure><p class="takeaway">Point the widget at equipment instead of copying equipment paths into it.</p></article>
+</section>
+<section data-topic="ch09-t06" data-title="Find the instances of a type" data-kind="practice" data-objective="Inspect the impact of a type change across widgets, structures and alarms." data-sources="t1-objects t1-graphic-management t1-alarms">
+  <article class="slide" id="ch09-t06-s01"><h2>Find every consumer before changing the definition</h2><p class="claim">A type change can affect instances scattered throughout the project. Show instances to inspect where a widget, panel, structured tag or typed alarm is used before changing its contract.</p><ol><li>Select the shared type and locate its instances.</li><li>Identify deliberate instance overrides.</li><li>Change a harmless default in a copy and verify representative instances.</li></ol><p class="takeaway">A type is a shared dependency, not a private editing convenience.</p></article>
+</section>
+<section data-topic="ch09-t07" data-title="Indexed aliases for equipment selection" data-kind="concept" data-objective="Describe how selection can change an alias destination without changing the widget definition." data-sources="t1-aliases t1-link-edit">
+  <article class="slide" id="ch09-t07-s01"><h2>Select the equipment, not a new graphic</h2><p class="claim">An indexed alias can use a selection value to choose its source. One tank widget keeps its controls while the alias resolves to either of two compatible tank instances.</p><figure data-scene="3x2" data-demo="alias">
+  <ul data-actors>
+    <li data-id="t1" data-at="1,1" data-shape="node" data-value="25 %">Tank1 <em>Level</em></li>
+    <li data-id="alias" data-at="2,1" data-shape="tag" data-value="Tank1">Tank alias <em>indexed</em></li>
+    <li data-id="widget" data-at="3,1" data-shape="screen" data-value="25 %">Tank widget <em>level display</em></li>
+    <li data-id="t2" data-at="1,2" data-shape="node" data-value="75 %">Tank2 <em>Level</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="alias" data-to="widget">level link</li>
+    <li data-from="alias" data-to="t1">resolves to</li>
+    <li data-from="alias" data-to="t2" data-hidden>resolves to</li>
+  </ul>
+  <ol data-steps>
+    <li>Point to Tank1: the Tank alias resolves to Tank1 and the widget shows its level, 25 percent.</li>
+    <li>Point to Tank2: the same alias resolves to Tank2 and the same widget shows 75 percent.</li>
+    <li>Switch back and forth: Tank1 stays 25 percent and Tank2 stays 75 percent. Only the resolved source changes.</li>
+    <li>Invalid selection, not simulated here: test it in a safe Optix copy, then reject it or clearly indicate the missing source.</li>
+  </ol>
+  <figcaption>Teaching simulation. Switching the alias changes the displayed source, not either tank's stored level.</figcaption>
+</figure><p class="takeaway">Validate the selected target before allowing edits.</p></article>
+</section>
+<section data-topic="ch09-t08" data-title="Pass aliases when loading panels or dialogs" data-kind="practice" data-objective="Supply the intended equipment context to a newly opened runtime view." data-sources="t1-aliases t1-containers t1-methods">
+  <article class="slide" id="ch09-t08-s01"><h2>Open the view with its equipment context</h2><p class="claim">Open Dialog and Change Panel actions can supply a panel alias node. NavigationPanel and PanelLoader properties also establish context. The view definition and the selected equipment are separate inputs.</p><ol><li>Choose the dialog or panel type to display.</li><li>Supply the compatible equipment node for its alias.</li><li>Verify the displayed equipment name before testing its values.</li></ol><p class="takeaway">Opening the right graphic for the wrong motor is still a defect.</p></article>
+</section>
+<section data-topic="ch09-t09" data-title="Multiple aliases with clear responsibilities" data-kind="concept" data-objective="Use multiple named aliases without confusing their data roles." data-sources="t1-aliases">
+  <article class="slide" id="ch09-t09-s01"><h2>Give every reference a distinct job</h2><p class="claim">A general-purpose widget may need more than one data context, such as a motor and its batch settings. Named aliases keep those dependencies explicit instead of mixing unrelated absolute paths.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="motor" data-at="1,1" data-shape="node" data-value="1450 rpm">MyMotor1 <em>Speed</em></li>
+    <li data-id="am" data-at="2,1" data-shape="tag">Motor alias <em>Kind: MyMotor</em></li>
+    <li data-id="spd" data-at="3,1" data-shape="screen">Speed text <em>in widget</em></li>
+    <li data-id="batch" data-at="1,2" data-shape="node" data-value="500 kg">Batch7 <em>Target</em></li>
+    <li data-id="ab" data-at="2,2" data-shape="tag">Batch alias <em>Kind: Batch</em></li>
+    <li data-id="tgt" data-at="3,2" data-shape="screen">Target text <em>in widget</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="motor" data-to="am" data-hidden>assigned</li>
+    <li data-from="batch" data-to="ab" data-hidden>assigned</li>
+    <li data-from="am" data-to="spd">Speed</li>
+    <li data-from="ab" data-to="tgt">Target</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow am ab">One widget declares two named aliases, Motor and Batch. Each has a Kind that matches its expected source type.</li>
+    <li data-act="link motor am; set am MyMotor1; flow motor am 1450 rpm; flow am spd 1450 rpm; set spd 1450 rpm; warn ab tgt">Motor is assigned MyMotor1 and the speed text shows its Speed. Batch has no assignment yet, so the target text stays empty.</li>
+    <li data-act="clear ab tgt; link batch ab; set ab Batch7; flow batch ab 500 kg; flow ab tgt 500 kg; set tgt 500 kg; ok spd tgt">Batch is assigned on its own. Each text now follows its own alias to a compatible member.</li>
+  </ol>
+  <figcaption>Configure aliases individually; one Alias Node argument does not populate every alias.</figcaption>
+</figure><p class="takeaway">Multiple references need explicit names, kinds and assignments.</p></article>
+</section>
+<section data-topic="ch09-t10" data-title="Maintainable reusable-object design" data-kind="concept" data-objective="Minimize duplication and overrides while preserving a stable widget interface." data-sources="t1-objects t1-aliases t1-nodes">
+  <article class="slide" id="ch09-t10-s01"><h2>Reuse less structure, more meaning</h2><p class="claim">Use object types for grouped components and variable types for reusable value definitions. Keep nesting shallow, expose only useful properties and avoid instance overrides that unnecessarily defeat shared defaults.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="type" data-at="2,1" data-shape="type" data-value="Design v1">MotorWidget <em>object type</em></li>
+    <li data-id="w1" data-at="1,2" data-shape="screen">Widget 1 <em>alias: Motor1</em></li>
+    <li data-id="w2" data-at="2,2" data-shape="screen">Widget 2 <em>alias: Motor2</em></li>
+    <li data-id="w3" data-at="3,2" data-shape="screen">Widget 3 <em>alias: Motor3</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="type" data-to="w1"></li>
+    <li data-from="type" data-to="w2"></li>
+    <li data-from="type" data-to="w3"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow type; flow type w1 v1; flow type w2 v1; flow type w3 v1; set w1 Design v1; set w2 Design v1; set w3 Design v1">Each instance sets only its public interface, such as its equipment alias. Its nested elements follow the type's shared design.</li>
+    <li data-act="set w3 5 overrides; warn w3">Widget 3 also overrides five internal settings. Most of its appearance no longer comes from the type.</li>
+    <li data-act="set type Design v2; flow type w1 v2; flow type w2 v2; flow type w3 v2; set w1 Design v2; set w2 Design v2; ok w1 w2">The type is improved once. Instances without overrides adopt the new design automatically.</li>
+    <li data-act="glow w3">Widget 3 keeps its overridden values. After a type change, check every instance, starting with those that override.</li>
+  </ol>
+  <figcaption>Compatible alias Kind and source types form a reusable contract.</figcaption>
+</figure><p class="takeaway">A reusable object should be easier to change than its copied alternatives.</p></article>
+</section>

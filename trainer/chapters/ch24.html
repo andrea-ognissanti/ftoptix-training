@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trainer companion: Trends | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../../workbook/assets/course.css">
+<script defer src="../../workbook/assets/course.js"></script></head>
+<body class="content-page" data-root="../../workbook/" data-chapter="" data-private="true">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../../workbook/index.html"><img src="../../workbook/assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../../workbook/index.html#tier-1"><b>T1</b> Essentials</a><a href="../../workbook/index.html#tier-2"><b>T2</b> Developer</a><a href="../../workbook/index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../../workbook/index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<main id="main" class="notes-page"><p class="eyebrow">Trainer companion - not included in Pages</p><h1>Trends</h1><p><a href="../index.html">All trainer chapters</a></p><p>Documentation-grounded explanations. Product exercises must be validated on the actual training target; browser figures are simulations.</p><article class="note-card" id="ch24-t01-s01"><h2>A live trace is a window, not an archive</h2><p><a href="../../workbook/chapters/ch24.html#ch24-t01-s01">Open participant slide</a></p><details open><summary>Speaker notes</summary><section data-slide="ch24-t01-s01">
+  <h3>Teach</h3><p>Add the Trend from Data Controls and link a pen to level. Then add temperature and explain why separate Y-axis units or ranges may be necessary. A 0–100% level and a temperature are not interchangeable simply because their numeric ranges overlap.</p>
+  <h3>Ask</h3><p>Will returning tomorrow to this live-only screen show yesterday&#x27;s batch? No. The temporary display samples are not a database archive. Explain the control/session lifetime rather than claiming every navigation action always destroys every cached view.</p>
+  <h3>Demonstrate</h3><p>Use a test variable, leave and recreate the Trend, and contrast it with the historical configuration. The Trend documentation is the source for real-time versus database-backed behavior.</p>
+</section></details></article><article class="note-card" id="ch24-t02-s01"><h2>Historical plotting starts with stored records</h2><p><a href="../../workbook/chapters/ch24.html#ch24-t02-s01">Open participant slide</a></p><details open><summary>Speaker notes</summary><section data-slide="ch24-t02-s01">
+  <h3>Demonstrate</h3><p>Configure the DataLogger and its store first. In the Trend, select the logger model and relevant query, then bind the pen through DataLogger &gt; Variables to Log &gt; the named variable &gt; Last Value as required by the documented setup. Distinguish this binding context from the stored rows returned by the historical query.</p>
+  <h3>Ask</h3><p>If the chart is empty, what should be checked before changing the pen color? Stored samples, query interval, timestamps, model, and pen binding. An attractive line style cannot supply missing data.</p>
+  <h3>Watch for</h3><p>Logger sampling, database retention, and Trend display range can differ. Verify one known time window rather than assuming the whole database is visible.</p>
+</section></details></article><article class="note-card" id="ch24-t03-s01"><h2>A chart should answer one operational question</h2><p><a href="../../workbook/chapters/ch24.html#ch24-t03-s01">Open participant slide</a></p><details open><summary>Speaker notes</summary><section data-slide="ch24-t03-s01">
+  <h3>Teach</h3><p>Show a level ramp with a missing interval. Zoom into the gap, use a time trace to compare pens, and discuss a threshold crossing. The maximum of recorded samples can miss a short peak between samples. An average of irregular change-based samples is not automatically a time-weighted process average.</p>
+  <h3>Ask</h3><p>Can a straight line over a communications gap prove the level changed smoothly? No. Rendering can connect available points without measuring the intervening process.</p>
+  <h3>Watch for</h3><p>Give each pen a meaningful title and appropriate axis placement. Review the actual statistic interval and calculation supported by the chosen Trend rather than inferring them from the visible viewport.</p>
+</section></details></article><article class="note-card" id="ch24-t03-s02"><h2>Match the graphic to the relationship</h2><p><a href="../../workbook/chapters/ch24.html#ch24-t03-s02">Open participant slide</a></p><details open><summary>Speaker notes</summary><section data-slide="ch24-t03-s02">
+  <h3>Teach</h3><p>Use a motor example to distinguish speed-versus-time from flow-versus-speed. The former is a Trend; the latter is an XY relationship. A Sparkline trades detail for compactness. A pie chart is misleading when categories are not parts of one total. Optix&#x27;s histogram control can display category bars; do not assume it computes statistical bins automatically.</p>
+  <h3>Ask</h3><p>Why can an alarm appear an hour away from a trend event even when both records are correct? Different local/UTC display settings or daylight-saving interpretation can shift presentation.</p>
+  <h3>Technical detail</h3><p>Use the Data controls catalog for chart purposes and the Time zones page for event and Trend time handling. Current live values and stored historical values must be labeled clearly.</p>
+</section></details></article></main>
+<footer class="course-footer">FactoryTalk Optix Technical Training &middot; English &middot; Documentation baseline 1.8 &middot; Interactive figures are teaching simulations, not connected equipment.</footer>
+</body></html>

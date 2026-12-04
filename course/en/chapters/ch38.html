@@ -1,0 +1,72 @@
+<section data-topic="ch38-t01" data-title="Certificate requirements and minimum OPC UA security" data-kind="concept" data-objective="Distinguish message protection, credential protection, and automatically generated server identities." data-sources="t2-ua-mode t2-ua-policy t2-ua-user t2-ua-server-config t2-certificate-create">
+  <article class="slide" id="ch38-t01-s01">
+    <h2>None mode does not mean certificates have no role</h2>
+    <p class="claim">Minimum message mode governs whether process messages may be unprotected, signed, or signed and encrypted. User-token handling can still require certificate-based protection even when messages use None. The server can generate a self-signed identity when none is supplied, but that convenience is not a production trust plan. Provision an approved identity and compatible policy deliberately.</p>
+    <figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="login" data-at="1,1" data-shape="user">Operator <em>user + password</em></li>
+    <li data-id="client" data-at="2,1" data-shape="client">OPC UA client</li>
+    <li data-id="srv" data-at="3,1" data-shape="server" data-value="mode None">OPC UA server</li>
+    <li data-id="cert" data-at="4,1" data-shape="cert" data-value="none supplied">Server certificate</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="login" data-to="client"></li>
+    <li data-from="client" data-to="srv">channel</li>
+    <li data-from="srv" data-to="cert">identity</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow client srv Level 42; glow srv">Message mode None: process values such as Level 42 travel without signature or encryption.</li>
+    <li data-act="set srv SignAndEncrypt; flow client srv encrypted">Sign protects integrity; SignAndEncrypt also hides the content. The mode selects the protection, the security policy selects the algorithms.</li>
+    <li data-act="set cert self-signed; warn cert">With no certificate supplied, the server generates a self-signed identity. Convenient, but no client should trust it automatically.</li>
+    <li data-act="set srv mode None; flow login client password; flow client srv protected token; glow cert">Messages are back on None, yet the login password can still require protection based on the server certificate.</li>
+    <li data-act="clear cert; set cert approved CA; ok cert">For production, provision an approved identity and a policy the clients support. The certificate identifies the server; it grants no operator permission.</li>
+  </ol>
+  <figcaption>Message mode, security policy and user-token protection are separate questions.</figcaption>
+</figure>
+    <p class="takeaway">Do not use None as a workaround for unconfigured trust.</p>
+  </article>
+</section>
+<section data-topic="ch38-t02" data-title="Configure a custom OPC UA server certificate" data-kind="practice" data-objective="Assign a matching server certificate/key pair and compatible protection settings." data-sources="t2-ua-server-certs t2-ua-policy t2-ua-keys">
+  <article class="slide" id="ch38-t02-s01">
+    <h2>The server certificate and key must belong together</h2>
+    <p class="claim">Set Server certificate file to the intended X.509 DER certificate and Server private key file to its matching PEM key. Select a minimum policy and message mode supported by the clients. A correctly formatted file with the wrong key or endpoint identity still fails security checks. Protect the key during deployment and recovery.</p>
+    <ol><li>Inspect certificate identity, dates, and key pairing.</li><li>Assign both files and review the endpoint security settings.</li><li>Connect from an approved client and verify the expected certificate is presented.</li></ol>
+    <p class="takeaway">Configuration success is not proof of a valid peer identity.</p>
+  </article>
+</section>
+<section data-topic="ch38-t03" data-title="Connect using custom certificates and reciprocal trust" data-kind="practice" data-objective="Establish protected communication after verifying both peers' certificates." data-sources="t2-ua-client-certs t2-ua-runtime-trust t2-ua-certs t2-ua-user-login">
+  <article class="slide" id="ch38-t03-s01">
+    <h2>Both peers may need to approve the other</h2>
+    <p class="claim">Use a compatible signed-and-encrypted endpoint and the configured client identity. Inspect the server certificate before accepting it; the server may separately reject the unfamiliar client certificate. Install only verified public certificates in the correct trust stores, then reconnect. Application trust enables the transport relationship, while user login and permissions remain independent checks.</p>
+    <ol><li>Compare the server identity with the intended endpoint.</li><li>Verify and approve the client certificate on the server as required.</li><li>Test data quality and allowed/denied operations with the runtime user.</li></ol>
+    <p class="takeaway">Mutual application trust does not grant unrestricted application access.</p>
+  </article>
+</section>
+<section data-topic="ch38-t04" data-title="Certificates across HTTPS, MQTT, and HA services" data-kind="concept" data-objective="Apply common certificate principles without assuming identical service profiles or trust stores." data-sources="t2-web-engine t2-mqtt-client t2-ha t2-ua-keys">
+  <article class="slide" id="ch38-t04-s01">
+    <h2>Reuse the discipline, not blindly the same key file</h2>
+    <p class="claim">HTTPS, MQTT TLS, and OPC UA all depend on identity and trust, but their certificate profiles and trust stores differ. Network workstation clients need HTTPS. MQTT may use broker validation plus optional client-certificate authentication. HA needs stable client-facing identity across nodes. Check service names, usage, renewal, and reconnection separately before deciding whether any certificate reuse is appropriate.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="pki" data-at="2,1" data-shape="shield">Plant PKI <em>shared process</em></li>
+    <li data-id="web" data-at="1,2" data-shape="browser">HTTPS <em>web clients</em></li>
+    <li data-id="mqtt" data-at="2,2" data-shape="broker">MQTT TLS <em>broker link</em></li>
+    <li data-id="ha" data-at="3,2" data-shape="server">OPC UA HA <em>two nodes</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="pki" data-to="web"></li>
+    <li data-from="pki" data-to="mqtt"></li>
+    <li data-from="pki" data-to="ha"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow pki web HTTPS cert; flow pki mqtt MQTT cert; flow pki ha UA cert; glow pki">One plant process issues, renews and records identities, but each service receives a certificate for its own profile and trust store.</li>
+    <li data-act="set web hmi.plant.local; ok web">HTTPS: the workstation browser checks that the certificate covers the hostname it uses, such as hmi.plant.local.</li>
+    <li data-act="set mqtt broker validated; ok mqtt">MQTT TLS: the client validates the broker certificate. A client certificate and key are added only when the broker requires them.</li>
+    <li data-act="set ha node name only; fail ha">OPC UA HA: clients connect through the virtual IP name. A certificate naming only one physical node can fail for them.</li>
+    <li data-act="clear ha; set ha stable identity; ok ha">Configure the stable application identity for the client-facing name on both nodes, then test reconnection after a failover.</li>
+  </ol>
+  <figcaption>A shared PKI process does not make the three certificates interchangeable; names are illustrative.</figcaption>
+</figure>
+    <p class="takeaway">Validate each service's identity contract during renewal and failover.</p>
+  </article>
+</section>

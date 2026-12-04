@@ -1,0 +1,38 @@
+<section data-topic="ch20-t01" data-title="Project templates: reusable starting projects" data-kind="concept" data-objective="Distinguish a whole-project template from a reusable component library." data-sources="t2-project-templates">
+  <article class="slide" id="ch20-t01-s01">
+    <h2>Start the next skid from an approved baseline</h2>
+    <p class="claim">A project template captures a whole project's starting structure: screens, users, groups, system objects, and shared conventions. Save a prepared project as a template, then create new projects from it. This differs from importing one component from a library. Each resulting project becomes an independent application with its own machine-specific configuration.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="base" data-at="1,1" data-shape="doc">Prepared project <em>tank skid</em></li>
+    <li data-id="tmpl" data-at="2,1" data-shape="package" data-value="--">Project template <em>baseline</em></li>
+    <li data-id="a" data-at="3,1" data-shape="screen" data-value="--">Skid A project</li>
+    <li data-id="lib" data-at="1,2" data-shape="folder" data-hidden>Library <em>one component</em></li>
+    <li data-id="b" data-at="3,2" data-shape="screen" data-value="--">Skid B project</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="base" data-to="tmpl">save as template</li>
+    <li data-from="tmpl" data-to="a">new project</li>
+    <li data-from="tmpl" data-to="b">new project</li>
+    <li data-from="lib" data-to="b" data-hidden>import</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow base tmpl whole project; set tmpl screens, users; glow tmpl">A prepared project is saved as a template: screens, users, groups, system objects and conventions. Real addresses and passwords stay out.</li>
+    <li data-act="flow tmpl a new project; set a PLC 10.0.1.11">Skid A's project starts from the template. Its engineer sets Skid A's own controller address and operating limits.</li>
+    <li data-act="flow tmpl b new project; set b PLC 10.0.2.11">Skid B starts from the same baseline but gets its own identity, credentials and deployment target.</li>
+    <li data-act="show lib; link lib b; flow lib b pump faceplate; glow b">By contrast, a library import adds one component to an existing project; it does not create a project.</li>
+    <li data-act="set a limit 85 %; glow a; ok b tmpl">Raising Skid A's limit changes only Skid A. Skid B and the template stay as they were.</li>
+  </ol>
+  <figcaption>Illustrative addresses. A common starting point does not mean shared runtime state.</figcaption>
+</figure>
+    <p class="takeaway">Reuse standards, not production credentials or machine identities.</p>
+  </article>
+</section>
+<section data-topic="ch20-t02" data-title="Template discovery, editing, and validation" data-kind="practice" data-objective="Maintain a discoverable template and verify projects created after a template change." data-sources="t2-project-templates t2-template-edit">
+  <article class="slide" id="ch20-t02-s01">
+    <h2>A template change affects the next starting point</h2>
+    <p class="claim">Give templates clear display names and descriptions so Favorites and filtering lead engineers to the intended baseline. Open the template in its edit workflow to update common content. Then create a fresh project and test it. Editing a template does not retroactively update independent projects already created from an earlier version.</p>
+    <ol><li>Change one reusable element, such as the operator navigation bar.</li><li>Create a new project and inspect screens, groups, and system objects.</li><li>Compare an existing project to show why migration remains explicit.</li></ol>
+    <p class="takeaway">Validate the generated starting project, not only the template editor.</p>
+  </article>
+</section>

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>01 Getting started | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch01" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1" aria-current="true"><b>T1</b> Essentials</a><a href="../index.html#tier-2"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-1">T1 Essentials</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">01</span> Getting started</h1><span class="context-pill"><span>Data context</span>Foundations</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch01-t01-s01" data-topic-link="ch01-t01" title="Architecture: engineering, application and target"><span class="topic-index">01</span><span class="topic-title">Architecture: engineering, application and target</span></a></li><li><a href="#ch01-t02-s01" data-topic-link="ch01-t02" title="Key features: one model, multiple uses"><span class="topic-index">02</span><span class="topic-title">Key features: one model, multiple uses</span></a></li><li><a href="#ch01-t03-s01" data-topic-link="ch01-t03" title="Studio: desktop and browser engineering"><span class="topic-index">03</span><span class="topic-title">Studio: desktop and browser engineering</span></a></li><li><a href="#ch01-t04-s01" data-topic-link="ch01-t04" title="Studio editions: Standard and Pro"><span class="topic-index">04</span><span class="topic-title">Studio editions: Standard and Pro</span></a></li><li><a href="#ch01-t05-s01" data-topic-link="ch01-t05" title="Historical token packages and current sizing"><span class="topic-index">05</span><span class="topic-title">Historical token packages and current sizing</span></a></li><li><a href="#ch01-t06-s01" data-topic-link="ch01-t06" title="Token examples: small and medium HMIs"><span class="topic-index">06</span><span class="topic-title">Token examples: small and medium HMIs</span></a></li><li><a href="#ch01-t07-s01" data-topic-link="ch01-t07" title="Prepare accounts and installation"><span class="topic-index">07</span><span class="topic-title">Prepare accounts and installation</span></a></li><li><a href="#ch01-t08-s01" data-topic-link="ch01-t08" title="Application architecture and target selection"><span class="topic-index">08</span><span class="topic-title">Application architecture and target selection</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<div class="slides"><article class="slide" id="ch01-t01-s01" data-topic-id="ch01-t01" data-topic-title="Architecture: engineering, application and target" data-kind="concept">
+    <h2>Studio designs; the target runs</h2>
+    <p class="claim">An HMI is the operator&#x27;s view of a machine. FactoryTalk Optix Studio is the engineering environment that turns project definitions into an application for a target device.</p>
+    <figure data-scene="4x2">
+  <ul data-actors="">
+    <li data-id="studio" data-at="1,1" data-shape="client">Studio <em>engineering PC</em></li>
+    <li data-id="project" data-at="2,1" data-shape="doc">Project <em>definitions</em></li>
+    <li data-id="app" data-at="3,1" data-shape="package">Application <em>build output</em></li>
+    <li data-id="target" data-at="4,1" data-shape="device">Target <em>panel or IPC</em></li>
+    <li data-id="machine" data-at="4,2" data-shape="motor" data-value="42 %">Machine <em>Tank1.Level</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="studio" data-to="project">edits</li>
+    <li data-from="project" data-to="app">build</li>
+    <li data-from="app" data-to="target">deploy</li>
+    <li data-from="machine" data-to="target"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow studio project screens; set project edited">On the engineering computer, Studio edits the project definitions: screens, data and behavior.</li>
+    <li data-act="flow project app build; set app v2">Build turns those definitions into an executable application.</li>
+    <li data-act="flow app target v2; set target v2 running; ok target">Deployment delivers the application to the target, a panel or industrial PC beside the process.</li>
+    <li data-act="flow machine target 42 %; set target Level 42 %">The target runs the application by itself: the operator reads Tank1.Level from the machine.</li>
+    <li data-act="dim studio project app; set machine 43 %; flow machine target 43 %; set target Level 43 %">Close Studio. The engineering side goes idle, while the target keeps running and updating the operator&#x27;s view.</li>
+  </ol>
+  <figcaption>The engineering project and the running application live on different computers.</figcaption>
+</figure>
+    <p class="takeaway">Opening Studio is not the same as operating the machine.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview.html" target="_blank" rel="noopener">FactoryTalk Optix overview: software components and deployment roles</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap.html" target="_blank" rel="noopener">FactoryTalk Optix Installation Guide: setup and entitlement procedure index</a></li></ul></details><article class="slide" id="ch01-t01-s02" data-topic-id="ch01-t01" data-topic-title="Architecture: engineering, application and target" data-kind="concept">
+    <h2>The target needs more than a screen file</h2>
+    <p class="claim">Runtime Tools prepare a supported target for deployment and entitlement management. The update service receives application updates; the running application performs visualization, data acquisition or gateway work.</p>
+    <figure data-scene="4x2">
+  <ul data-actors="">
+    <li data-id="studio" data-at="1,1" data-shape="client">Studio <em>engineering PC</em></li>
+    <li data-id="upd" data-at="2,1" data-shape="server">Update service <em>on the target</em></li>
+    <li data-id="app" data-at="3,1" data-shape="package" data-value="v1">Application <em>running</em></li>
+    <li data-id="plc" data-at="4,1" data-shape="device">Controller <em>Tank1</em></li>
+    <li data-id="lic" data-at="3,2" data-shape="key">Entitlement <em>management</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="studio" data-to="upd">deploy</li>
+    <li data-from="upd" data-to="app">update</li>
+    <li data-from="lic" data-to="app"></li>
+    <li data-from="plc" data-to="app">data</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow studio upd v2; set upd v2 received">Studio sends a new deployment. On the target, the update service receives it.</li>
+    <li data-act="flow upd app v2; set app v2">The update service hands the new version to the runtime application.</li>
+    <li data-act="flow lic app licensed; set lic licensed; ok lic">Entitlement management checks that the runtime capability used by the application is licensed.</li>
+    <li data-act="flow plc app 42 %; set app v2, Level 42 %; ok app">The running application does the work: visualization, data acquisition or gateway exchange with the controller.</li>
+    <li data-act="cut studio upd; flow studio upd v3; set upd v3 failed; fail upd">A later v3 deployment fails while v2 keeps running. Investigate the deployment path and update service, not the running application.</li>
+  </ol>
+  <figcaption>Older material says Update Server; current help says Application Update Service.</figcaption>
+</figure>
+    <p class="takeaway">Diagnose the responsible component instead of calling everything “Studio.”</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview.html" target="_blank" rel="noopener">FactoryTalk Optix overview: software components and deployment roles</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap.html" target="_blank" rel="noopener">FactoryTalk Optix Installation Guide: setup and entitlement procedure index</a></li></ul></details><article class="slide" id="ch01-t02-s01" data-topic-id="ch01-t02" data-topic-title="Key features: one model, multiple uses" data-kind="concept">
+    <h2>Model the equipment once</h2>
+    <p class="claim">Optix organizes data as OPC UA nodes: named items with values, properties and relationships. Reusable types describe equipment so displays and integrations can work with a consistent structure.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="type" data-at="1,1" data-shape="type">MotorType <em>Running/Speed/Fault</em></li>
+    <li data-id="m1" data-at="2,1" data-shape="node" data-hidden="">Motor1 <em>instance</em></li>
+    <li data-id="m2" data-at="2,2" data-shape="node" data-hidden="">Motor2 <em>instance</em></li>
+    <li data-id="widget" data-at="3,1" data-shape="screen">Motor widget <em>one design</em></li>
+    <li data-id="integ" data-at="3,2" data-shape="web">Integration <em>other system</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="type" data-to="m1">instance</li>
+    <li data-from="type" data-to="m2"></li>
+    <li data-from="m1" data-to="widget"></li>
+    <li data-from="m2" data-to="widget" data-hidden=""></li>
+    <li data-from="m2" data-to="integ"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="show m1 m2; flow type m1; flow type m2">MotorType describes the equipment once as nodes: Running, Speed and Fault. Motor1 and Motor2 are instances with that structure.</li>
+    <li data-act="set m1 1480 rpm; set m2 0 rpm">Each instance keeps its own values: Motor1 runs at 1480 rpm, Motor2 is stopped.</li>
+    <li data-act="flow m1 widget 1480 rpm; set widget Motor1: 1480 rpm">A reusable motor widget displays Motor1 by reading the members the type guarantees.</li>
+    <li data-act="link m2 widget; flow m2 widget 0 rpm; set widget Motor2: 0 rpm">Another instance of the same widget displays Motor2. Nothing is redrawn, because the structure is identical.</li>
+    <li data-act="flow m2 integ Speed; set integ Motor2 Speed; ok integ">A configured integration exchanges only selected data, such as Motor2 Speed, with another system.</li>
+  </ol>
+  <figcaption>Native OPC UA describes the data; exposing it to other systems is a configuration choice.</figcaption>
+</figure>
+    <p class="takeaway">A useful HMI begins with meaningful data, not decorative screens.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview.html" target="_blank" rel="noopener">FactoryTalk Optix overview: software components and deployment roles</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/project-nodes.html" target="_blank" rel="noopener">Project nodes and Project view</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/factorytalk-optix-studio.html" target="_blank" rel="noopener">FactoryTalk Optix Studio: desktop and web editors</a></li></ul></details><article class="slide" id="ch01-t03-s01" data-topic-id="ch01-t03" data-topic-title="Studio: desktop and browser engineering" data-kind="concept">
+    <h2>Two browser windows can have different purposes</h2>
+    <p class="claim">Desktop Studio runs on the engineering computer. The web editor provides engineering through FactoryTalk Hub. An operator&#x27;s HTML5 runtime client is a different application, even though both may appear in a browser.</p>
+    <figure data-scene="4x2">
+  <ul data-actors="">
+    <li data-id="ba" data-at="1,1" data-shape="browser">Browser A <em>engineer</em></li>
+    <li data-id="hub" data-at="2,1" data-shape="cloud">Web editor <em>FactoryTalk Hub</em></li>
+    <li data-id="project" data-at="3,1" data-shape="doc">Project <em>definitions</em></li>
+    <li data-id="desk" data-at="2,2" data-shape="client">Desktop Studio <em>engineering PC</em></li>
+    <li data-id="target" data-at="3,2" data-shape="device">Runtime <em>on the target</em></li>
+    <li data-id="bb" data-at="4,2" data-shape="browser">Browser B <em>operator</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="ba" data-to="hub">engineering</li>
+    <li data-from="hub" data-to="project"></li>
+    <li data-from="desk" data-to="project"></li>
+    <li data-from="project" data-to="target"></li>
+    <li data-from="target" data-to="bb">HTML5 client</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow ba hub edit; flow hub project edit; set project edited">Browser A opens the web editor through FactoryTalk Hub, and the engineer changes the project.</li>
+    <li data-act="flow desk project edit; glow project">Desktop Studio is the other engineering path: it changes the project on the engineering computer.</li>
+    <li data-act="flow project target deploy; set target running; ok target">Deployment delivers the built application to the target, where Runtime executes it.</li>
+    <li data-act="flow target bb Tank1 42 %; set bb Tank1 42 %; ok bb">Browser B connects to the runtime and shows the operator interface. It never opens the project editor.</li>
+    <li data-act="set ba engineering; set bb operation; glow ba bb">Two browser windows, two jobs. Identify each one by what it connects to: the Hub editor or the runtime.</li>
+  </ol>
+  <figcaption>Runtime access and engineering access are separate permissions.</figcaption>
+</figure>
+    <p class="takeaway">Identify the user&#x27;s job before identifying their browser.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/factorytalk-optix-studio.html" target="_blank" rel="noopener">FactoryTalk Optix Studio: desktop and web editors</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap.html" target="_blank" rel="noopener">FactoryTalk Optix Installation Guide: setup and entitlement procedure index</a></li></ul></details><article class="slide" id="ch01-t04-s01" data-topic-id="ch01-t04" data-topic-title="Studio editions: Standard and Pro" data-kind="concept">
+    <h2>An engineering subscription is not a runtime size</h2>
+    <p class="claim">Standard provides a no-cost starting point for local engineering. Pro adds subscription-based engineering capabilities, including the web editor and collaboration features. Runtime licensing is a separate decision for the deployed application.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="eng" data-at="1,1" data-shape="user">Engineer <em>local PC</em></li>
+    <li data-id="studio" data-at="2,1" data-shape="client">Studio <em>edition</em></li>
+    <li data-id="web" data-at="3,1" data-shape="web" data-hidden="">Web editor <em>collaboration</em></li>
+    <li data-id="rlic" data-at="1,2" data-shape="key">Runtime license <em>sized per app</em></li>
+    <li data-id="target" data-at="3,2" data-shape="device">Target <em>deployed app</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="eng" data-to="studio"></li>
+    <li data-from="studio" data-to="web">Pro subscription</li>
+    <li data-from="studio" data-to="target">deploy</li>
+    <li data-from="rlic" data-to="target">features, clients</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow eng studio; set studio Standard; glow studio">Standard: the engineer starts building a project on a local PC, at no cost.</li>
+    <li data-act="set studio Pro; show web; flow studio web; ok web">Pro adds subscription-based engineering capabilities, such as the web editor and collaboration features.</li>
+    <li data-act="flow studio target deploy; set target no runtime license; warn target">Deploying from Pro does not license the target. The engineer&#x27;s entitlement covers engineering, not the running application.</li>
+    <li data-act="flow rlic target entitlement; set target licensed; ok target">A runtime entitlement, sized for the application&#x27;s enabled features and clients, covers the target.</li>
+  </ol>
+  <figcaption>Check the current edition comparison for deployment and collaboration restrictions.</figcaption>
+</figure>
+    <p class="takeaway">Choose engineering access and runtime capacity independently.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-studio-setup/factorytalk-optix-studio.html" target="_blank" rel="noopener">Install Studio and configure project-secret security policies</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-studio-setup/factorytalk-optix-studio-pro-upgrade.html" target="_blank" rel="noopener">Studio Pro entitlement: allocation, activation and rehost procedures</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-overview/factorytalk-optix-studio-versus-factorytalk-optix-.html" target="_blank" rel="noopener">FactoryTalk Optix Studio versus Studio Pro: current capability comparison</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/faqs/licensing_and_accounts_faqs.html" target="_blank" rel="noopener">Licensing and accounts FAQs: engineering versus runtime and two-hour evaluation limit</a></li></ul></details><article class="slide" id="ch01-t05-s01" data-topic-id="ch01-t05" data-topic-title="Historical token packages and current sizing" data-kind="concept">
+    <h2>Count capabilities, not slide-deck package names</h2>
+    <p class="claim">Runtime sizing accounts for the application&#x27;s licensed features and clients. Historical examples used XS 5, S 8, M 11, L 15, XL 21 and UNL; these are not current ordering guidance.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="feat" data-at="1,1" data-shape="table">Feature list <em>this application</em></li>
+    <li data-id="calc" data-at="2,1" data-shape="gear">Calculator <em>current rules</em></li>
+    <li data-id="ent" data-at="3,1" data-shape="key">Entitlement <em>package</em></li>
+    <li data-id="hist" data-at="2,2" data-shape="doc">Historical labels <em>XS 5 to UNL</em></li>
+    <li data-id="dev" data-at="3,2" data-shape="device">Target device <em>memory, CPU</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="feat" data-to="calc">features, clients</li>
+    <li data-from="hist" data-to="calc"></li>
+    <li data-from="calc" data-to="ent">result</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set feat Web UI, logging; glow feat">List what this application enables, for example Web UI, alarm history and data logging, plus its clients.</li>
+    <li data-act="cut hist calc; flow hist calc S 8; fail hist">A historical label such as S 8 is not current ordering guidance, so it does not enter the calculation.</li>
+    <li data-act="flow feat calc features; set calc token demand">The current calculator applies today&#x27;s feature and client rules to that list.</li>
+    <li data-act="flow calc ent result; set ent verified; ok ent">Choose the supported package from the result and verify the entitlement.</li>
+    <li data-act="set dev separate check; glow dev">Tokens measure licensing capacity, not performance. The target&#x27;s memory and CPU are a separate check.</li>
+  </ol>
+  <figcaption>Package names and totals shown here are historical examples, not current offers.</figcaption>
+</figure>
+    <p class="takeaway">Recalculate for the actual application and release.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-landing-page/runtime-sizing.html" target="_blank" rel="noopener">Runtime Sizing: presentation, features, connections and interoperability</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/faqs/licensing_and_accounts_faqs.html" target="_blank" rel="noopener">Licensing and accounts FAQs: engineering versus runtime and two-hour evaluation limit</a></li></ul></details><article class="slide" id="ch01-t06-s01" data-topic-id="ch01-t06" data-topic-title="Token examples: small and medium HMIs" data-kind="practice">
+    <h2>Describe the application before totaling tokens</h2>
+    <p class="claim">“Small” and “medium” do not specify a license. Two equally sized screens can need different capabilities when one adds web clients, history, recipes or an OPC UA server.</p>
+    <ul><li>Small example: local operator view and one controller.</li><li>Expanded example: web access, alarm history, logging, recipes and retained settings.</li><li>Historical totals of 7 and 10 illustrate examples, not reusable quotations.</li></ul>
+    <p class="takeaway">A feature inventory is the input; the current calculator supplies the result.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-landing-page/runtime-sizing.html" target="_blank" rel="noopener">Runtime Sizing: presentation, features, connections and interoperability</a></li></ul></details><article class="slide" id="ch01-t07-s01" data-topic-id="ch01-t07" data-topic-title="Prepare accounts and installation" data-kind="practice">
+    <h2>Start with a known release and a recoverable project</h2>
+    <p class="claim">Use a MyRockwellAutomation account and official download channels. Record the Studio version used in class so every learner can match help pages, examples and target compatibility.</p>
+    <ol><li>Obtain Standard from the official release/download service.</li><li>Sign in to FactoryTalk Hub when entitled services are needed.</li><li>Verify current Pro trial terms rather than assuming historical 90-day availability.</li></ol>
+    <p class="takeaway">A consistent tool version makes learning and troubleshooting reproducible.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-studio-setup/factorytalk-optix-studio.html" target="_blank" rel="noopener">Install Studio and configure project-secret security policies</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap.html" target="_blank" rel="noopener">FactoryTalk Optix Installation Guide: setup and entitlement procedure index</a></li><li><a href="https://compatibility.rockwellautomation.com/" target="_blank" rel="noopener">Product Compatibility and Download Center: supplied entry point, not directly reviewed</a></li><li><a href="https://home.cloud.rockwellautomation.com" target="_blank" rel="noopener">FactoryTalk Hub home: supplied account/service entry point, not directly reviewed</a></li></ul></details><article class="slide" id="ch01-t08-s01" data-topic-id="ch01-t08" data-topic-title="Application architecture and target selection" data-kind="concept">
+    <h2>Choose where the work happens</h2>
+    <p class="claim">A local HMI, a multi-client visualization server and a headless gateway place different demands on hardware. First locate the runtime and its clients; then size memory, CPU, storage and licensed capabilities.</p>
+    <figure data-scene="3x3">
+  <ul data-actors="">
+    <li data-id="plc" data-at="1,2" data-shape="device">Controller <em>Tank1.Level</em></li>
+    <li data-id="hmi" data-at="2,1" data-shape="device">Panel <em>local HMI</em></li>
+    <li data-id="op" data-at="3,1" data-shape="user">Operator <em>at the machine</em></li>
+    <li data-id="srv" data-at="2,2" data-shape="server">Server <em>visualization</em></li>
+    <li data-id="clients" data-at="3,2" data-shape="browser">Clients <em>own sessions</em></li>
+    <li data-id="gw" data-at="2,3" data-shape="network">Gateway <em>headless</em></li>
+    <li data-id="it" data-at="3,3" data-shape="cloud">Other systems <em>no local screen</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="plc" data-to="hmi"></li>
+    <li data-from="plc" data-to="srv"></li>
+    <li data-from="plc" data-to="gw"></li>
+    <li data-from="hmi" data-to="op"></li>
+    <li data-from="srv" data-to="clients"></li>
+    <li data-from="gw" data-to="it"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow plc hmi 42 %; flow hmi op 42 %; set op 42 %; set hmi display, touch">Local HMI: a panel runs Runtime beside the machine for the nearby operator. Check display resolution, touch input and storage endurance.</li>
+    <li data-act="flow plc srv 42 %; flow srv clients 3 sessions; set clients 3 sessions; set srv RAM per session">Visualization server: one runtime serves independent client sessions, and each session adds resource use.</li>
+    <li data-act="flow plc gw 42 %; flow gw it 42 %; set it 42 %; set gw protocols, buffer">Headless gateway: no operator screen. Runtime moves data to other systems, so protocol support, buffering and connectivity come first.</li>
+    <li data-act="glow hmi srv gw">Each role loads the hardware differently. Even a headless gateway still uses memory, CPU and licensed capacity.</li>
+  </ol>
+  <figcaption>OptixPanel, OptixEdge and supported IPC targets serve different deployment needs.</figcaption>
+</figure>
+    <p class="takeaway">Hardware suitability and entitlement size answer different questions.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview.html" target="_blank" rel="noopener">FactoryTalk Optix overview: software components and deployment roles</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap.html" target="_blank" rel="noopener">FactoryTalk Optix Installation Guide: setup and entitlement procedure index</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-landing-page/runtime-sizing.html" target="_blank" rel="noopener">Runtime Sizing: presentation, features, connections and interoperability</a></li><li><a href="https://compatibility.rockwellautomation.com/GeneratedReleaseNote.aspx?v1=66614" target="_blank" rel="noopener">FactoryTalk Optix 1.8.0 release notes: requirements, features and known anomalies</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch02.html" hidden>Next chapter: 02 Be Familiar with FT Optix Studio<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+
+</body></html>

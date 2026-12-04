@@ -1,0 +1,44 @@
+<section data-topic="ch11-t01" data-title="Events, transitions and callable methods" data-kind="concept" data-objective="Choose the correct event trigger and method target for an intended action." data-sources="t1-events t1-methods">
+  <article class="slide" id="ch11-t01-s01"><h2>Choose the moment that matters</h2><p class="claim">A native event reports interaction, such as MouseDown, MouseUp or MouseClick. Variable events report data changes or transitions into a condition. Choose the trigger that matches the intended behavior.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="btn" data-at="1,1" data-shape="screen">Button <em>native events</em></li>
+    <li data-id="level" data-at="2,1" data-shape="node" data-value="40">Level <em>variable</em></li>
+    <li data-id="ch" data-at="1,2" data-shape="event">Changed</li>
+    <li data-id="tr" data-at="2,2" data-shape="event">Transitioned <em>Greater than 80</em></li>
+    <li data-id="rt" data-at="3,2" data-shape="event">Range transitioned <em>In 80-100</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="level" data-to="ch"></li>
+    <li data-from="level" data-to="tr"></li>
+    <li data-from="level" data-to="rt"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set btn Down, Up, Click; glow btn">Native events report interaction: MouseDown on press, MouseUp on release, then MouseClick for the completed click.</li>
+    <li data-act="set level 41; flow level ch 41; ok ch">Level changes from 40 to 41. Changed fires on every value change; neither condition is met, so the transition events stay silent.</li>
+    <li data-act="set level 81; flow level ch 81; flow level tr 81; flow level rt 81; ok tr rt">Level crosses to 81. Changed fires, Transitioned fires as Greater than 80 becomes true, and Range transitioned fires as Level enters 80-100.</li>
+    <li data-act="set level 85; flow level ch 85; dim tr rt">Level moves to 85 and stays high. Only Changed fires: both conditions are still true, but neither changed state.</li>
+  </ol>
+  <figcaption>A condition being true is different from the moment it changes state.</figcaption>
+</figure><p class="takeaway">Use an event for a meaningful occurrence, not an assumed continuous loop.</p></article>
+  <article class="slide" id="ch11-t01-s02"><h2>Target the object that owns the action</h2><p class="claim">An event handler calls a method with configured arguments. Global commands offer general operations; local methods belong to an object, such as a logger's Log or a data control's Refresh.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="btn" data-at="1,1" data-shape="screen">Refresh button <em>session 1</em></li>
+    <li data-id="ev" data-at="2,1" data-shape="event">MouseClick <em>event handler</em></li>
+    <li data-id="grid1" data-at="3,1" data-shape="table" data-value="rows to 09:00">DataGrid <em>session 1, live</em></li>
+    <li data-id="def" data-at="2,2" data-shape="type">DataGrid <em>project definition</em></li>
+    <li data-id="grid2" data-at="3,2" data-shape="table" data-value="rows to 09:00">DataGrid <em>session 2, live</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="btn" data-to="ev">click</li>
+    <li data-from="ev" data-to="def" data-hidden>Refresh</li>
+    <li data-from="ev" data-to="grid1" data-hidden>Refresh</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow btn ev click; glow ev">An operator in session 1 presses Refresh. The MouseClick event handler runs; the trigger is right, but the method still needs a target.</li>
+    <li data-act="link ev def; flow ev def Refresh; warn grid1">Targeting the DataGrid in the project definition calls Refresh on the wrong object. The operator's live grid does not update.</li>
+    <li data-act="unlink ev def; clear grid1; link ev grid1; flow ev grid1 Refresh; set grid1 rows to 09:05; ok grid1">Targeting the grid instance in the operator's session calls its local Refresh method. The intended view now shows rows to 09:05.</li>
+    <li data-act="glow grid2">Session 2 still shows rows to 09:00. Each session owns its own grid instance, so the refresh did not touch it.</li>
+  </ol>
+  <figcaption>Change User and Open Dialog require the correct user/session context.</figcaption>
+</figure><p class="takeaway">Correct timing cannot compensate for the wrong target.</p></article>
+</section>

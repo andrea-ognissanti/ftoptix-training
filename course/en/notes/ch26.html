@@ -1,0 +1,15 @@
+<section data-slide="ch26-t01-s01">
+  <h3>Demonstrate</h3><p>Add OPCUAServer, identify the protocol/host/port components, and explain that localhost only names the local machine. Configure maximum connections, sampling interval, and explicit Nodes to publish before adding peers. Use the Security and Certificate chapters for mode, policy, public certificate, and private key provisioning.</p>
+  <h3>Ask</h3><p>Can two clients using the same endpoint double field demand? Depending on their subscriptions and rates, they can increase work. Capacity must be assessed for the combined workload, not only a single successful browse.</p>
+  <h3>Watch for</h3><p>Firewall reachability, certificates, user identity, and published-node permissions are distinct checks. The server source documents one server per project and multiple permitted client connections.</p>
+</section>
+<section data-slide="ch26-t02-s01">
+  <h3>Teach</h3><p>The current Add an OPC UA server page explicitly confirms whole-project exposure when the list is empty and child publication for each selected node. Each explicit configuration needs at least one user; Anonymous is an explicit option, not an automatically safe default. Multiple nodes and users can be assigned across configurations.</p>
+  <h3>Ask</h3><p>If only Model/Tank is selected, can a command method under Tank still be exposed? Yes; inspect descendants and operations. Publication is not a read-only selector.</p>
+  <h3>Technical detail</h3><p>The CSV's blanket historical “no way to set read-only” should not become a claim about every access-control mechanism. This lesson makes the narrower verified point: Nodes to publish does not itself grant a read-only guarantee. Test denied writes/methods explicitly, and review PublishDynamicConfigurationNodes before exposing business-logic nodes.</p>
+</section>
+<section data-slide="ch26-t03-s01">
+  <h3>Teach</h3><p>Define a client-facing interface for the tank instead of exposing engineering internals. Check variable writes and methods as well as browsing. Review server capacity against requested sampling and publishing intervals. Preserve approved certificate and trust-store material during controlled redeployment.</p>
+  <h3>Ask</h3><p>Why does a client reject an HA service after failover if each pod generated its own certificate? The peer identity changed. Current HA guidance requires a supplied server certificate/private key and expected client trust material shared in the deployment.</p>
+  <h3>Watch for</h3><p>The Virtual IP is the documented client endpoint. HA still has a transition interval and reconnect behavior; neither stable addressing nor shared identity promises uninterrupted logging or zero downtime.</p>
+</section>

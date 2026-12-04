@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>26 OPCUA Server | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch26" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1"><b>T1</b> Essentials</a><a href="../index.html#tier-2" aria-current="true"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-2">T2 Developer</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">26</span> OPCUA Server</h1><span class="context-pill"><span>Data context</span>Data exchange</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch26-t01-s01" data-topic-link="ch26-t01" title="OPC UA server endpoint and capacity"><span class="topic-index">01</span><span class="topic-title">OPC UA server endpoint and capacity</span></a></li><li><a href="#ch26-t02-s01" data-topic-link="ch26-t02" title="Nodes to publish and user-specific exposure"><span class="topic-index">02</span><span class="topic-title">Nodes to publish and user-specific exposure</span></a></li><li><a href="#ch26-t03-s01" data-topic-link="ch26-t03" title="Published-model boundaries and identity continuity"><span class="topic-index">03</span><span class="topic-title">Published-model boundaries and identity continuity</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch06.html" target="_blank" rel="noopener"><span class="chapter-number">06</span> Define communication drivers and tags<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch13.html" target="_blank" rel="noopener"><span class="chapter-number">13</span> Users, Groups, Roles<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch26-t01-s01" data-topic-id="ch26-t01" data-topic-title="OPC UA server endpoint and capacity" data-kind="practice">
+    <h2>Publish a deliberate service, not an accidental project mirror</h2>
+    <p class="claim">An Optix project can contain one OPC UA server serving multiple clients. Its endpoint combines protocol, hostname or IP address, and port. Configure sampling and connection limits for the real workload, then choose protected security settings and explicit published nodes. A reachable port alone does not mean the correct data or permissions are exposed.</p>
+    <ol><li>Use a test endpoint such as <code>opc.tcp://tank-hmi:59100</code>.</li><li>Publish a bounded tank model and configure certificates.</li><li>Browse from an authorized client and compare the result with the intended scope.</li></ol>
+    <p class="takeaway">Endpoint, capacity, trust, and data scope are separate decisions.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opcua-server.html" target="_blank" rel="noopener">OPC UA server</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opcua-server/add-an-opc-ua-server.html" target="_blank" rel="noopener">Add an OPC UA server</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opc-ua-communications-security.html" target="_blank" rel="noopener">OPC UA communications security</a></li></ul></details><article class="slide" id="ch26-t02-s01" data-topic-id="ch26-t02" data-topic-title="Nodes to publish and user-specific exposure" data-kind="concept">
+    <h2>An empty publication list exposes the whole project</h2>
+    <p class="claim">Current Optix help states that omitting Nodes to publish publishes the entire project. Explicit configurations associate nodes with users, including Anonymous when deliberately allowed. Publishing a node also publishes its children. Review the whole subtree, not just its name. Selecting a node for publication does not by itself make its variables or methods read-only.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="tank" data-at="1,1" data-shape="folder" data-value="Level, Start()">Model/Tank</li>
+    <li data-id="srv" data-at="2,1" data-shape="server" data-value="list: empty">OPC UA server <em>Nodes to publish</em></li>
+    <li data-id="client" data-at="3,1" data-shape="client" data-value="--">Client <em>user Operator</em></li>
+    <li data-id="rest" data-at="1,2" data-shape="folder">Other nodes <em>rest of project</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="tank" data-to="srv"></li>
+    <li data-from="rest" data-to="srv"></li>
+    <li data-from="srv" data-to="client"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow tank srv; flow rest srv; flow srv client all nodes; set client whole project; warn client">Nodes to publish is empty, so the server publishes the entire project. The client can browse every node.</li>
+    <li data-act="set srv Tank: Operator; unlink rest srv; dim rest; clear client; flow srv client Model/Tank; set client Model/Tank">An explicit configuration associates Model/Tank with user Operator; Anonymous only if deliberately added. Other nodes are no longer published.</li>
+    <li data-act="glow tank; flow srv client Level, Start(); set client Level, Start()">Publishing Tank also publishes its children: the client sees Level and the Start method as well.</li>
+    <li data-act="flow client srv write, call; flow srv tank Start(); warn tank client">Publication is not a read-only setting. Test explicitly whether this user can write Level or call Start.</li>
+  </ol>
+  <figcaption>Publication scope must be designed before clients connect.</figcaption>
+</figure>
+    <p class="takeaway">Do not mistake “published to this user” for “safe to write.”</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opcua-server/add-an-opc-ua-server.html" target="_blank" rel="noopener">Add an OPC UA server</a></li></ul></details><article class="slide" id="ch26-t03-s01" data-topic-id="ch26-t03" data-topic-title="Published-model boundaries and identity continuity" data-kind="concept">
+    <h2>A small published model is easier to govern</h2>
+    <p class="claim">Expose only the measurements and commands a client needs, then inspect child nodes and callable methods. Match sampling demand to server and controller capacity. Preserve the intended certificate identity across redeployment. In a supported High Availability deployment, clients use the cluster Virtual IP and a shared configured server identity, not whichever physical node currently runs the application.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="client" data-at="1,1" data-shape="client" data-value="--">OPC UA client <em>trusts cert A</em></li>
+    <li data-id="vip" data-at="2,1" data-shape="network">Virtual IP <em>cluster endpoint</em></li>
+    <li data-id="n1" data-at="3,1" data-shape="server" data-value="cert A">Node 1 <em>physical node</em></li>
+    <li data-id="n2" data-at="3,2" data-shape="server" data-value="cert B">Node 2 <em>physical node</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="client" data-to="vip">same address</li>
+    <li data-from="vip" data-to="n1"></li>
+    <li data-from="vip" data-to="n2" data-hidden=""></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow n1 vip Level, Status; flow vip client Level, Status; set client Level, Status; ok client">The client reads only its contract, Level and Status, through the cluster Virtual IP, never a physical node address.</li>
+    <li data-act="fail n1; unlink vip n1; link vip n2; clear client">Failover: node 1 stops and the Virtual IP now leads to node 2. The client keeps the same address.</li>
+    <li data-act="flow n2 vip cert B; flow vip client cert B; set client rejects cert B; fail client">Node 2 generated its own certificate. The server identity changed, so the client rejects the connection.</li>
+    <li data-act="set n2 cert A; flow n2 vip cert A; flow vip client Level, Status; set client Level, Status; clear client; ok client n2">With one supplied certificate and key shared by both nodes, node 2 presents cert A and the client reconnects after the transition.</li>
+  </ol>
+  <figcaption>Stable address and shared identity still leave a transition interval; they do not promise zero downtime.</figcaption>
+</figure>
+    <p class="takeaway">Verify the public contract after every deployment change.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opcua-server/add-an-opc-ua-server.html" target="_blank" rel="noopener">Add an OPC UA server</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/best_practices/high_availability_best_practices.html" target="_blank" rel="noopener">High Availability best practices</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opc-ua-communications-security/certificates-and-keys.html" target="_blank" rel="noopener">Certificates and keys: artifacts and trust</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch27.html" hidden>Next chapter: 27 Project deployment<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">26</span> OPCUA Server</p><ul class="prereq-list"><li><a href="ch06.html" target="_blank" rel="noopener"><span class="chapter-number">06</span> Define communication drivers and tags<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch13.html" target="_blank" rel="noopener"><span class="chapter-number">13</span> Users, Groups, Roles<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

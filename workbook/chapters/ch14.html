@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14 UI Session | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch14" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1" aria-current="true"><b>T1</b> Essentials</a><a href="../index.html#tier-2"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-1">T1 Essentials</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">14</span> UI Session</h1><span class="context-pill"><span>Data context</span>Data visualization</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch14-t01-s01" data-topic-link="ch14-t01" title="UI Session as a client-specific context"><span class="topic-index">01</span><span class="topic-title">UI Session as a client-specific context</span></a></li><li><a href="#ch14-t02-s01" data-topic-link="ch14-t02" title="Model, panel and session variable lifetimes"><span class="topic-index">02</span><span class="topic-title">Model, panel and session variable lifetimes</span></a></li><li><a href="#ch14-t03-s01" data-topic-link="ch14-t03" title="Compare values across native and web sessions"><span class="topic-index">03</span><span class="topic-title">Compare values across native and web sessions</span></a></li><li><a href="#ch14-t04-s01" data-topic-link="ch14-t04" title="Web file transfer: direction and completion"><span class="topic-index">04</span><span class="topic-title">Web file transfer: direction and completion</span></a></li><li><a href="#ch14-t05-s01" data-topic-link="ch14-t05" title="Client-local settings, reconnection and shared writes"><span class="topic-index">05</span><span class="topic-title">Client-local settings, reconnection and shared writes</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch13.html" target="_blank" rel="noopener"><span class="chapter-number">13</span> Users, Groups, Roles<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch14-t01-s01" data-topic-id="ch14-t01" data-topic-title="UI Session as a client-specific context" data-kind="concept"><h2>Each operator needs a separate context</h2><p class="claim">A UI Session holds the current user&#x27;s interface context. Native and web clients create independent sessions, with their own identity, language, locale, measurement system and configured inactivity behavior.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="s1" data-at="1,1" data-shape="user" data-value="--">UI Session 1</li>
+    <li data-id="model" data-at="2,1" data-shape="node" data-value="42 %">Model <em>Tank1.Level</em></li>
+    <li data-id="s2" data-at="3,1" data-shape="user" data-value="--">UI Session 2</li>
+    <li data-id="native" data-at="1,2" data-shape="screen">Native panel <em>local display</em></li>
+    <li data-id="plc" data-at="2,2" data-shape="device">Controller</li>
+    <li data-id="web" data-at="3,2" data-shape="browser">Browser <em>web engine</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="native" data-to="s1"></li>
+    <li data-from="web" data-to="s2"></li>
+    <li data-from="model" data-to="s1">shared</li>
+    <li data-from="model" data-to="s2">shared</li>
+    <li data-from="plc" data-to="model">driver</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow native s1 Anna; set s1 Anna, English; flow web s2 Luca; set s2 Luca, English">Each client gets its own UI Session: the native panel on the local display, the browser through the web engine. Each session holds its own user.</li>
+    <li data-act="flow web s2 Italian; set s2 Luca, Italian; glow s1">Luca switches his session to Italian. Only Session 2 changes; Anna&#x27;s native session stays in English.</li>
+    <li data-act="flow plc model 42 %; flow model s1 42 %; set native Level 42 %; flow model s2 42 %; set web Livello 42 %">Both sessions read the same Model variable. Each operator sees 42 %, labelled in the session&#x27;s own language.</li>
+    <li data-act="set s2 idle timeout; warn s2 web; ok s1">The browser stays idle: Session 2 reaches its inactivity timeout and runs its configured action. Session 1 is not affected.</li>
+  </ol>
+  <figcaption>Illustrative users and values. A custom Session type can add deliberate client-specific properties.</figcaption>
+</figure><p class="takeaway">Separate the operator&#x27;s context from the machine&#x27;s state.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session.html" target="_blank" rel="noopener">UI session: independent clients, preferences, scaling and file-transfer overview</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/presentation-engines.html" target="_blank" rel="noopener">Presentation engines: native/web sessions and engine boundaries</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/configure-idle-timeout.html" target="_blank" rel="noopener">Idle timeout: container/session scope and configured event actions</a></li></ul></details><article class="slide" id="ch14-t02-s01" data-topic-id="ch14-t02" data-topic-title="Model, panel and session variable lifetimes" data-kind="concept"><h2>Where a variable lives determines who keeps it</h2><p class="claim">Project Model and controller data are shared. Panel-local values belong to a particular loaded instance. Session values can survive panel navigation but end with that session unless deliberately stored elsewhere.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="pa" data-at="1,1" data-shape="screen" data-value="default">Panel A <em>local Filter</em></li>
+    <li data-id="s1" data-at="2,1" data-shape="user" data-value="Tank1">Session 1 <em>SelectedTank</em></li>
+    <li data-id="model" data-at="3,1" data-shape="node" data-value="50 %">Model <em>Setpoint</em></li>
+    <li data-id="pb" data-at="1,2" data-shape="screen" data-hidden="">Panel B <em>after navigation</em></li>
+    <li data-id="s2" data-at="2,2" data-shape="user" data-value="Tank1">Session 2 <em>SelectedTank</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="pa" data-to="s1">inside</li>
+    <li data-from="pb" data-to="s1" data-hidden="">inside</li>
+    <li data-from="s1" data-to="model">write</li>
+    <li data-from="model" data-to="s2">shared</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set pa last 1 h; set s1 Tank2; flow s1 model 60 %; set model 60 %">In Session 1 the operator sets a filter in Panel A, selects Tank2 and changes the Model setpoint to 60 %.</li>
+    <li data-act="flow model s2 60 %; glow s2">Session 2 sees 60 % at once because Model is shared. Its own selected tank is still Tank1.</li>
+    <li data-act="show pb; link pb s1; unlink pa s1; set pa --; dim pa; ok s1">Navigation replaces Panel A with Panel B. The destroyed panel instance takes its filter with it; Tank2 stays in the session.</li>
+    <li data-act="unlink pb s1; dim pb; link pa s1; clear pa; set pa default; warn pa">Returning creates a new Panel A instance: the filter is back to its default, while the session still holds Tank2.</li>
+    <li data-act="set s1 --; dim s1 pa; ok model">When Session 1 ends, its SelectedTank ends with it. Model still holds 60 % for every other session.</li>
+  </ol>
+  <figcaption>Session retention across navigation is not retention across a runtime restart.</figcaption>
+</figure><p class="takeaway">Choose ownership before choosing a convenient folder.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session.html" target="_blank" rel="noopener">UI session: independent clients, preferences, scaling and file-transfer overview</a></li><li><a href="https://raw.githubusercontent.com/FactoryTalk-Optix/NetLogic_CheatSheet/main/pages/information-model.md" target="_blank" rel="noopener">NetLogic CheatSheet: information model and project/session context; secondary reference</a></li></ul></details><article class="slide" id="ch14-t03-s01" data-topic-id="ch14-t03" data-topic-title="Compare values across native and web sessions" data-kind="practice"><h2>Use three variables to reveal the boundary</h2><p class="claim">Create var1 in Model, var2 in a panel and var3 in Session. Compare a native client and two independent web sessions to make shared values and client-local values visible.</p><ol><li>Change var1 in one client and inspect the others.</li><li>Set distinct var2 and var3 values in each session.</li><li>Navigate away and back; then compare a newly created session.</li></ol><p class="takeaway">A reset is understandable when the variable&#x27;s owner is known.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session.html" target="_blank" rel="noopener">UI session: independent clients, preferences, scaling and file-transfer overview</a></li><li><a href="https://raw.githubusercontent.com/FactoryTalk-Optix/NetLogic_CheatSheet/main/pages/information-model.md" target="_blank" rel="noopener">NetLogic CheatSheet: information model and project/session context; secondary reference</a></li></ul></details><article class="slide" id="ch14-t04-s01" data-topic-id="ch14-t04" data-topic-title="Web file transfer: direction and completion" data-kind="concept"><h2>Download means runtime to client</h2><p class="claim">The session&#x27;s download method initiates transfer from the runtime to the web client. DownloadFileStarted reports initiation; the browser controls where the file is saved and its download behavior.</p><figure data-scene="4x2">
+  <ul data-actors="">
+    <li data-id="report" data-at="1,1" data-shape="doc">Report.csv <em>runtime files</em></li>
+    <li data-id="session" data-at="2,1" data-shape="user">UI Session <em>Download file</em></li>
+    <li data-id="browser" data-at="3,1" data-shape="browser">Browser <em>web client</em></li>
+    <li data-id="folder" data-at="4,1" data-shape="folder" data-value="--">Client folder <em>browser choice</em></li>
+    <li data-id="event" data-at="2,2" data-shape="event">DownloadFileStarted</li>
+    <li data-id="label" data-at="3,2" data-shape="screen" data-value="--">Status label</li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="report" data-to="session">method call</li>
+    <li data-from="session" data-to="browser">transfer</li>
+    <li data-from="browser" data-to="folder">browser settings</li>
+    <li data-from="session" data-to="event">raises</li>
+    <li data-from="event" data-to="label"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="glow report; flow report session Report.csv">A button event calls the session&#x27;s Download file method for a permitted, non-sensitive report in the runtime&#x27;s files.</li>
+    <li data-act="flow session event started; flow event label started; set label Download started">The session raises DownloadFileStarted. The application now knows only that the transfer began.</li>
+    <li data-act="flow session browser Report.csv; glow browser">The file travels from the runtime to the web client. From here on, the browser is in charge.</li>
+    <li data-act="flow browser folder Report.csv; set folder not observed; warn folder; ok label">Browser settings choose the folder and any prompt. The runtime cannot observe the save, so the label says only Download started.</li>
+  </ol>
+  <figcaption>The application cannot choose a path on the client&#x27;s file system.</figcaption>
+</figure><p class="takeaway">Describe transfer progress honestly at the boundary you can observe.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/file_download.html" target="_blank" rel="noopener">File download: DownloadFileStarted and browser-controlled saving</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/file_upload.html" target="_blank" rel="noopener">File upload: completion results, paths, overwrite behavior and validation</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/configure-a-web-presentation-engine.html" target="_blank" rel="noopener">Configure a web presentation engine: HTTPS, source policies, client limits and upload access</a></li><li><a href="https://compatibility.rockwellautomation.com/GeneratedReleaseNote.aspx?v1=66614" target="_blank" rel="noopener">FactoryTalk Optix 1.8.0 release notes: requirements, features and known anomalies</a></li></ul></details><article class="slide" id="ch14-t04-s02" data-topic-id="ch14-t04" data-topic-title="Web file transfer: direction and completion" data-kind="concept"><h2>Upload means client to runtime</h2><p class="claim">A browser lets the user choose a file to upload. The runtime must restrict destination and file policy, then inspect UploadFileCompletedEvent before treating that content as successfully received.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="browser" data-at="1,1" data-shape="browser" data-value="recipe.csv">Browser <em>signed-in user</em></li>
+    <li data-id="policy" data-at="2,1" data-shape="shield">Upload policy <em>path, type, size</em></li>
+    <li data-id="folder" data-at="3,1" data-shape="folder" data-value="recipe.csv (old)">ProjectFiles <em>Uploads</em></li>
+    <li data-id="event" data-at="3,2" data-shape="event" data-value="--">UploadFileCompletedEvent</li>
+    <li data-id="check" data-at="2,2" data-shape="gear" data-value="--">Content check <em>before use</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="browser" data-to="policy">upload</li>
+    <li data-from="policy" data-to="folder"></li>
+    <li data-from="folder" data-to="event"></li>
+    <li data-from="event" data-to="check"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow browser policy recipe.csv; glow policy">A signed-in web user chooses recipe.csv in the browser. The transfer runs from the client to the runtime.</li>
+    <li data-act="ok policy; flow policy folder recipe.csv; set folder recipe.csv (new); warn folder">The runtime accepts only permitted destinations, types and sizes. The file lands in a ProjectFiles subfolder and overwrites the existing recipe.csv.</li>
+    <li data-act="flow folder event completed; set event ID, code, path; glow event">UploadFileCompletedEvent reports the operation ID, the result code and the path. Check all three before using the file.</li>
+    <li data-act="flow event check recipe.csv; set check validate; warn check">A completed transfer proves arrival, not trust. The application validates the content before loading the recipe.</li>
+  </ol>
+  <figcaption>Choose a deliberate policy for duplicate names; an allowed extension does not make content safe.</figcaption>
+</figure><p class="takeaway">A completed transfer does not make a file trustworthy.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/file_download.html" target="_blank" rel="noopener">File download: DownloadFileStarted and browser-controlled saving</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/file_upload.html" target="_blank" rel="noopener">File upload: completion results, paths, overwrite behavior and validation</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/configure-a-web-presentation-engine.html" target="_blank" rel="noopener">Configure a web presentation engine: HTTPS, source policies, client limits and upload access</a></li><li><a href="https://compatibility.rockwellautomation.com/GeneratedReleaseNote.aspx?v1=66614" target="_blank" rel="noopener">FactoryTalk Optix 1.8.0 release notes: requirements, features and known anomalies</a></li></ul></details><article class="slide" id="ch14-t05-s01" data-topic-id="ch14-t05" data-topic-title="Client-local settings, reconnection and shared writes" data-kind="concept"><h2>Independent screens can still edit the same value</h2><p class="claim">Sessions can use different pages, stylesheets and UI scaling while sharing Model data. If two authorized clients write the same shared setpoint, session independence does not resolve their competing requests.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="a" data-at="1,1" data-shape="browser" data-value="SP 60 %">Client A <em>scale 150 %</em></li>
+    <li data-id="model" data-at="2,1" data-shape="node" data-value="60 %">Model <em>Setpoint</em></li>
+    <li data-id="b" data-at="3,1" data-shape="browser" data-value="SP 60 %">Client B <em>scale 100 %</em></li>
+    <li data-id="policy" data-at="2,2" data-shape="shield" data-hidden="">Write policy <em>app, controller</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="a" data-to="model"></li>
+    <li data-from="b" data-to="model"></li>
+    <li data-from="policy" data-to="model" data-hidden="">ownership</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="glow a b">Client A uses a large UI scale and its own stylesheet; Client B keeps the default. Each choice stays inside its own session.</li>
+    <li data-act="flow a model 70 %; set model 70 %; set a SP 70 %; flow model b 70 %; set b SP 70 %">Operator A writes 70 % to the shared setpoint. Client B shows the change because Model is shared.</li>
+    <li data-act="flow b model 40 %; set model 40 %; set b SP 40 %; flow model a 40 %; set a SP 40 %; warn model">Seconds later, operator B writes 40 %. The Model holds the latest write; the independent sessions did not negotiate who owns the setpoint.</li>
+    <li data-act="show policy; link policy model; ok policy">Resolve conflicts in the application or controller: who may write, how requests are validated, and what feedback each operator receives.</li>
+    <li data-act="cut a model; set a SP stale; warn a">Client A loses its connection. Its screen no longer reflects the current setpoint.</li>
+    <li data-act="link a model; flow model a 40 %; set a SP 40 %; ok a">After reconnecting, verify the user&#x27;s identity, the current data and any recreated local state before acting.</li>
+  </ol>
+  <figcaption>Idle timeout and screen saver behavior must be configured per intended context.</figcaption>
+</figure><p class="takeaway">Design shared-operation ownership separately from session-local presentation.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session.html" target="_blank" rel="noopener">UI session: independent clients, preferences, scaling and file-transfer overview</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/configure-idle-timeout.html" target="_blank" rel="noopener">Idle timeout: container/session scope and configured event actions</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/configure-a-web-presentation-engine.html" target="_blank" rel="noopener">Configure a web presentation engine: HTTPS, source policies, client limits and upload access</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch15.html" hidden>Next chapter: 15 Retentivity<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">14</span> UI Session</p><ul class="prereq-list"><li><a href="ch13.html" target="_blank" rel="noopener"><span class="chapter-number">13</span> Users, Groups, Roles<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

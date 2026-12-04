@@ -1,0 +1,15 @@
+<section data-slide="ch19-t01-s01">
+  <h3>Teach</h3><p>Use a motor faceplate whose speed label depends on a custom MotorType. A library can hold more than graphics: objects, variables, scripts, styles, and widgets can be reusable material. Default template libraries cannot be edited or removed. Custom libraries can be numerous and contain multiple subfolders; “unlimited” in historical training is not a performance guarantee.</p>
+  <h3>Demonstrate</h3><p>Create New library or New remote library, add a folder, and add the faceplate with a useful description. During import, inspect dependencies brought with it and compare a deliberately conflicting type name. Explain why overwriting the destination type could change existing instances.</p>
+  <h3>Ask</h3><p>Why might importing one faceplate add several nodes? Its dependencies must also exist. The Libraries source establishes the reusable-component model, not an assurance that every external dependency is discovered.</p>
+</section>
+<section data-slide="ch19-t01-s02">
+  <h3>Teach</h3><p>The documented local location is Documents\Rockwell Automation\FactoryTalk Optix\Libraries under the user's profile. Version control history belongs to the library repository as well as to any consuming project. Built-in libraries update with Studio; custom libraries using changed components may require manual updates.</p>
+  <h3>Ask</h3><p>Can a colleague on an older Studio release safely consume a library saved by a newer release? Do not assume so. Agree a common supported version and retain a pre-upgrade checkpoint.</p>
+  <h3>Watch for</h3><p>Distinguish adding an element to a library, importing it into a project, and explicitly updating a reference. None is an automatic live link to all deployed systems. The Libraries and reference-management help should govern the selected release's update workflow.</p>
+</section>
+<section data-slide="ch19-t02-s01">
+  <h3>Demonstrate</h3><p>Compare the Content and Info views for a supplied widget and a custom motor component. Inspect required types, aliases, resources, and scripts. Use the library-reference summary to identify project copies before deciding whether to replace, ignore, or remove a reference. Resolve a naming collision intentionally rather than accepting all replacements.</p>
+  <h3>Ask</h3><p>Why test a compatible PlantPAx or device faceplate against the actual controller library? Matching labels do not establish matching tag structures or command semantics.</p>
+  <h3>Watch for</h3><p>The NetLogic CheatSheet warns that examples may use unsupported APIs and are not production-ready as supplied. That warning motivates script review; it does not prove any particular imported library unsafe. Product-library compatibility remains specific to the delivered package and release notes.</p>
+</section>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 Define communication drivers and tags | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch06" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1" aria-current="true"><b>T1</b> Essentials</a><a href="../index.html#tier-2"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-1">T1 Essentials</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">06</span> Define communication drivers and tags</h1><span class="context-pill"><span>Data context</span>Data acquisition</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch06-t01-s01" data-topic-link="ch06-t01" title="Model variables and controller values"><span class="topic-index">01</span><span class="topic-title">Model variables and controller values</span></a></li><li><a href="#ch06-t02-s01" data-topic-link="ch06-t02" title="Driver, station and tag hierarchy"><span class="topic-index">02</span><span class="topic-title">Driver, station and tag hierarchy</span></a></li><li><a href="#ch06-t03-s01" data-topic-link="ch06-t03" title="Import tags online or offline"><span class="topic-index">03</span><span class="topic-title">Import tags online or offline</span></a></li><li><a href="#ch06-t04-s01" data-topic-link="ch06-t04" title="Create address-based tags manually"><span class="topic-index">04</span><span class="topic-title">Create address-based tags manually</span></a></li><li><a href="#ch06-t05-s01" data-topic-link="ch06-t05" title="Rename tags without losing their meaning"><span class="topic-index">05</span><span class="topic-title">Rename tags without losing their meaning</span></a></li><li><a href="#ch06-t06-s01" data-topic-link="ch06-t06" title="Data types, identity and compatible links"><span class="topic-index">06</span><span class="topic-title">Data types, identity and compatible links</span></a></li><li><a href="#ch06-t07-s01" data-topic-link="ch06-t07" title="Select the driver for the controller and data"><span class="topic-index">07</span><span class="topic-title">Select the driver for the controller and data</span></a></li><li><a href="#ch06-t08-s01" data-topic-link="ch06-t08" title="FactoryTalk Design Studio tag integration"><span class="topic-index">08</span><span class="topic-title">FactoryTalk Design Studio tag integration</span></a></li><li><a href="#ch06-t09-s01" data-topic-link="ch06-t09" title="RA Device Driver for PowerFlex"><span class="topic-index">09</span><span class="topic-title">RA Device Driver for PowerFlex</span></a></li><li><a href="#ch06-t10-s01" data-topic-link="ch06-t10" title="Communication status, polling and recovery"><span class="topic-index">10</span><span class="topic-title">Communication status, polling and recovery</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch03.html" target="_blank" rel="noopener"><span class="chapter-number">03</span> Create a simple HMI in few steps<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch06-t01-s01" data-topic-id="ch06-t01" data-topic-title="Model variables and controller values" data-kind="concept"><h2>Give every value a clear owner</h2><p class="claim">An internal Model variable belongs to the application; a controller tag represents data exchanged with a PLC. A structured object groups related values, while an analog variable adds engineering meaning to a measurement.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="plc" data-at="1,1" data-shape="device">Controller <em>owns its tags</em></li>
+    <li data-id="level" data-at="2,1" data-shape="node" data-value="--">Level <em>analog variable</em></li>
+    <li data-id="motor" data-at="2,2" data-shape="node" data-value="--">Motor <em>object</em></li>
+    <li data-id="theme" data-at="3,1" data-shape="node" data-value="Light">Theme <em>internal variable</em></li>
+    <li data-id="op" data-at="3,2" data-shape="user">Operator</li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="plc" data-to="level">controller tag</li>
+    <li data-from="plc" data-to="motor"></li>
+    <li data-from="op" data-to="theme"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow plc level 42.0; set level 42 %">The controller owns the tank level. A controller tag carries it into the analog variable Level, which adds the unit % and a range.</li>
+    <li data-act="flow plc motor Running; set motor Running, 1480 rpm">The Motor object groups related members: Running, Speed and Fault arrive as one structure.</li>
+    <li data-act="flow op theme Dark; set theme Dark; ok theme">Theme is an internal variable owned by the application. The operator changes it, and nothing is sent to the controller.</li>
+  </ol>
+  <figcaption>Model data can bridge different controller naming schemes.</figcaption>
+</figure><p class="takeaway">Name both the value and the system responsible for it.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/project-nodes.html" target="_blank" rel="noopener">Project nodes and Project view</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/communication-driver.html" target="_blank" rel="noopener">Communication drivers: stations, imports, demand, polling and operation status</a></li></ul></details><article class="slide" id="ch06-t02-s01" data-topic-id="ch06-t02" data-topic-title="Driver, station and tag hierarchy" data-kind="concept"><h2>A driver is not a device</h2><p class="claim">A communication driver implements a protocol. A station identifies one controller and its connection settings. Tags under that station describe the values the application exchanges with that controller.</p><figure data-scene="4x2">
+  <ul data-actors="">
+    <li data-id="drv" data-at="1,1" data-shape="network">Driver <em>one protocol</em></li>
+    <li data-id="st1" data-at="2,1" data-shape="gear">Station 1 <em>one controller</em></li>
+    <li data-id="t1" data-at="3,1" data-shape="tag">Tags <em>Tank1.Level</em></li>
+    <li data-id="plc1" data-at="4,1" data-shape="device">Controller 1 <em>192.168.1.10</em></li>
+    <li data-id="st2" data-at="2,2" data-shape="gear" data-hidden="">Station 2 <em>one controller</em></li>
+    <li data-id="t2" data-at="3,2" data-shape="tag" data-hidden="">Tags <em>Pump1.Speed</em></li>
+    <li data-id="plc2" data-at="4,2" data-shape="device" data-hidden="">Controller 2 <em>192.168.1.11</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="drv" data-to="st1"></li>
+    <li data-from="drv" data-to="st2"></li>
+    <li data-from="st1" data-to="t1"></li>
+    <li data-from="st2" data-to="t2"></li>
+    <li data-from="t1" data-to="plc1"></li>
+    <li data-from="t2" data-to="plc2"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set drv EtherNet/IP; glow drv">The driver implements one protocol, for example EtherNet/IP. It defines how to communicate, not with which device.</li>
+    <li data-act="flow drv st1; set st1 192.168.1.10">Station 1 identifies one controller: its address and protocol-specific settings.</li>
+    <li data-act="flow plc1 t1 42 %; set t1 42 %; ok t1">Tags under Station 1 describe the values exchanged with that controller, such as Tank1.Level.</li>
+    <li data-act="show st2 t2 plc2; flow drv st2; set st2 192.168.1.11; flow plc2 t2 1480; set t2 1480; ok t2">A second controller with the same protocol gets its own station under the same driver.</li>
+    <li data-act="cut t2 plc2; flow plc2 t2 1490; clear t2; fail st2">Controller 2 becomes unreachable. Look at Station 2&#x27;s connection; the driver and Station 1 keep working.</li>
+  </ol>
+  <figcaption>Addresses are illustrative; one driver can contain several stations.</figcaption>
+</figure><p class="takeaway">Troubleshoot protocol, connection and tag configuration at the correct level.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/communication-driver.html" target="_blank" rel="noopener">Communication drivers: stations, imports, demand, polling and operation status</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/communication-driver/communication-drivers-overview.html" target="_blank" rel="noopener">Communication drivers overview: driver-specific import capabilities</a></li><li><a href="https://raw.githubusercontent.com/FactoryTalk-Optix/NetLogic_CheatSheet/main/pages/runtime-tags-import.md" target="_blank" rel="noopener">NetLogic CheatSheet: runtime tag-import example, driver-specific browse/import and filtering helper</a></li></ul></details><article class="slide" id="ch06-t03-s01" data-topic-id="ch06-t03" data-topic-title="Import tags online or offline" data-kind="practice"><h2>Import describes the data; runtime reads it</h2><p class="claim">Online import reads supported definitions from a reachable controller. Offline import uses a supported engineering export or project file. Importing a tag does not prove the runtime connection is healthy.</p><ol><li>Choose a driver-supported import mode.</li><li>Select only the tags and structures needed.</li><li>Run the application and verify representative values and status.</li></ol><p class="takeaway">Separate successful import from successful communication.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/communication-driver.html" target="_blank" rel="noopener">Communication drivers: stations, imports, demand, polling and operation status</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/communication-driver/communication-drivers-overview.html" target="_blank" rel="noopener">Communication drivers overview: driver-specific import capabilities</a></li></ul></details><article class="slide" id="ch06-t04-s01" data-topic-id="ch06-t04" data-topic-title="Create address-based tags manually" data-kind="practice"><h2>An address needs a data interpretation</h2><p class="claim">Protocols such as Modbus commonly use address-based data rather than browsable symbolic names. A manually created variable must specify the correct register area, address and data representation.</p><ol><li>Read the device&#x27;s register map before creating the tag.</li><li>Configure address, data type and relevant byte/word ordering.</li><li>Compare a known device value before enabling any write.</li></ol><p class="takeaway">A successful read can still decode the wrong number.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/communication-driver/communication-drivers-overview.html" target="_blank" rel="noopener">Communication drivers overview: driver-specific import capabilities</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/communication-driver.html" target="_blank" rel="noopener">Communication drivers: stations, imports, demand, polling and operation status</a></li></ul></details><article class="slide" id="ch06-t05-s01" data-topic-id="ch06-t05" data-topic-title="Rename tags without losing their meaning" data-kind="practice"><h2>Rename the interface, preserve the connection</h2><p class="claim">Model variables and imported or manually created controller tags can need clearer project names. Use Studio&#x27;s rename/refactoring tools and then check references, rather than editing serialized text blindly.</p><ol><li>Identify the project name and the controller address separately.</li><li>Rename the selected node and inspect affected references.</li><li>Check text-based script paths and retest after synchronization.</li></ol><p class="takeaway">A clearer label must not silently change the data source.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/project-nodes.html" target="_blank" rel="noopener">Project nodes and Project view</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/communication-driver.html" target="_blank" rel="noopener">Communication drivers: stations, imports, demand, polling and operation status</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/projects.html" target="_blank" rel="noopener">Projects: creation, upgrade, source format, secrets and search procedures</a></li></ul></details><article class="slide" id="ch06-t06-s01" data-topic-id="ch06-t06" data-topic-title="Data types, identity and compatible links" data-kind="concept"><h2>Type tells you what a value can mean</h2><p class="claim">A scalar holds one value; an array holds indexed values; an enumeration names a set of states. An object groups member variables. These shapes are not interchangeable merely because they look numeric.</p><figure data-scene="4x2">
+  <ul data-actors="">
+    <li data-id="run" data-at="1,1" data-shape="node" data-value="true">Running <em>Boolean</em></li>
+    <li data-id="lamp" data-at="1,2" data-shape="screen">Indicator <em>Boolean property</em></li>
+    <li data-id="arr" data-at="2,1" data-shape="node" data-value="40, 55, 61">Level <em>array of 3</em></li>
+    <li data-id="disp" data-at="2,2" data-shape="screen">Label <em>reads Level[1]</em></li>
+    <li data-id="state" data-at="3,1" data-shape="node" data-value="Draining (2)">MachineState <em>enumeration</em></li>
+    <li data-id="cmp" data-at="4,1" data-shape="code" data-hidden="">Comparison <em>= Filling</em></li>
+    <li data-id="en" data-at="4,2" data-shape="screen">Enabled <em>Boolean property</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="run" data-to="lamp"></li>
+    <li data-from="arr" data-to="disp"></li>
+    <li data-from="state" data-to="cmp"></li>
+    <li data-from="cmp" data-to="en"></li>
+    <li data-from="state" data-to="en" data-hidden=""></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow run lamp true; set lamp on; ok lamp">Running is a Boolean scalar: one value, true or false. It fits a Boolean property directly.</li>
+    <li data-act="flow arr disp 55; set disp 55; ok disp">Level is an array: Level[0], Level[1] and Level[2] are separate readings. The label reads one element, Level[1].</li>
+    <li data-act="link state en; flow state en 2; set en 2, not Boolean; warn en">MachineState names Stopped, Filling and Draining. Linked straight to the Boolean Enabled, the value 2 is not a clear true or false.</li>
+    <li data-act="unlink state en; show cmp; flow state cmp Draining; flow cmp en false; set en false; ok en">An explicit comparison, MachineState = Filling, produces a real true or false. Draining gives false, and the intent is visible.</li>
+  </ol>
+  <figcaption>The 1.8 release notes list an anomaly when an integer above 1 is bound to a Boolean property.</figcaption>
+</figure><p class="takeaway">Type-compatible links prevent misleading conversions and invalid writes.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/project-nodes.html" target="_blank" rel="noopener">Project nodes and Project view</a></li><li><a href="https://raw.githubusercontent.com/FactoryTalk-Optix/NetLogic_CheatSheet/main/pages/information-model.md" target="_blank" rel="noopener">NetLogic CheatSheet: information model and project/session context; secondary reference</a></li><li><a href="https://compatibility.rockwellautomation.com/GeneratedReleaseNote.aspx?v1=66614" target="_blank" rel="noopener">FactoryTalk Optix 1.8.0 release notes: requirements, features and known anomalies</a></li></ul></details><article class="slide" id="ch06-t06-s02" data-topic-id="ch06-t06" data-topic-title="Data types, identity and compatible links" data-kind="concept"><h2>A name, an identity and a permission differ</h2><p class="claim">BrowseName helps locate a node; NodeId identifies it in the address space. A variable&#x27;s data type, engineering units and access level describe how its value can be interpreted and used.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="a" data-at="1,1" data-shape="node" data-value="25">Level <em>Model/Tank1</em></li>
+    <li data-id="b" data-at="1,2" data-shape="node" data-value="25">Level <em>Station1 tags</em></li>
+    <li data-id="spin" data-at="3,1" data-shape="screen">SpinBox <em>edits Level %</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="a" data-to="spin">link</li>
+    <li data-from="b" data-to="spin" data-hidden="">link</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="glow a b">Two variables share the BrowseName Level, and both show 25. The name helps locate each one in the model.</li>
+    <li data-act="set a NodeId i=1012; set b NodeId i=77">Their NodeIds differ: the address space holds two separate nodes that happen to have the same name.</li>
+    <li data-act="set a 25 %, Float; set b 25 counts, UInt16">Data type and units differ too: one is a Float in percent, the other a raw UInt16 count.</li>
+    <li data-act="set a 25 %, read-only; cut a spin; flow spin a 30; fail spin">Access level: the percent value is read-only, so the SpinBox write is not permitted.</li>
+    <li data-act="unlink a spin; link b spin; flow spin b 30; set b 30 counts; clear spin; warn b spin">Relinking to the writable raw Level accepts 30, but as 30 counts, not 30 %. Same name, different meaning.</li>
+  </ol>
+  <figcaption>NodeIds and types are illustrative. Inspect metadata as well as the current value.</figcaption>
+</figure><p class="takeaway">A matching label does not prove that two variables are compatible.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/project-nodes.html" target="_blank" rel="noopener">Project nodes and Project view</a></li><li><a href="https://raw.githubusercontent.com/FactoryTalk-Optix/NetLogic_CheatSheet/main/pages/information-model.md" target="_blank" rel="noopener">NetLogic CheatSheet: information model and project/session context; secondary reference</a></li><li><a href="https://compatibility.rockwellautomation.com/GeneratedReleaseNote.aspx?v1=66614" target="_blank" rel="noopener">FactoryTalk Optix 1.8.0 release notes: requirements, features and known anomalies</a></li></ul></details><article class="slide" id="ch06-t07-s01" data-topic-id="ch06-t07" data-topic-title="Select the driver for the controller and data" data-kind="practice"><h2>Choose by exact device and capability</h2><p class="claim">RA EtherNet/IP and the Micro Controller Driver serve different controller families. Other drivers also differ in online import, offline import, custom types and protected connection support.</p><ol><li>Identify controller model, firmware and protocol.</li><li>Check the driver matrix for the required import mode.</li><li>Verify structures, extended properties and security settings on representative tags.</li></ol><p class="takeaway">Protocol compatibility alone is not a complete integration specification.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/communication-driver/communication-drivers-overview.html" target="_blank" rel="noopener">Communication drivers overview: driver-specific import capabilities</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/communication-driver.html" target="_blank" rel="noopener">Communication drivers: stations, imports, demand, polling and operation status</a></li><li><a href="https://compatibility.rockwellautomation.com/GeneratedReleaseNote.aspx?v1=66614" target="_blank" rel="noopener">FactoryTalk Optix 1.8.0 release notes: requirements, features and known anomalies</a></li></ul></details><article class="slide" id="ch06-t08-s01" data-topic-id="ch06-t08" data-topic-title="FactoryTalk Design Studio tag integration" data-kind="concept"><h2>Build against definitions before hardware is ready</h2><p class="claim">Optix 1.8 can import tags offline from a FactoryTalk Design Studio controller project before controller deployment. Later, online communication must still match the deployed controller&#x27;s actual names and structures.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="fds" data-at="1,1" data-shape="doc">Design Studio <em>PLC project</em></li>
+    <li data-id="tags" data-at="2,1" data-shape="tag">Optix tags <em>imported offline</em></li>
+    <li data-id="hmi" data-at="3,1" data-shape="screen">HMI screens <em>built early</em></li>
+    <li data-id="plc" data-at="2,2" data-shape="device" data-hidden="">Controller <em>deployed later</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="fds" data-to="tags">offline import</li>
+    <li data-from="tags" data-to="hmi"></li>
+    <li data-from="fds" data-to="plc">deploy</li>
+    <li data-from="plc" data-to="tags" data-hidden=""></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow fds tags Tank1.Level; set tags Tank1.Level">Optix 1.8 imports tag definitions offline from the Design Studio controller project, before the controller is deployed.</li>
+    <li data-act="flow tags hmi Tank1.Level; set hmi links ready">HMI engineering builds displays against those planned definitions.</li>
+    <li data-act="set fds Tank1.LevelPV; show plc; flow fds plc deploy; set plc Tank1.LevelPV">Later the controller project changes: the tag is renamed, and the project is deployed to the controller.</li>
+    <li data-act="cut plc tags; flow plc tags 42 %; warn tags hmi">Online communication still uses the planned name, which the deployed controller no longer has. The displays get no valid value.</li>
+    <li data-act="link plc tags; flow plc tags resync; set tags Tank1.LevelPV; flow tags hmi 42 %; set hmi 42 %; ok tags hmi">Resynchronize the imported tags, review the affected links, then verify live values against the deployed controller.</li>
+  </ol>
+  <figcaption>Offline engineering removes a scheduling dependency, not a validation step.</figcaption>
+</figure><p class="takeaway">Reconcile planned data with deployed data.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/system-features.html" target="_blank" rel="noopener">System features: released FactoryTalk Optix 1.8.x additions</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/communication-driver.html" target="_blank" rel="noopener">Communication drivers: stations, imports, demand, polling and operation status</a></li><li><a href="https://compatibility.rockwellautomation.com/GeneratedReleaseNote.aspx?v1=66614" target="_blank" rel="noopener">FactoryTalk Optix 1.8.0 release notes: requirements, features and known anomalies</a></li></ul></details><article class="slide" id="ch06-t09-s01" data-topic-id="ch06-t09" data-topic-title="RA Device Driver for PowerFlex" data-kind="concept"><h2>A drive can be the data endpoint</h2><p class="claim">The RA Device Driver communicates directly with supported PowerFlex drives over EtherNet/IP, without a PLC in the data path. Online parameter import helps build the model, but model and firmware compatibility remain essential.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="drive" data-at="1,1" data-shape="motor">PowerFlex 525 <em>EtherNet/IP</em></li>
+    <li data-id="st" data-at="2,1" data-shape="gear">Station <em>RA Device Driver</em></li>
+    <li data-id="disp" data-at="3,1" data-shape="screen">Operator display</li>
+    <li data-id="plc" data-at="2,2" data-shape="device">PLC <em>not in the path</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="drive" data-to="st"></li>
+    <li data-from="st" data-to="disp"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="dim plc; flow drive st; glow st">The RA Device Driver station talks to the drive directly over EtherNet/IP. No PLC sits in the data path.</li>
+    <li data-act="flow drive st parameters; set st params imported">Online import reads the drive&#x27;s supported parameters to build the model.</li>
+    <li data-act="flow st disp 30.0 Hz; set disp 30.0 Hz, comm OK; ok disp">The display shows parameter values together with an explicit communication status.</li>
+    <li data-act="set drive DPI Port 0 only; warn drive">Model and firmware decide which parameters exist. Validation covers DPI Port 0 only; fault and warning timestamps are not supported.</li>
+  </ol>
+  <figcaption>Values are illustrative; check the documented model list and firmware.</figcaption>
+</figure><p class="takeaway">Direct connectivity does not remove drive-specific limitations.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/communication-driver/communication-drivers-overview/ftoptix-microads-driver.html" target="_blank" rel="noopener">RA Device Driver: supported PowerFlex models, online import and limitations</a></li><li><a href="https://compatibility.rockwellautomation.com/GeneratedReleaseNote.aspx?v1=66614" target="_blank" rel="noopener">FactoryTalk Optix 1.8.0 release notes: requirements, features and known anomalies</a></li></ul></details><article class="slide" id="ch06-t10-s01" data-topic-id="ch06-t10" data-topic-title="Communication status, polling and recovery" data-kind="concept"><h2>A number without status can mislead</h2><p class="claim">Optix optimizes communication around active consumers. Presentation-engine polling time influences active display updates; station status and read/write operation codes help distinguish healthy data from a failed or stale exchange.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="plc" data-at="1,1" data-shape="device" data-value="42">Controller <em>Tank1.Level</em></li>
+    <li data-id="st" data-at="2,1" data-shape="gear" data-value="connected">Station <em>status</em></li>
+    <li data-id="disp" data-at="3,1" data-shape="screen" data-value="--">Display <em>active screen</em></li>
+    <li data-id="unused" data-at="2,2" data-shape="tag">Tank2.Level <em>no consumer</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="plc" data-to="st"></li>
+    <li data-from="st" data-to="disp"></li>
+    <li data-from="st" data-to="unused"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow plc st 42; flow st disp 42 %; set disp 42 %">An open display consumes Tank1.Level, so the runtime requests updates at the presentation-engine polling time.</li>
+    <li data-act="dim unused">Tank2.Level has no active consumer. Do not assume it refreshes continuously just because it was imported.</li>
+    <li data-act="set plc 47; cut plc st; flow plc st 47; set st not connected; fail st; warn disp">The connection fails while the level rises to 47. The display still shows 42 %; only the station status reveals the stale value.</li>
+    <li data-act="link plc st; flow plc st 47; set st connected; ok st">The connection returns and the station status clears. A cleared status alone does not prove the display is fresh.</li>
+    <li data-act="flow st disp 47 %; set disp 47 %; ok disp">Fresh data confirms recovery: the display changes to 47 %, matching the controller.</li>
+  </ol>
+  <figcaption>A Station Connection Status widget provides visible diagnostic context.</figcaption>
+</figure><p class="takeaway">Prove recovery with data and status together.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/communication-driver.html" target="_blank" rel="noopener">Communication drivers: stations, imports, demand, polling and operation status</a></li><li><a href="https://compatibility.rockwellautomation.com/GeneratedReleaseNote.aspx?v1=66614" target="_blank" rel="noopener">FactoryTalk Optix 1.8.0 release notes: requirements, features and known anomalies</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch07.html" hidden>Next chapter: 07 Develop the User Interface<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">06</span> Define communication drivers and tags</p><ul class="prereq-list"><li><a href="ch03.html" target="_blank" rel="noopener"><span class="chapter-number">03</span> Create a simple HMI in few steps<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

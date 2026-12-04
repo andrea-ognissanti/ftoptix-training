@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 Manage alarms | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch12" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1" aria-current="true"><b>T1</b> Essentials</a><a href="../index.html#tier-2"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-1">T1 Essentials</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">12</span> Manage alarms</h1><span class="context-pill"><span>Data context</span>Data monitoring</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch12-t01-s01" data-topic-link="ch12-t01" title="Alarm conditions, live views and history"><span class="topic-index">01</span><span class="topic-title">Alarm conditions, live views and history</span></a></li><li><a href="#ch12-t02-s01" data-topic-link="ch12-t02" title="Choose alarm types and limit behavior"><span class="topic-index">02</span><span class="topic-title">Choose alarm types and limit behavior</span></a></li><li><a href="#ch12-t03-s01" data-topic-link="ch12-t03" title="Define and bulk-manage alarms"><span class="topic-index">03</span><span class="topic-title">Define and bulk-manage alarms</span></a></li><li><a href="#ch12-t04-s01" data-topic-link="ch12-t04" title="Present live alarms with useful context"><span class="topic-index">04</span><span class="topic-title">Present live alarms with useful context</span></a></li><li><a href="#ch12-t05-s01" data-topic-link="ch12-t05" title="Record, filter and export alarm history"><span class="topic-index">05</span><span class="topic-title">Record, filter and export alarm history</span></a></li><li><a href="#ch12-t06-s01" data-topic-link="ch12-t06" title="Operator lifecycle, shelving and retained conditions"><span class="topic-index">06</span><span class="topic-title">Operator lifecycle, shelving and retained conditions</span></a></li><li><a href="#ch12-t07-s01" data-topic-link="ch12-t07" title="Logix controller alarms and compatible architectures"><span class="topic-index">07</span><span class="topic-title">Logix controller alarms and compatible architectures</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch06.html" target="_blank" rel="noopener"><span class="chapter-number">06</span> Define communication drivers and tags<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch11.html" target="_blank" rel="noopener"><span class="chapter-number">11</span> Events<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch12-t01-s01" data-topic-id="ch12-t01" data-topic-title="Alarm conditions, live views and history" data-kind="concept"><h2>The alarm is not the grid</h2><p class="claim">An alarm evaluates a condition that needs attention. A live alarm grid presents current conditions; an event logger records state changes in a database for later history review.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="level" data-at="1,1" data-shape="node" data-value="70 %">Tank1.Level</li>
+    <li data-id="alarm" data-at="2,1" data-shape="alarm" data-value="Inactive">Level alarm <em>High: 90 %</em></li>
+    <li data-id="grid" data-at="3,1" data-shape="table" data-value="no alarms">Alarm grid <em>live view</em></li>
+    <li data-id="logger" data-at="2,2" data-shape="gear" data-hidden="">Alarm Event Logger</li>
+    <li data-id="store" data-at="3,2" data-shape="db" data-value="0 rows" data-hidden="">DataStore <em>history</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="level" data-to="alarm">input</li>
+    <li data-from="alarm" data-to="grid">current state</li>
+    <li data-from="alarm" data-to="logger">state changes</li>
+    <li data-from="logger" data-to="store">rows</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set level 92 %; flow level alarm 92 %; set alarm Active; warn alarm">Tank1.Level rises to 92 %, above the High limit. The alarm evaluates its configured condition and becomes active.</li>
+    <li data-act="flow alarm grid Active; set grid 1 alarm shown">The live alarm grid presents the current condition so the operator can see and manage it. The display itself stores no history.</li>
+    <li data-act="show logger store; flow alarm logger Active; flow logger store row; set store 1 row">History needs an Alarm Event Logger. It records the state change as a row in a DataStore, such as the embedded database.</li>
+    <li data-act="set level 60 %; flow level alarm 60 %; set alarm Inactive; clear alarm; flow alarm logger Inactive; flow logger store row; set store 2 rows; ok store">Level returns to 60 % and the alarm becomes inactive. The logger records that change too, so the history survives a runtime restart.</li>
+  </ol>
+  <figcaption>OPC UA Alarms and Conditions provides the underlying alarm model.</figcaption>
+</figure><p class="takeaway">Displaying alarms does not automatically create a historical record.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms.html" target="_blank" rel="noopener">Alarms: conditions, configuration and OPC UA alarm states</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/alarm-log-grids.html" target="_blank" rel="noopener">Alarm log grids: event rows, fields and time-zone presentation</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/logger.html" target="_blank" rel="noopener">Logger: sampled values, event fields and DataStore destinations</a></li></ul></details><article class="slide" id="ch12-t02-s01" data-topic-id="ch12-t02" data-topic-title="Choose alarm types and limit behavior" data-kind="concept"><h2>Alarm on the abnormal condition you mean</h2><p class="claim">Different alarm types answer different questions. Digital checks a normal Boolean state; level checks a limit; deviation compares with a setpoint; rate of change checks how quickly a value moves.</p><figure data-scene="4x2">
+  <ul data-actors="">
+    <li data-id="fault" data-at="1,1" data-shape="node" data-value="false">MotorFault</li>
+    <li data-id="level" data-at="2,1" data-shape="node" data-value="50 %">Tank1.Level</li>
+    <li data-id="temp" data-at="4,1" data-shape="node" data-value="80 °C">Temperature <em>setpoint 80 °C</em></li>
+    <li data-id="dig" data-at="1,2" data-shape="alarm" data-value="normal">Digital <em>normal: false</em></li>
+    <li data-id="lvl" data-at="2,2" data-shape="alarm" data-value="normal">Level <em>High: 90 %</em></li>
+    <li data-id="rate" data-at="3,2" data-shape="alarm" data-value="normal">Rate of change <em>fast rise</em></li>
+    <li data-id="dev" data-at="4,2" data-shape="alarm" data-value="normal">Deviation <em>±5 °C</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="fault" data-to="dig"></li>
+    <li data-from="level" data-to="lvl"></li>
+    <li data-from="level" data-to="rate"></li>
+    <li data-from="temp" data-to="dev"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set fault true; flow fault dig true; set dig Active; warn dig">MotorFault becomes true. Its normal state is false, so the digital alarm activates. State the normal value explicitly; false is not universally normal.</li>
+    <li data-act="set level 70 %; flow level rate 50 to 70 % fast; set rate Active; warn rate">Level jumps from 50 % to 70 % within a short time. It is still below High, but it rose faster than the acceptable rate.</li>
+    <li data-act="set level 92 %; flow level lvl 92 %; set lvl High; warn lvl">Level reaches 92 %, past the High limit of 90 %. The level alarm checks the value itself, not how fast it got there.</li>
+    <li data-act="set temp 88 °C; flow temp dev 88 °C; set dev Active; warn dev">Temperature reads 88 °C against an 80 °C setpoint, beyond the ±5 °C tolerance. Change the setpoint and the boundary moves with it.</li>
+  </ol>
+  <figcaption>The same signal can support different, separately justified alarm conditions.</figcaption>
+</figure><p class="takeaway">Choose the alarm from the operator response required.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/alarm-types.html" target="_blank" rel="noopener">Alarm types: digital, analog, exclusive/non-exclusive and Logix alarms</a></li></ul></details><article class="slide" id="ch12-t02-s02" data-topic-id="ch12-t02" data-topic-title="Choose alarm types and limit behavior" data-kind="concept"><h2>High-high can mean one state or several active limits</h2><p class="claim">Exclusive limit alarms indicate one applicable limit state. Non-exclusive alarms can maintain several limit states together. At High-high, a non-exclusive alarm can indicate both High and High-high.</p><figure data-scene="2x2">
+  <ul data-actors="">
+    <li data-id="level" data-at="1,1" data-shape="node" data-value="70 %">Tank1.Level <em>H 80 %, HH 95 %</em></li>
+    <li data-id="exc" data-at="2,1" data-shape="alarm" data-value="Normal">Exclusive <em>level alarm</em></li>
+    <li data-id="non" data-at="2,2" data-shape="alarm" data-value="Normal">Non-exclusive <em>level alarm</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="level" data-to="exc">input</li>
+    <li data-from="level" data-to="non">same input</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set level 85 %; flow level exc 85 %; flow level non 85 %; set exc High; set non High; warn exc non">Level reaches 85 %, past the High threshold. Both alarm types report the High limit state.</li>
+    <li data-act="set level 97 %; flow level exc 97 %; set exc High-high; fail exc">Level reaches 97 %, past High-high. The exclusive alarm indicates one applicable state: High-high replaces High.</li>
+    <li data-act="flow level non 97 %; set non High + High-high; fail non">The non-exclusive alarm on the same input maintains both limit states together: High and High-high are active.</li>
+    <li data-act="glow exc non">An ordinary grid can show both alarms simply as High-high. An analog alarm grid exposes the simultaneous limit states more clearly.</li>
+  </ol>
+  <figcaption>The chosen widget determines how those states are displayed.</figcaption>
+</figure><p class="takeaway">Alarm semantics and grid appearance are not the same thing.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/alarm-types.html" target="_blank" rel="noopener">Alarm types: digital, analog, exclusive/non-exclusive and Logix alarms</a></li></ul></details><article class="slide" id="ch12-t03-s01" data-topic-id="ch12-t03" data-topic-title="Define and bulk-manage alarms" data-kind="practice"><h2>Make one alarm correct before creating a hundred</h2><p class="claim">Define the alarm type, input variable and meaningful properties first. A Boolean input, an analog value and an indexed bit represent different input contracts, even when all arrive from one controller.</p><ol><li>Link the input and configure the relevant limits or normal state.</li><li>Test activation and return to normal using simulation data.</li><li>Use CSV import/export tooling only after checking its schema and paths.</li></ol><p class="takeaway">Bulk creation multiplies errors as efficiently as correct definitions.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms.html" target="_blank" rel="noopener">Alarms: conditions, configuration and OPC UA alarm states</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/alarm-types.html" target="_blank" rel="noopener">Alarm types: digital, analog, exclusive/non-exclusive and Logix alarms</a></li></ul></details><article class="slide" id="ch12-t04-s01" data-topic-id="ch12-t04" data-topic-title="Present live alarms with useful context" data-kind="practice"><h2>Tell the operator what needs attention</h2><p class="claim">An Alarm Grid supports detailed management; banners and icons provide concise attention cues. Useful messages identify equipment and condition, while filters and columns keep the current task understandable.</p><ol><li>Show equipment, message, severity and relevant state.</li><li>Configure buttons and queries for the intended workflow.</li><li>Test translated messages and distinct analog-threshold messages.</li></ol><p class="takeaway">An alarm message should help identify the condition, not merely repeat a tag name.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms.html" target="_blank" rel="noopener">Alarms: conditions, configuration and OPC UA alarm states</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/alarm-widgets.html" target="_blank" rel="noopener">Alarm widgets: Summary, Manager, Details and screen-size variants</a></li></ul></details><article class="slide" id="ch12-t05-s01" data-topic-id="ch12-t05" data-topic-title="Record, filter and export alarm history" data-kind="practice"><h2>History records changes, not a frozen live grid</h2><p class="claim">An Alarm Event Logger writes configured alarm-event fields to an embedded or ODBC-backed DataStore. A history grid queries those rows; one alarm can generate several rows as its state changes.</p><ol><li>Configure the logger&#x27;s store and event fields.</li><li>Trigger, acknowledge and clear a simulated alarm.</li><li>Filter its history and export the intended time range.</li></ol><p class="takeaway">Verify the recorded transitions before relying on a history report.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/alarm-log-grids.html" target="_blank" rel="noopener">Alarm log grids: event rows, fields and time-zone presentation</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/logger.html" target="_blank" rel="noopener">Logger: sampled values, event fields and DataStore destinations</a></li></ul></details><article class="slide" id="ch12-t06-s01" data-topic-id="ch12-t06" data-topic-title="Operator lifecycle, shelving and retained conditions" data-kind="concept"><h2>Acknowledgment does not repair the process</h2><p class="claim">Active describes the condition. Acknowledged records awareness; Confirmed records the configured follow-up response. These states can differ, so an acknowledged alarm can remain active until the process returns to normal.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="level" data-at="1,1" data-shape="node" data-value="70 %">Tank1.Level</li>
+    <li data-id="alarm" data-at="2,1" data-shape="alarm" data-value="Inactive">LevelHigh <em>alarm</em></li>
+    <li data-id="op" data-at="3,1" data-shape="user">Operator</li>
+    <li data-id="act" data-at="1,2" data-shape="tag" data-value="false">Active</li>
+    <li data-id="ack" data-at="2,2" data-shape="tag" data-value="false">Acknowledged</li>
+    <li data-id="conf" data-at="3,2" data-shape="tag" data-value="false">Confirmed</li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="level" data-to="alarm">input</li>
+    <li data-from="op" data-to="alarm">responses</li>
+    <li data-from="alarm" data-to="act"></li>
+    <li data-from="alarm" data-to="ack"></li>
+    <li data-from="alarm" data-to="conf"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set level 92 %; flow level alarm 92 %; set alarm Active; set act true; warn act">Level rises to 92 %. The condition drives Active to true; the alarm is neither acknowledged nor confirmed yet.</li>
+    <li data-act="flow op alarm Acknowledge; set ack true; ok ack; glow act">The operator acknowledges. Acknowledged records awareness, but Active stays true: the level is still high.</li>
+    <li data-act="set level 60 %; flow level alarm 60 %; set alarm Inactive; set act false; clear act">The process recovers to 60 %. Active clears because the condition ended, not because of the acknowledgment.</li>
+    <li data-act="set alarm Inactive, retained; warn conf">When confirmation is required, the inactive alarm is retained and still appears in the summary, awaiting that response.</li>
+    <li data-act="flow op alarm Confirm; set conf true; ok conf; set alarm Inactive">The operator confirms. Confirmed records the configured follow-up response; it is not sensor proof that the cause was resolved.</li>
+  </ol>
+  <figcaption>A retained condition still requires client attention; it is not simply a history row.</figcaption>
+</figure><p class="takeaway">Read each alarm state rather than treating every row as “still faulty.”</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms.html" target="_blank" rel="noopener">Alarms: conditions, configuration and OPC UA alarm states</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/shelve_alarms.html" target="_blank" rel="noopener">Shelve and unshelve alarms: timed and one-shot operations</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/alarm-widgets.html" target="_blank" rel="noopener">Alarm widgets: Summary, Manager, Details and screen-size variants</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/alarm-log-grids.html" target="_blank" rel="noopener">Alarm log grids: event rows, fields and time-zone presentation</a></li></ul></details><article class="slide" id="ch12-t06-s02" data-topic-id="ch12-t06" data-topic-title="Operator lifecycle, shelving and retained conditions" data-kind="concept"><h2>Shelving changes notification, not the machine</h2><p class="claim">Shelving temporarily suppresses notification of alarm state changes. It needs an authorized operating policy, a clear duration and a way to inspect shelved alarms; it is not a corrective action.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="level" data-at="1,1" data-shape="node" data-value="92 %">Tank1.Level</li>
+    <li data-id="alarm" data-at="2,1" data-shape="alarm" data-value="Active">LevelHigh <em>alarm</em></li>
+    <li data-id="view" data-at="3,1" data-shape="screen">Alarm Summary <em>operator view</em></li>
+    <li data-id="shelf" data-at="2,2" data-shape="timer">Timed shelving <em>30 min</em></li>
+    <li data-id="mgr" data-at="3,2" data-shape="screen">Alarm Manager <em>shelved alarms</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="level" data-to="alarm">input</li>
+    <li data-from="alarm" data-to="view">notification</li>
+    <li data-from="shelf" data-to="alarm">shelve</li>
+    <li data-from="alarm" data-to="mgr"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow alarm view notification; set view 1 alarm">Tank1.Level is at 92 % and LevelHigh is active. Its notification reaches the operator view as usual.</li>
+    <li data-act="flow shelf alarm shelve 30 min; set alarm Active, shelved; cut alarm view; set view 0 alarms">An authorized user shelves the alarm for a clear interval. Notification of its state changes is now suppressed.</li>
+    <li data-act="set level 95 %; flow level alarm 95 %; flow alarm view change; warn alarm">Level climbs to 95 %. The input still changes and the condition stays active, but no notification reaches the operator.</li>
+    <li data-act="flow alarm mgr shelved; set mgr 1 shelved; glow mgr">Alarm Manager lists the shelved alarm, where it can be inspected and unshelved. Shelving changed attention handling, not the tank.</li>
+    <li data-act="link alarm view; set alarm Active; flow alarm view notification; set view 1 alarm">When the interval ends or someone unshelves it, notification resumes. One-shot shelving instead ends with the alarm&#x27;s state cycle, where supported.</li>
+  </ol>
+  <figcaption>The 30 min interval is illustrative. Logix alarms do not support one-shot shelving in the consulted release.</figcaption>
+</figure><p class="takeaway">Never use shelving to make an unresolved process problem disappear.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms.html" target="_blank" rel="noopener">Alarms: conditions, configuration and OPC UA alarm states</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/shelve_alarms.html" target="_blank" rel="noopener">Shelve and unshelve alarms: timed and one-shot operations</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/alarm-widgets.html" target="_blank" rel="noopener">Alarm widgets: Summary, Manager, Details and screen-size variants</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/alarm-log-grids.html" target="_blank" rel="noopener">Alarm log grids: event rows, fields and time-zone presentation</a></li></ul></details><article class="slide" id="ch12-t07-s01" data-topic-id="ch12-t07" data-topic-title="Logix controller alarms and compatible architectures" data-kind="concept"><h2>The controller can own the alarm condition</h2><p class="claim">Supported Logix tag-based and instruction-based alarms originate in the controller. Optix presents their states through compatible alarm integration, rather than necessarily re-evaluating the same condition from a raw tag.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="plc" data-at="1,1" data-shape="device" data-value="Normal">Logix controller <em>alarm owner</em></li>
+    <li data-id="comm" data-at="2,1" data-shape="network">Alarm integration <em>supported</em></li>
+    <li data-id="views" data-at="3,1" data-shape="screen">Alarm Summary <em>Manager, Details</em></li>
+    <li data-id="dup" data-at="1,2" data-shape="alarm" data-hidden="">Optix threshold <em>on raw tag</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="plc" data-to="comm">alarm states</li>
+    <li data-from="comm" data-to="views">alarm states</li>
+    <li data-from="plc" data-to="dup">raw tag read</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set plc Active; warn plc">The controller evaluates its configured tag-based or instruction-based alarm, and the condition becomes active. The controller owns the condition.</li>
+    <li data-act="flow plc comm Active; flow comm views Active; set views 1 active">Supported alarm integration transfers the state. Optix presents it in Summary, Manager and Details without re-evaluating it from a raw tag.</li>
+    <li data-act="flow views comm Acknowledge; flow comm plc Acknowledge; set plc Active, acked; glow plc">Operator actions travel back along the same path. The acknowledgment reaches the controller, which remains the single owner of the alarm state.</li>
+    <li data-act="show dup; flow plc dup raw tag; set dup Active; fail dup">Duplicating it as an Optix threshold on the raw tag creates a second owner, with potentially inconsistent timestamps, states and operator responses.</li>
+  </ol>
+  <figcaption>Firmware and connection path matter; EEC backplane alarm notifications have a documented limitation.</figcaption>
+</figure><p class="takeaway">Verify alarm integration separately from ordinary tag reads.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/alarm-types.html" target="_blank" rel="noopener">Alarm types: digital, analog, exclusive/non-exclusive and Logix alarms</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/alarm-widgets.html" target="_blank" rel="noopener">Alarm widgets: Summary, Manager, Details and screen-size variants</a></li><li><a href="https://compatibility.rockwellautomation.com/GeneratedReleaseNote.aspx?v1=66614" target="_blank" rel="noopener">FactoryTalk Optix 1.8.0 release notes: requirements, features and known anomalies</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch13.html" hidden>Next chapter: 13 Users, Groups, Roles<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">12</span> Manage alarms</p><ul class="prereq-list"><li><a href="ch06.html" target="_blank" rel="noopener"><span class="chapter-number">06</span> Define communication drivers and tags<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch11.html" target="_blank" rel="noopener"><span class="chapter-number">11</span> Events<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

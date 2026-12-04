@@ -1,0 +1,76 @@
+<section data-topic="ch15-t01" data-title="Retain runtime changes deliberately" data-kind="concept" data-objective="Distinguish retained configuration state from sampled historical data." data-sources="t1-retentivity t1-cheat-model">
+  <article class="slide" id="ch15-t01-s01"><h2>Retentivity restores state, not a timeline</h2><p class="claim">Retentivity preserves selected runtime changes so they can be applied when the application runs again. It can retain supported project data such as settings or users, but it is not a historian of every change.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="op" data-at="1,1" data-shape="user">Operator <em>authorized</em></li>
+    <li data-id="sp" data-at="2,1" data-shape="node" data-value="50">Setpoint <em>retained node</em></li>
+    <li data-id="store" data-at="3,1" data-shape="db" data-value="50">Retentivity <em>storage</em></li>
+    <li data-id="hist" data-at="2,2" data-shape="chart" data-value="50, 55, 60" data-hidden>Historical log <em>Data logger</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="op" data-to="sp">edit</li>
+    <li data-from="sp" data-to="store">retain</li>
+    <li data-from="sp" data-to="hist" data-hidden>sample</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow op sp 55; set sp 55; flow sp store 55; set store 55">The operator changes the retained setpoint from 50 to 55. Retentivity saves the new state.</li>
+    <li data-act="flow op sp 60; set sp 60; flow sp store 60; set store 60">A later change to 60 replaces the saved state. The storage keeps the latest value, not the sequence 50, 55, 60.</li>
+    <li data-act="set sp --; dim op sp; glow store">The application stops. The runtime value is gone; the retained state waits in the storage.</li>
+    <li data-act="clear op sp; flow store sp 60; set sp 60; ok sp">When the application runs again, retentivity applies 60 to the setpoint. Nobody has to enter it again.</li>
+    <li data-act="show hist; link sp hist; flow sp hist samples; glow hist">To answer what the setpoint was at 10:15, use a data logger: it samples values over time into a historical store.</li>
+  </ol>
+  <figcaption>Standalone retentivity uses an embedded database, separate from historical logging.</figcaption>
+</figure><p class="takeaway">Retain what must survive, not everything that can change.</p></article>
+</section>
+<section data-topic="ch15-t02" data-title="Retentivity scope, write delay and change detection" data-kind="concept" data-objective="Explain the durability tradeoff of write delay and the role of delta observation." data-sources="t1-retentivity-properties t1-retentivity">
+  <article class="slide" id="ch15-t02-s01"><h2>Write delay trades storage work for a loss window</h2><p class="claim">Nodes defines the retained scope. Write delay controls when detected changes are saved. Zero requests prompt saving within technical write times; a longer delay reduces write frequency but risks losing recent unsaved changes.</p><figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="sp" data-at="1,1" data-shape="node" data-value="50">Setpoint <em>listed in Nodes</em></li>
+    <li data-id="delta" data-at="2,1" data-shape="event">Delta observer</li>
+    <li data-id="delay" data-at="3,1" data-shape="timer" data-value="--">Write delay <em>5000 ms</em></li>
+    <li data-id="store" data-at="4,1" data-shape="db" data-value="50">Storage <em>saved state</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="sp" data-to="delta"></li>
+    <li data-from="delta" data-to="delay"></li>
+    <li data-from="delay" data-to="store">write</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set sp 55; flow sp delta 55; glow delta">The setpoint changes from 50 to 55. The delta observer detects a change in a node listed in Nodes.</li>
+    <li data-act="flow delta delay 55; set delay pending 55; warn delay">The save waits for the write delay. During this window the storage still holds 50.</li>
+    <li data-act="flow delay store 55; set store 55; set delay --; clear delay; ok store">When the delay ends, the storage write saves 55. That state is now available for recovery.</li>
+    <li data-act="set sp 60; flow sp delta 60; flow delta delay 60; set delay pending 60; set sp --; fail delay">The setpoint changes to 60, then power fails inside the window. The unsaved 60 is lost.</li>
+    <li data-act="set delay --; clear delay; set sp 55; warn sp; glow store">After restart the setpoint returns as 55. A shorter delay narrows this window; zero saves changes as detected, within technical write times, but adds storage work.</li>
+  </ol>
+  <figcaption>Illustrative 5000 ms delay. Disabling delta observation applies stored changes but records no new ones.</figcaption>
+</figure><p class="takeaway">Zero delay is not a guarantee against every power-loss scenario.</p></article>
+</section>
+<section data-topic="ch15-t03" data-title="Independent retentivity scopes and restart tests" data-kind="practice" data-objective="Define non-overlapping storage scopes and verify retained values after restart." data-sources="t1-retentivity t1-retentivity-properties">
+  <article class="slide" id="ch15-t03-s01"><h2>Keep one clear owner for each retained branch</h2><p class="claim">Keep the default SecurityRetentivityStorage and AlarmsRetentivityStorage. Custom storages must monitor independent, non-overlapping nodes so the same branch is not managed by competing retention scopes.</p><ol><li>Select only the application settings that need retention.</li><li>Check every custom scope against default and other scopes.</li><li>Change a test value, allow saving, restart and compare the result.</li></ol><p class="takeaway">A restart test is part of the retentivity design, not an optional final check.</p></article>
+</section>
+<section data-topic="ch15-t04" data-title="Retentivity backup, restore and High Availability storage" data-kind="practice" data-objective="Use completion evidence for backup and explain the different HA storage model." data-sources="t1-retentivity t1-retentivity-methods t1-retentivity-buttons t1-features">
+  <article class="slide" id="ch15-t04-s01"><h2>A backup button starts work; completion proves the result</h2><p class="claim">Optix 1.8 exposes Retentivity Storage Backup and Restore methods. Configure their file paths and access deliberately, then handle Backup Completed rather than assuming the file is ready immediately.</p><ol><li>Back up a known test state and observe completion.</li><li>Change the test state and restore the selected backup.</li><li>Follow the supported restart workflow and verify restored values.</li></ol><p class="takeaway">A recovery procedure is useful only when its result has been checked.</p></article>
+  <article class="slide" id="ch15-t04-s02"><h2>High Availability changes the storage destination</h2><p class="claim">With the HighAvailability module, retentivity storages switch to the shared cluster database. This is not a scheme that copies each node's local SQLite retentivity file between machines.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="na" data-at="1,1" data-shape="server">Runtime node A</li>
+    <li data-id="cluster" data-at="2,1" data-shape="db" data-hidden>Cluster database <em>HA module</em></li>
+    <li data-id="nb" data-at="3,1" data-shape="server">Runtime node B</li>
+    <li data-id="la" data-at="1,2" data-shape="db" data-value="--">Local SQLite <em>node A</em></li>
+    <li data-id="lb" data-at="3,2" data-shape="db" data-value="--">Local SQLite <em>node B</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="na" data-to="la">standalone</li>
+    <li data-from="nb" data-to="lb">standalone</li>
+    <li data-from="na" data-to="cluster" data-hidden></li>
+    <li data-from="nb" data-to="cluster" data-hidden></li>
+    <li data-from="la" data-to="lb" data-hidden>file copy</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow na la state; set la retained; flow nb lb state; set lb retained">Standalone: each runtime keeps its retained state in a local SQLite file in its own application-data area.</li>
+    <li data-act="show cluster; glow cluster">The project adds the HighAvailability module. It switches default and custom retentivity storages to the shared cluster database, without reconfiguring each storage.</li>
+    <li data-act="unlink na la; unlink nb lb; dim la lb; link na cluster; link nb cluster; flow na cluster state; flow nb cluster state; set cluster shared state">Both nodes now keep retained state in the cluster database. The local SQLite files are no longer the destination.</li>
+    <li data-act="cut la lb; flow la lb .db copy; fail la lb">Copying one node's RetentivityStorage.db to the other machine is not the HA mechanism, and it is not an HA backup.</li>
+    <li data-act="ok cluster">Plan backup and recovery with the cluster database's supported procedure.</li>
+  </ol>
+  <figcaption>Local-file assumptions must not be carried into a cluster design.</figcaption>
+</figure><p class="takeaway">Choose backup and recovery procedures for the actual architecture.</p></article>
+</section>

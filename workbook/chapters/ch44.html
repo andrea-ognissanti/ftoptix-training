@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>44 MQTT | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch44" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1"><b>T1</b> Essentials</a><a href="../index.html#tier-2"><b>T2</b> Developer</a><a href="../index.html#tier-3" aria-current="true"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-3">T3 Expert</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">44</span> MQTT</h1><span class="context-pill"><span>Data context</span>Data exchange</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch44-t01-s01" data-topic-link="ch44-t01" title="Publish, broker, subscribe"><span class="topic-index">01</span><span class="topic-title">Publish, broker, subscribe</span></a></li><li><a href="#ch44-t02-s01" data-topic-link="ch44-t02" title="Broker limits, QoS and TLS"><span class="topic-index">02</span><span class="topic-title">Broker limits, QoS and TLS</span></a></li><li><a href="#ch44-t03-s01" data-topic-link="ch44-t03" title="Configure the MQTT client"><span class="topic-index">03</span><span class="topic-title">Configure the MQTT client</span></a></li><li><a href="#ch44-t04-s01" data-topic-link="ch44-t04" title="Publisher sampling and topic"><span class="topic-index">04</span><span class="topic-title">Publisher sampling and topic</span></a></li><li><a href="#ch44-t05-s01" data-topic-link="ch44-t05" title="Subscriber model and format"><span class="topic-index">05</span><span class="topic-title">Subscriber model and format</span></a></li><li><a href="#ch44-t06-s01" data-topic-link="ch44-t06" title="Historical restrictions versus 1.8"><span class="topic-index">06</span><span class="topic-title">Historical restrictions versus 1.8</span></a></li><li><a href="#ch44-t07-s01" data-topic-link="ch44-t07" title="MQTT licensing and topology"><span class="topic-index">07</span><span class="topic-title">MQTT licensing and topology</span></a></li><li><a href="#ch44-t08-s01" data-topic-link="ch44-t08" title="Inspecting MQTT with external tools"><span class="topic-index">08</span><span class="topic-title">Inspecting MQTT with external tools</span></a></li><li><a href="#ch44-t09-s01" data-topic-link="ch44-t09" title="Complex payloads in 1.8"><span class="topic-index">09</span><span class="topic-title">Complex payloads in 1.8</span></a></li><li><a href="#ch44-t10-s01" data-topic-link="ch44-t10" title="Logger publishing and resilience"><span class="topic-index">10</span><span class="topic-title">Logger publishing and resilience</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch23.html" target="_blank" rel="noopener"><span class="chapter-number">23</span> Loggers<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch38.html" target="_blank" rel="noopener"><span class="chapter-number">38</span> Appendix: Using OPCUA certificates<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch44-t01-s01" data-topic-id="ch44-t01" data-topic-title="Publish, broker, subscribe" data-kind="concept"><h2>Publish to a topic, not to a screen</h2><p class="claim">A publisher sends a message to a broker under a topic. The broker forwards it to interested subscribers. The publisher need not know how many dashboards or historians consume the data.</p><figure data-scene="3x3" data-demo="mqtt">
+  <ul data-actors="">
+    <li data-id="pub" data-at="1,2" data-shape="device">Publisher <em>tank level</em></li>
+    <li data-id="broker" data-at="2,2" data-shape="broker">Broker</li>
+    <li data-id="dash" data-at="3,1" data-shape="screen">Dashboard <em>level</em></li>
+    <li data-id="hist" data-at="3,2" data-shape="db">Historian <em>level, temp</em></li>
+    <li data-id="analytics" data-at="3,3" data-shape="chart" data-hidden="">Analytics <em>level</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="pub" data-to="broker">publish</li>
+    <li data-from="broker" data-to="dash"></li>
+    <li data-from="broker" data-to="hist"></li>
+    <li data-from="broker" data-to="analytics"></li>
+  </ul>
+  <ol data-steps="">
+    <li>Publish level: the publisher sends 42 % to plant/skid/level. The broker forwards it to every client subscribed to that topic.</li>
+    <li>Publish temperature: plant/skid/temp reaches only the Historian, the one client subscribed to it.</li>
+    <li>Add Analytics subscriber, then publish level again. The new client receives it; the publisher configuration did not change.</li>
+    <li>The publisher never addresses a subscriber. It knows the broker and the topic; the broker tracks who subscribed.</li>
+  </ol>
+  <figcaption>Teaching simulation: clients connect to the broker, never directly to each other.</figcaption>
+</figure><p class="takeaway">Decouple the sender from consumers, but define topic and payload contracts.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt.html" target="_blank" rel="noopener">MQTT versions, roles and default payload</a></li></ul></details><article class="slide" id="ch44-t02-s01" data-topic-id="ch44-t02" data-topic-title="Broker limits, QoS and TLS" data-kind="concept"><h2>Delivery guarantees consume resources</h2><p class="claim">QoS 0 permits message loss. QoS 1 can deliver duplicates. QoS 2 prevents duplicate delivery within its protocol exchange. Higher assurance needs handshakes, in-flight state and queue capacity; it is not unlimited storage.</p><figure data-scene="3x3">
+  <ul data-actors="">
+    <li data-id="s0" data-at="1,1" data-shape="client">Sender <em>QoS 0</em></li>
+    <li data-id="r0" data-at="3,1" data-shape="client">Receiver <em>QoS 0</em></li>
+    <li data-id="s1" data-at="1,2" data-shape="client">Sender <em>QoS 1</em></li>
+    <li data-id="r1" data-at="3,2" data-shape="client">Receiver <em>QoS 1</em></li>
+    <li data-id="s2" data-at="1,3" data-shape="client">Sender <em>QoS 2</em></li>
+    <li data-id="r2" data-at="3,3" data-shape="client">Receiver <em>QoS 2</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="s0" data-to="r0">no acknowledgement</li>
+    <li data-from="s1" data-to="r1">PUBACK</li>
+    <li data-from="s2" data-to="r2">4-message exchange</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="cut s0 r0; flow s0 r0 42 %; set r0 nothing; fail r0">QoS 0: the sender transmits once and expects no acknowledgement. If the connection drops, 42 % is simply lost.</li>
+    <li data-act="flow s1 r1 42 %; set r1 42 %; cut s1 r1; flow r1 s1 PUBACK; set s1 no PUBACK; warn s1">QoS 1: the receiver gets 42 % and acknowledges, but the PUBACK is lost on the way back.</li>
+    <li data-act="link s1 r1; flow s1 r1 42 % again; set r1 42 % twice; warn r1; flow r1 s1 PUBACK; set s1 acknowledged; clear s1; ok s1">The sender still holds the message and resends it. Delivery is assured, but the receiver now has 42 % twice.</li>
+    <li data-act="flow s2 r2 PUBLISH; flow r2 s2 PUBREC; flow s2 r2 PUBREL; flow r2 s2 PUBCOMP; set r2 42 % once; ok s2 r2">QoS 2: PUBLISH, PUBREC, PUBREL, PUBCOMP. Both sides keep in-flight state until the exchange completes, so the message is not delivered twice.</li>
+    <li data-act="set s0 1 message; set s1 2+ messages; set s2 4 messages">Assurance costs more messages per delivery, plus in-flight state and queue space held until each exchange ends.</li>
+  </ol>
+  <figcaption>Protocol delivery does not guarantee exactly one business action.</figcaption>
+</figure><p class="takeaway">Set connection, queue and message-size limits deliberately.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-broker/add-mqtt-broker.html" target="_blank" rel="noopener">MQTT Broker limits and transport security</a></li></ul></details><article class="slide" id="ch44-t02-s02" data-topic-id="ch44-t02" data-topic-title="Broker limits, QoS and TLS" data-kind="concept"><h2>Secure the listener and identify its peers</h2><p class="claim">The broker&#x27;s certificate identifies the server. Clients validate it against trusted authorities. If the listener requires client certificates, the broker also validates each connecting client&#x27;s identity: mutual TLS.</p><figure data-scene="4x1">
+  <ul data-actors="">
+    <li data-id="ca" data-at="1,1" data-shape="shield" data-hidden="">Trusted CA <em>client side</em></li>
+    <li data-id="client" data-at="2,1" data-shape="client">MQTT client <em>Optix</em></li>
+    <li data-id="broker" data-at="3,1" data-shape="broker" data-value="cert + key">Broker <em>TLS listener</em></li>
+    <li data-id="bca" data-at="4,1" data-shape="shield" data-hidden="">Client CA <em>broker side</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="ca" data-to="client">trust</li>
+    <li data-from="client" data-to="broker">TLS</li>
+    <li data-from="broker" data-to="bca">trust</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow broker client broker cert; fail client; set client unknown issuer">The listener is reachable and presents the broker certificate, but the client has no trusted CA for it. The connection is not trusted.</li>
+    <li data-act="show ca; flow ca client CA cert; clear client; set client broker trusted; ok client">With the CA installed as trusted material, the client validates the chain and validity period. The broker is identified.</li>
+    <li data-act="set broker client cert req.; flow client broker client cert; glow broker">This listener also requires client certificates, so the client presents its own certificate.</li>
+    <li data-act="show bca; flow bca broker CA cert; set broker client trusted; ok broker">The broker validates it against its CA certificates. Each side has now identified the other: mutual TLS.</li>
+  </ol>
+  <figcaption>A trusted certificate does not by itself define which topics a client may use.</figcaption>
+</figure><p class="takeaway">A reachable listener is not necessarily a trusted connection.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-broker/add-mqtt-broker.html" target="_blank" rel="noopener">MQTT Broker limits and transport security</a></li></ul></details><article class="slide" id="ch44-t03-s01" data-topic-id="ch44-t03" data-topic-title="Configure the MQTT client" data-kind="practice"><h2>Give every client a clear identity</h2><p class="claim">Configure the broker address, port and a unique ClientID. Enable TLS and broker-certificate validation for a secure connection. Supply trusted CA material and, when required, the client&#x27;s certificate and private key.</p><ul><li>Match the broker&#x27;s authentication policy.</li><li>Do not confuse ClientID with a username or certificate.</li><li>Keep private keys and passwords out of shared demonstrations.</li></ul><p class="takeaway">Fix a trust problem by fixing identity and trust, not by disabling verification.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client.html" target="_blank" rel="noopener">MQTT client connection, identity and Last Will</a></li></ul></details><article class="slide" id="ch44-t04-s01" data-topic-id="ch44-t04" data-topic-title="Publisher sampling and topic" data-kind="concept"><h2>Reading data and sending data are different clocks</h2><p class="claim">Polling determines how often a source value is refreshed. Sampling determines when the publisher packages values. Choose manual Sample, periodic sampling or changed-value sampling based on what consumers need.</p><figure data-scene="4x1">
+  <ul data-actors="">
+    <li data-id="plc" data-at="1,1" data-shape="device" data-value="42 %">Controller <em>Tank1.Level</em></li>
+    <li data-id="var" data-at="2,1" data-shape="node" data-value="42 %">Model variable <em>polling 1 s</em></li>
+    <li data-id="pub" data-at="3,1" data-shape="gear">Publisher <em>sampling</em></li>
+    <li data-id="broker" data-at="4,1" data-shape="broker">Broker <em>plant/skid/level</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="plc" data-to="var">poll</li>
+    <li data-from="var" data-to="pub">sample</li>
+    <li data-from="pub" data-to="broker">publish</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set plc 43 %; flow plc var 43 %; set var 43 %">Polling: once per second the driver refreshes the model variable from the controller. Level becomes 43 %.</li>
+    <li data-act="set pub every 250 ms; flow var pub 43 %; flow pub broker 43 %; flow var pub 43 %; flow pub broker 43 %; set broker 4 × 43 %">Periodic sampling every 250 ms packages 43 % four times per refresh. Three of those messages carry no new measurement.</li>
+    <li data-act="set pub on change; set broker --; flow var pub 43 %; glow pub">Changed-value sampling sends only changes detected at its interval. Level is still 43 %, so nothing is published.</li>
+    <li data-act="set plc 47 %; flow plc var 47 %; set var 47 %; flow var pub 47 %; flow pub broker 47 %; set broker 47 %">The next poll reads 47 %. The change is detected and one message goes out.</li>
+    <li data-act="set pub None + Sample; flow var pub 47 %; flow pub broker 47 %; glow broker">Sampling mode None disables automatic sampling: a message is packaged only when logic calls Sample, for example at batch end.</li>
+  </ol>
+  <figcaption>Illustrative intervals; publishing faster cannot make stale source data fresher.</figcaption>
+</figure><p class="takeaway">Folder-based publishers use global model data, not a particular UI session.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client/add-mqtt-publisher.html" target="_blank" rel="noopener">MQTT Publisher, sampling and Store and Forward</a></li></ul></details><article class="slide" id="ch44-t05-s01" data-topic-id="ch44-t05" data-topic-title="Subscriber model and format" data-kind="concept"><h2>A message needs a matching destination model</h2><p class="claim">A subscription chooses a topic and supported payload format. The subscriber must know where the received values belong. Matching names, structure and types is as important as establishing the network connection.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="broker" data-at="1,1" data-shape="broker" data-value="connected">Broker</li>
+    <li data-id="json" data-at="2,1" data-shape="gear">JSON subscription <em>Default JSON</em></li>
+    <li data-id="folder" data-at="3,1" data-shape="folder">Tank1 folder <em>model variables</em></li>
+    <li data-id="txt" data-at="2,2" data-shape="gear">Text subscription <em>plain text</em></li>
+    <li data-id="var" data-at="3,2" data-shape="node">Setpoint <em>variable</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="broker" data-to="json">plant/skid/tank</li>
+    <li data-from="json" data-to="folder">match</li>
+    <li data-from="broker" data-to="txt"></li>
+    <li data-from="txt" data-to="var">link</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow broker json Level: 42.5; flow json folder Level 42.5; set folder Level 42.5; ok folder">Default JSON: members are matched to the variables in the model folder by name, structure and type. Level 42.5 updates Tank1/Level.</li>
+    <li data-act="flow broker txt 55; flow txt var 55; set var 55; ok var">Plain text: the payload is a single value, applied to one variable through a link.</li>
+    <li data-act="flow broker json TankLvl: 43; set json no match; warn json folder">The publisher renames Level to TankLvl. The message arrives, but nothing matches, so Tank1/Level is not updated.</li>
+    <li data-act="glow broker; set broker still connected">The broker connection still reports connected. Only the destination model reveals that the update never happened.</li>
+    <li data-act="clear json folder; set json --; flow broker json Level: 43; flow json folder Level 43; set folder Level 43; ok folder">Restore matching names on both sides, send a test message and confirm that Tank1/Level changed.</li>
+  </ol>
+  <figcaption>Topics and values are illustrative; inspect the variables, not only the connected indicator.</figcaption>
+</figure><p class="takeaway">Inspect the model after a test message, not only the connected indicator.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client/add-mqtt-subscriber.html" target="_blank" rel="noopener">MQTT Subscriber destination and payload formats</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client/add-mqtt-publisher/mqtt-publishing-complex-data-types.html" target="_blank" rel="noopener">Publishing complex MQTT data types</a></li></ul></details><article class="slide" id="ch44-t06-s01" data-topic-id="ch44-t06" data-topic-title="Historical restrictions versus 1.8" data-kind="concept"><h2>Separate released capabilities from old slides</h2><p class="claim">Older examples described scalar-only MQTT data. Optix 1.8 documentation explicitly supports complex models with the default payload. This change does not imply that every payload format, wildcard syntax or Sparkplug feature is supported.</p><figure data-scene="3x1">
+  <ul data-actors="">
+    <li data-id="tank" data-at="1,1" data-shape="node">Tank1 object <em>Level, Units</em></li>
+    <li data-id="pub" data-at="2,1" data-shape="gear" data-value="older release">MQTT publisher</li>
+    <li data-id="sub" data-at="3,1" data-shape="client">Subscriber <em>test client</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="tank" data-to="pub"></li>
+    <li data-from="pub" data-to="sub">payload</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow tank pub Level; flow pub sub 42; set sub scalar only">Older examples were scalar-only: a value such as Level travelled as a single number, not as part of one Tank1 object.</li>
+    <li data-act="set pub 1.8, Default; flow tank pub Tank1; flow pub sub Tank1 object; set sub structure; ok sub">Optix 1.8 documentation explicitly supports complex models with the Default payload: the whole Tank1 object is sent.</li>
+    <li data-act="set pub 1.8, other format; clear sub; set sub not implied; warn sub">Other payload formats have their own rules; arrays, for example, require Default. Support in one format implies nothing for another.</li>
+    <li data-act="set pub Sparkplug B; fail pub; set sub roadmap only">An old slide announced Sparkplug B as coming soon. A roadmap statement is not evidence of a released feature.</li>
+    <li data-act="clear pub sub; set pub 1.8, Default; flow pub sub Tank1 object; set sub tested; ok sub">Test the actual publisher and subscriber combination on the installed build before relying on a capability.</li>
+  </ol>
+  <figcaption>Pages can disagree: an older scalar-only tip still appears on the generic publisher page.</figcaption>
+</figure><p class="takeaway">Attach a version and configuration to every capability claim.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/system-features.html" target="_blank" rel="noopener">Released FactoryTalk Optix 1.8 system features</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client/add-mqtt-publisher/mqtt-publishing-complex-data-types.html" target="_blank" rel="noopener">Publishing complex MQTT data types</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client/add-mqtt-subscriber.html" target="_blank" rel="noopener">MQTT Subscriber destination and payload formats</a></li></ul></details><article class="slide" id="ch44-t07-s01" data-topic-id="ch44-t07" data-topic-title="MQTT licensing and topology" data-kind="practice"><h2>Draw the connections before sizing the license</h2><p class="claim">Local brokers, a shared central broker and multiple independent brokers create different connection arrangements. Historical one-token examples illustrate a topology, not a permanent ordering rule.</p><ul><li>List each broker, client role and target.</li><li>Enter the actual architecture into current Runtime Sizing.</li><li>Verify the generated application&#x27;s token demand and entitlements.</li></ul><p class="takeaway">Never quote a license from the number of topic names or from an old slide alone.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-landing-page/runtime-sizing.html" target="_blank" rel="noopener">Current Runtime Sizing guidance</a></li></ul></details><article class="slide" id="ch44-t08-s01" data-topic-id="ch44-t08" data-topic-title="Inspecting MQTT with external tools" data-kind="practice"><h2>Observe both sides of the contract</h2><p class="claim">An MQTT inspection client such as MQTTX can help separate an Optix model problem from a broker or payload problem. Use a test broker and non-sensitive messages, then compare the observed payload with the subscriber&#x27;s expectations.</p><ul><li>Subscribe to the exact test topic.</li><li>Inspect payload, QoS and retained state.</li><li>Publish a controlled test message and inspect the destination.</li></ul><p class="takeaway">Use protocol evidence to locate the fault instead of changing several settings at once.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt.html" target="_blank" rel="noopener">MQTT versions, roles and default payload</a></li></ul></details><article class="slide" id="ch44-t09-s01" data-topic-id="ch44-t09" data-topic-title="Complex payloads in 1.8" data-kind="concept"><h2>Send a coherent model, not an unexplained bag of numbers</h2><p class="claim">The default payload supports objects, nested folders, properties, structures and arrays, including multidimensional arrays. Publisher and subscriber models must agree. Arrays are supported only in the default payload format.</p><figure data-scene="3x1">
+  <ul data-actors="">
+    <li data-id="model" data-at="1,1" data-shape="node" data-value="Level 50">Tank1 object <em>publisher model</em></li>
+    <li data-id="pub" data-at="2,1" data-shape="gear" data-value="bare value">MQTT publisher</li>
+    <li data-id="sub" data-at="3,1" data-shape="folder">Tank1 copy <em>subscriber model</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="model" data-to="pub"></li>
+    <li data-from="pub" data-to="sub">payload</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow model pub 50; flow pub sub 50; set sub 50 = ?; warn sub">Sent as a bare number, 50 is ambiguous: it could be percent, a temperature, a state code or an array length.</li>
+    <li data-act="set pub Default payload; flow model pub Tank1; flow pub sub Tank1 object; clear sub; set sub Level 50 %; ok sub">The Default payload carries the object: names, nesting and properties such as Units show that 50 is Level in %.</li>
+    <li data-act="set model + Temps[2,3]; flow model pub Tank1; flow pub sub Tank1 + array; set sub + Temps[2,3]">Structures and arrays, even multidimensional ones such as Temps[2,3], travel in the same message. Arrays require the Default payload format.</li>
+    <li data-act="clear sub; set sub Units missing; warn sub">If the subscriber model lacks a member or uses an incompatible type, that value has no matching destination.</li>
+    <li data-act="clear sub; set sub all members; ok sub">Once both models agree on names, structure and compatible types, every member lands in its place.</li>
+  </ol>
+  <figcaption>Custom JSON and plain text have their own format constraints; Temps[2,3] is illustrative.</figcaption>
+</figure><p class="takeaway">Choose the payload contract before selecting the variables to publish.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client/add-mqtt-publisher/mqtt-publishing-complex-data-types.html" target="_blank" rel="noopener">Publishing complex MQTT data types</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt.html" target="_blank" rel="noopener">MQTT versions, roles and default payload</a></li></ul></details><article class="slide" id="ch44-t10-s01" data-topic-id="ch44-t10" data-topic-title="Logger publishing and resilience" data-kind="concept"><h2>Retained messages are not a historian</h2><p class="claim">A retained message helps a new subscriber learn the latest retained state. Store and Forward buffers outgoing records during a connection loss. Neither guarantees unlimited history, and a full buffer needs an explicit overwrite policy.</p><figure data-scene="4x1" data-demo="buffer">
+  <ul data-actors="">
+    <li data-id="logger" data-at="1,1" data-shape="table">Data logger <em>records</em></li>
+    <li data-id="buffer" data-at="2,1" data-shape="package">Store and Forward <em>buffer</em></li>
+    <li data-id="broker" data-at="3,1" data-shape="broker">Broker</li>
+    <li data-id="consumer" data-at="4,1" data-shape="db">Consumer <em>subscriber</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="logger" data-to="buffer"></li>
+    <li data-from="buffer" data-to="broker"></li>
+    <li data-from="broker" data-to="consumer"></li>
+  </ul>
+  <ol data-steps="">
+    <li>Produce one record while connected: it passes through the buffer and the broker to the consumer.</li>
+    <li>Disconnect broker, then produce records: Store and Forward holds them, up to the demo capacity of three.</li>
+    <li>Produce a fourth record: the buffer is full. This demo discards the oldest record; the other policy ignores new records.</li>
+    <li>Reconnect broker: the buffered records are forwarded. Compare delivered and dropped counts instead of assuming no loss.</li>
+  </ol>
+  <figcaption>Last Will reports an unexpected disconnection; it does not replay history.</figcaption>
+</figure><p class="takeaway">Define what may be lost, how it is detected, and who handles it.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client/add-mqtt-publisher.html" target="_blank" rel="noopener">MQTT Publisher, sampling and Store and Forward</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client.html" target="_blank" rel="noopener">MQTT client connection, identity and Last Will</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/system-features.html" target="_blank" rel="noopener">Released FactoryTalk Optix 1.8 system features</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch45.html" hidden>Next chapter: 45 REST API<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">44</span> MQTT</p><ul class="prereq-list"><li><a href="ch23.html" target="_blank" rel="noopener"><span class="chapter-number">23</span> Loggers<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch38.html" target="_blank" rel="noopener"><span class="chapter-number">38</span> Appendix: Using OPCUA certificates<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

@@ -1,0 +1,29 @@
+<section data-topic="ch17-t01" data-title="System object: device information and controlled configuration" data-kind="concept" data-objective="Identify system properties and separate read-only diagnostics from disruptive configuration actions." data-sources="t1-system">
+  <article class="slide" id="ch17-t01-s01"><h2>Expose device context without giving every user control</h2><p class="claim">The System object exposes supported DateAndTime, Device, Display and Application information. Runtime network-interface properties describe the actual target; available settings and permissions depend on the device.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="target" data-at="1,1" data-shape="device" data-value="192.168.1.20">Target device</li>
+    <li data-id="sys" data-at="2,1" data-shape="node">System object</li>
+    <li data-id="page" data-at="3,1" data-shape="screen" data-value="--">Diagnostics page <em>read-only</em></li>
+    <li data-id="ctl" data-at="2,2" data-shape="lock">IP and restart <em>protected</em></li>
+    <li data-id="user" data-at="3,2" data-shape="user" data-value="Operator">Panel user</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="target" data-to="sys">runtime target</li>
+    <li data-from="sys" data-to="page">read</li>
+    <li data-from="user" data-to="ctl"></li>
+    <li data-from="ctl" data-to="sys">write</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow target sys device data; glow sys">At runtime the System object exposes the actual target: date and time, device, display, application and its network interfaces.</li>
+    <li data-act="flow sys page 192.168.1.20; set page 192.168.1.20">A diagnostics page binds read-only labels to selected properties, such as the IP address. Reading them changes nothing.</li>
+    <li data-act="cut user ctl; flow user ctl restart; warn user">An operator presses Restart. The control is protected and this user lacks the permission, so the request stops there.</li>
+    <li data-act="set user Maintenance; link user ctl; flow user ctl new IP; flow ctl sys 192.168.1.30; flow sys target 192.168.1.30; set target 192.168.1.30">In a maintenance window, an authorized user changes the IP address on the target.</li>
+    <li data-act="set page reconnect; warn page; glow target">Clients still using the old address lose access until they reconnect to the new one.</li>
+  </ol>
+  <figcaption>Illustrative addresses. Available settings and permissions depend on the target device.</figcaption>
+</figure><p class="takeaway">Read system information freely only where appropriate; change it deliberately.</p></article>
+</section>
+<section data-topic="ch17-t02" data-title="First-line diagnosis and evidence collection" data-kind="practice" data-objective="Separate build, runtime, communication and target failures before making changes." data-sources="t1-system-log t1-drivers t1-license-faq t1-release t1-portal t1-logs-parser">
+  <article class="slide" id="ch17-t02-s01"><h2>Find the failing layer before changing the project</h2><p class="claim">A build error, a failed deployment and a stale controller value have different causes. Start with the first relevant error and identify which layer failed before changing several settings at once.</p><ol><li>Check Studio Output and build messages.</li><li>Check runtime logs, entitlement and target version.</li><li>Inspect station status, operation codes and the source value.</li></ol><p class="takeaway">One controlled change with evidence teaches more than five guesses.</p></article>
+  <article class="slide" id="ch17-t02-s02"><h2>Collect a timeline someone else can follow</h2><p class="claim">Record the release, target, time, reproduction steps and observed logs before restarting or redeploying. Emulator success narrows the investigation but does not prove target compatibility, permissions or network behavior.</p><ol><li>Correlate relevant log categories and severity levels.</li><li>Use the Runtime Logs Parser only through an approved data-handling workflow.</li><li>Compare observed symptoms with the selected release's known anomalies.</li></ol><p class="takeaway">Preserve evidence before an action removes it.</p></article>
+</section>

@@ -1,0 +1,77 @@
+<section data-topic="ch04-t01" data-title="Compatibility, upgrades and recovery copies" data-kind="concept" data-objective="Plan an upgrade without losing a version-compatible recovery path." data-sources="t1-projects t1-backup t1-release">
+  <article class="slide" id="ch04-t01-s01"><h2>An upgrade changes the engineering baseline</h2><p class="claim">Opening an older project in a newer Studio can upgrade its project and modules. Do not assume the upgraded copy will reopen in the older Studio; preserve the original before proceeding.</p><figure data-scene="4x2">
+  <ul data-actors>
+    <li data-id="orig" data-at="1,1" data-shape="doc">Original <em>Studio 1.7</em></li>
+    <li data-id="arch" data-at="1,2" data-shape="folder">Archive <em>original</em></li>
+    <li data-id="up" data-at="2,1" data-shape="client">Studio 1.8 <em>newer version</em></li>
+    <li data-id="copy" data-at="3,1" data-shape="doc">Upgraded copy</li>
+    <li data-id="old" data-at="3,2" data-shape="client">Studio 1.7 <em>older version</em></li>
+    <li data-id="test" data-at="4,1" data-shape="shield">Validation <em>acceptance test</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="orig" data-to="arch"></li>
+    <li data-from="orig" data-to="up">open a copy</li>
+    <li data-from="up" data-to="copy">upgrade</li>
+    <li data-from="copy" data-to="old"></li>
+    <li data-from="copy" data-to="test"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow orig arch copy; set arch 1.7 recorded; ok arch">Archive the known-good original and record its Studio version, here 1.7.</li>
+    <li data-act="flow orig up copy; flow up copy modules; set copy 1.8 format">Open a copy in the newer Studio. It upgrades the project format and its modules.</li>
+    <li data-act="cut copy old; flow copy old reopen; set old not assured; warn old">Do not assume the upgraded copy reopens in the older Studio. Saving with a newer version is not a downgrade path.</li>
+    <li data-act="flow copy test; set test build, run, target; ok test">Validate the copy: build it, exercise behavior, custom code and libraries, and test it on the intended target.</li>
+  </ol>
+  <figcaption>Versions are illustrative. Recovery restores a compatible copy; it does not reverse a conversion.</figcaption>
+</figure><p class="takeaway">An upgrade needs a rollback artifact and an acceptance test.</p></article>
+  <article class="slide" id="ch04-t01-s02"><h2>Automatic backup is a short recovery window</h2><p class="claim">Studio creates automatic, upgrade and recovery backups for different reasons. They are valuable local recovery points, but their limited history does not replace a protected release archive.</p><figure data-scene="4x2">
+  <ul data-actors>
+    <li data-id="auto" data-at="1,1" data-shape="folder">Automatic <em>on save</em></li>
+    <li data-id="upg" data-at="2,1" data-shape="folder">Upgrade <em>newer version</em></li>
+    <li data-id="rec" data-at="3,1" data-shape="folder">Recovery <em>before repair</em></li>
+    <li data-id="proj" data-at="2,2" data-shape="doc">Project <em>engineering PC</em></li>
+    <li data-id="arch" data-at="4,2" data-shape="db">Release archive <em>independent</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="proj" data-to="auto"></li>
+    <li data-from="proj" data-to="upg"></li>
+    <li data-from="proj" data-to="rec"></li>
+    <li data-from="proj" data-to="arch">release</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow proj auto save; set auto 3 copies">Saving the project creates automatic backups. Studio keeps three, so they cover only recent saves.</li>
+    <li data-act="flow proj upg upgrade; set upg 2 copies">Updating the project for a newer Studio version creates upgrade backups; two are kept.</li>
+    <li data-act="flow proj rec repair; set rec 1 copy">Opening a corrupt project and attempting repair creates one recovery backup.</li>
+    <li data-act="fail auto upg rec; warn proj">All these copies sit in a local folder on the engineering computer. If that computer is lost, they are lost with it.</li>
+    <li data-act="flow proj arch release; set arch restore tested; ok arch">A protected release archive is independent of that computer. Restoring it to a separate folder proves it works.</li>
+  </ol>
+  <figcaption>Counts reflect the consulted 1.8 project-backup documentation.</figcaption>
+</figure><p class="takeaway">Verify that a backup can be restored before depending on it.</p></article>
+</section>
+<section data-topic="ch04-t02" data-title="Project files and their responsibilities" data-kind="concept" data-objective="Locate model definitions, resources, C# sources and certificates in a project." data-sources="t1-source-format">
+  <article class="slide" id="ch04-t02-s01"><h2>A project is a structured set of files</h2><p class="claim">Optix stores much of its project as text, making engineering changes reviewable. Resource files and security material have different roles and must travel with the correct project package.</p><figure data-scene="4x2">
+  <ul data-actors>
+    <li data-id="optix" data-at="1,1" data-shape="doc">.optix files <em>references</em></li>
+    <li data-id="nodes" data-at="2,1" data-shape="code">Nodes <em>YAML model</em></li>
+    <li data-id="files" data-at="3,1" data-shape="folder">ProjectFiles <em>media, C# code</em></li>
+    <li data-id="pki" data-at="4,1" data-shape="cert">PKI <em>in ProjectFiles</em></li>
+    <li data-id="copy" data-at="1,2" data-shape="package">Copy <em>Nodes only</em></li>
+    <li data-id="review" data-at="2,2" data-shape="git">Review <em>text diff</em></li>
+    <li data-id="pub" data-at="4,2" data-shape="web">Public repo <em>sample</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="nodes" data-to="copy"></li>
+    <li data-from="nodes" data-to="review"></li>
+    <li data-from="pki" data-to="pub"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set optix modules; glow optix nodes">.optix and .optix.design hold project and module references. Nodes holds the information model as YAML text.</li>
+    <li data-act="flow nodes review Level: 50; set review 1 line changed; ok review">A changed value appears as a readable line of YAML, so a reviewer can see exactly what changed.</li>
+    <li data-act="flow nodes copy; set copy incomplete; warn copy">Copying only Nodes is incomplete: it leaves out project references, media, NetSolution C# sources and PKI material.</li>
+    <li data-act="cut pki pub; flow pki pub private key; fail pub">PKI holds public, private and rejected certificates for OPC UA. Private keys do not belong in a published sample.</li>
+  </ol>
+  <figcaption>Text-based does not mean safe to edit or distribute indiscriminately.</figcaption>
+</figure><p class="takeaway">Understand a file's purpose before editing, copying or publishing it.</p></article>
+</section>
+<section data-topic="ch04-t03" data-title="Release maintenance and security settings" data-kind="practice" data-objective="Check release compatibility, project secrets and known anomalies before an upgrade." data-sources="t1-install t1-release t1-studio-install t1-projects">
+  <article class="slide" id="ch04-t03-s01"><h2>Read the release before changing the project</h2><p class="claim">Side-by-side Studio installations support maintaining different project baselines. Before upgrading, check supported operating systems, generated .NET requirements, known anomalies and the project's security settings.</p><ol><li>Archive a versioned copy and keep the matching Studio available.</li><li>Distinguish released features from previews and roadmap presentations.</li><li>Review secret encryption, password policy and recovery access.</li></ol><p class="takeaway">A newer editor is an engineering change, not just a new icon.</p></article>
+</section>

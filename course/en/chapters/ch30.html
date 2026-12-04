@@ -1,0 +1,107 @@
+<section data-topic="ch30-t01" data-title="PDF reports: data and layout" data-kind="concept" data-objective="Explain how a Report combines runtime values, database records, and a printable layout." data-sources="t2-reports t2-report-object">
+  <article class="slide" id="ch30-t01-s01">
+    <h2>A report freezes a selected view of the process</h2>
+    <p class="claim">A Report produces a PDF from application values and database records using a defined layout. Header, sections, footer, and StyleSheet determine presentation; the chosen sources determine meaning. A batch report should identify the batch and time range, not silently mix historical samples with unrelated live values captured when somebody presses Print.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="db" data-at="1,1" data-shape="db">Batch records <em>DataLogger</em></li>
+    <li data-id="report" data-at="2,1" data-shape="doc">Report <em>header, sections</em></li>
+    <li data-id="pdf" data-at="3,1" data-shape="doc" data-value="--">PDF file</li>
+    <li data-id="live" data-at="2,2" data-shape="node" data-value="42 %">Live value <em>Tank1.Level</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="db" data-to="report">batch query</li>
+    <li data-from="live" data-to="report">read at Print</li>
+    <li data-from="report" data-to="pdf">Generate PDF</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set db B-117, 08-10 h; glow db">Data selection: the DataLogger holds the samples of batch B-117, recorded from 08:00 to 10:00.</li>
+    <li data-act="flow db report B-117 rows; set report B-117; ok db">The report queries only that batch. Its header names B-117 and the time range; its sections lay out the records.</li>
+    <li data-act="flow live report 42 % at 14:30; warn live">A live value read when somebody presses Print at 14:30 is not a batch sample. Label it as such, or leave it out.</li>
+    <li data-act="flow report pdf PDF; set pdf B-117 snapshot; ok pdf">Generate PDF writes the selected view to a file for review and distribution.</li>
+    <li data-act="set live 55 %; glow pdf">Tank1.Level moves on to 55 %. The PDF keeps what was selected when it was generated.</li>
+  </ol>
+  <figcaption>Illustrative batch and values. A PDF is a generated artifact, not a live HMI screen.</figcaption>
+</figure>
+    <p class="takeaway">Define the report's evidence before styling its pages.</p>
+  </article>
+</section>
+<section data-topic="ch30-t02" data-title="Report page properties and style" data-kind="practice" data-objective="Set page size, orientation, margins, and style for readable PDF output." data-sources="t2-report-object t2-reports">
+  <article class="slide" id="ch30-t02-s01">
+    <h2>Design for the output page, not the editor window</h2>
+    <p class="claim">Page size, orientation, margins, and StyleSheet define the usable report area. A wide batch table may need landscape orientation rather than smaller text. Leave space for repeated page furniture and realistic content lengths. The PDF must remain readable on screen and on the intended printer, not merely fit the designer's preview.</p>
+    <ol><li>Choose a real paper size and set margins.</li><li>Apply a consistent report style.</li><li>Generate a long test report and check clipping and page breaks.</li></ol>
+    <p class="takeaway">Test the final PDF at the size people will read.</p>
+  </article>
+</section>
+<section data-topic="ch30-t03" data-title="Report headers and footers" data-kind="practice" data-objective="Use visible header and footer regions to preserve context across pages." data-sources="t2-report-object">
+  <article class="slide" id="ch30-t03-s01">
+    <h2>Every page needs enough identity to stand alone</h2>
+    <p class="claim">A header can identify the site, tank, and report, while a footer supplies page numbering and generation context. Set each region's visibility and height deliberately. A repeated logo is less important than a batch identifier that prevents two printed reports being mixed. Reserve enough room for translated text and long timestamps.</p>
+    <ol><li>Configure header and footer content and height.</li><li>Generate a multi-page batch report.</li><li>Check whether a detached middle page still identifies its origin.</li></ol>
+    <p class="takeaway">Repeated context makes multi-page evidence less ambiguous.</p>
+  </article>
+</section>
+<section data-topic="ch30-t04" data-title="Report Panel, DataGrid, and page-break sections" data-kind="concept" data-objective="Choose section types based on the source and layout of the content." data-sources="t2-report-object">
+  <article class="slide" id="ch30-t04-s01">
+    <h2>Different content belongs in different sections</h2>
+    <p class="claim">A Panel section arranges labels, rectangles, images, nested panels, and dynamic values. A DataGrid section presents database query results such as logged samples or alarm history. A page break separates report sections when a new page improves meaning. Choose sections by information purpose rather than trying to force every record into positioned labels.</p>
+    <figure data-scene="4x2">
+  <ul data-actors>
+    <li data-id="panel" data-at="1,1" data-shape="doc">Panel section <em>batch summary</em></li>
+    <li data-id="grid" data-at="2,1" data-shape="table">DataGrid section <em>sample rows</em></li>
+    <li data-id="brk" data-at="3,1" data-shape="doc">Page break</li>
+    <li data-id="appr" data-at="4,1" data-shape="doc">Panel section <em>approvals</em></li>
+    <li data-id="vars" data-at="1,2" data-shape="node" data-value="B-117">Batch values <em>ID, target</em></li>
+    <li data-id="db" data-at="2,2" data-shape="db" data-value="12 rows">Query <em>logged samples</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="vars" data-to="panel">labels</li>
+    <li data-from="db" data-to="grid">rows</li>
+    <li data-from="panel" data-to="grid"></li>
+    <li data-from="grid" data-to="brk"></li>
+    <li data-from="brk" data-to="appr"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow vars panel B-117; set panel page 1; ok panel">Panel section: positioned labels, an image and dynamic values summarise batch B-117 and its target settings.</li>
+    <li data-act="flow db grid 12 rows; set grid 12 rows; ok grid">DataGrid section: the filtered history query returns 12 samples, and the grid renders one row per record.</li>
+    <li data-act="set db 240 rows; flow db grid 240 rows; set grid 240 rows, p. 1-5">A longer batch returns 240 rows. The same section repeats them over several pages; positioned labels, one per sample, could not.</li>
+    <li data-act="glow brk; flow brk appr new page; set appr page 6; ok appr">A page break between sections starts the approval panel on a fresh page instead of directly after the last row.</li>
+  </ol>
+  <figcaption>Illustrative row counts and pages. The section structure stays fixed while the data varies.</figcaption>
+</figure>
+    <p class="takeaway">Use a table section for variable-length records.</p>
+  </article>
+</section>
+<section data-topic="ch30-t05" data-title="Worked report section arrangement" data-kind="practice" data-objective="Assemble a batch report whose section order supports the reader's investigation." data-sources="t2-report-object">
+  <article class="slide" id="ch30-t05-s01">
+    <h2>Tell the batch story in a deliberate order</h2>
+    <p class="claim">Begin with a header that identifies the report, then a Panel summary, a DataGrid of batch records, and a second Panel explaining selected results. Add a page break where the next section should start fresh; finish pages with a useful footer. This sequence turns unrelated values into an understandable account of one batch.</p>
+    <ol><li>Header and Panel 1: batch identity and target settings.</li><li>DataGrid 1 and Panel 2: recorded samples and summary.</li><li>Page break and following section: exceptions; footer: page context.</li></ol>
+    <p class="takeaway">Layout order should follow the reader's questions.</p>
+  </article>
+</section>
+<section data-topic="ch30-t06" data-title="Generate a PDF from a runtime event" data-kind="practice" data-objective="Configure Generate PDF with an explicit output path and report locale." data-sources="t2-report-generate">
+  <article class="slide" id="ch30-t06-s01">
+    <h2>The event starts generation; its arguments define the artifact</h2>
+    <p class="claim">Associate the Report's Generate PDF method with an intended event, such as a button click. Provide OutputPath and an appropriate LocaleId so the resulting file has the right destination, translations, units, and formats. A report generated on the runtime device is not automatically downloaded to the operator's browser.</p>
+    <ol><li>Configure MouseClick to call Generate PDF.</li><li>Use a test output path and explicit report locale.</li><li>Open the resulting PDF and verify batch, language, units, and timestamps.</li></ol>
+    <p class="takeaway">Generation and delivery are separate steps.</p>
+  </article>
+</section>
+<section data-topic="ch30-t07" data-title="Report output path and file ownership" data-kind="practice" data-objective="Choose a writable runtime path and avoid accidental report replacement or exposure." data-sources="t2-report-generate t2-web-engine">
+  <article class="slide" id="ch30-t07-s01">
+    <h2>OutputPath belongs to the runtime filesystem</h2>
+    <p class="claim">A path such as <code>%APPLICATIONDIR%/BatchReport.pdf</code> refers to application storage on the runtime target. It is not the operator laptop's Downloads folder. Choose naming and access rules that avoid unintentionally overwriting prior batch evidence. Verify write permissions and a deliberate retrieval route, especially when runtime runs as a service or on an embedded device.</p>
+    <ul><li>Identify the owning device and execution account.</li><li>Check free space, filename collisions, and retention.</li><li>Expose only intended files through an approved download mechanism.</li></ul>
+    <p class="takeaway">A generated file needs a storage and retrieval policy.</p>
+  </article>
+</section>
+<section data-topic="ch30-t08" data-title="Charts, wrapping, and target report support" data-kind="practice" data-objective="Validate rich report content and headless generation on the intended target and firmware." data-sources="t2-reports t2-report-object t2-features t2-curriculum-overview">
+  <article class="slide" id="ch30-t08-s01">
+    <h2>Report capability must be checked where it will run</h2>
+    <p class="claim">Charts and trends can make batch evidence easier to interpret when supported by the report layout. Optix 1.8 adds report DataGrid word wrapping for long content. Validate realistic timestamps and operator notes rather than short sample labels. Headless report generation on OptixEdge or Embedded Edge Compute must be checked against the exact supported firmware and runtime combination.</p>
+    <ol><li>Generate a report containing long text and representative chart data.</li><li>Check locale, pagination, output permissions, and image fidelity.</li><li>Repeat on the intended target; do not infer support from the desktop emulator.</li></ol>
+    <p class="takeaway">A correct desktop PDF is not evidence of every target's support.</p>
+  </article>
+</section>

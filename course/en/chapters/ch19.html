@@ -1,0 +1,61 @@
+<section data-topic="ch19-t01" data-title="Template libraries: reuse components with dependencies" data-kind="concept" data-objective="Explain how library components are shared, versioned, imported, and checked for conflicts." data-sources="t2-libraries">
+  <article class="slide" id="ch19-t01-s01">
+    <h2>A library is a parts shelf for many projects</h2>
+    <p class="claim">A reusable motor faceplate needs more than its drawing: it can depend on types, variables, and supporting logic. Default libraries supply read-only starting material. Custom local or remote libraries organize reusable elements into folders and can use Git history. Importing a component brings a project copy that must fit the destination model.</p>
+    <figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="lib" data-at="1,1" data-shape="package" data-value="--">MotorFaceplate <em>library item</em></li>
+    <li data-id="imp" data-at="2,1" data-shape="gear" data-value="--">Import review</li>
+    <li data-id="types" data-at="3,1" data-shape="type" data-value="MotorType">Project types</li>
+    <li data-id="copy" data-at="4,1" data-shape="screen" data-value="--">Project copy <em>Motor1</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="lib" data-to="imp">import</li>
+    <li data-from="imp" data-to="types">compare</li>
+    <li data-from="types" data-to="copy"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set lib needs MotorType; glow lib">A custom library holds MotorFaceplate, whose speed label needs a custom MotorType. Default libraries are read-only starting material.</li>
+    <li data-act="flow lib imp faceplate + type; set imp 2 nodes">Importing brings the faceplate together with its dependencies, so one library item can add several nodes.</li>
+    <li data-act="flow imp types MotorType; set types name conflict; warn types">The project already has a MotorType. Replacing it could change existing instances, so the conflict is resolved deliberately.</li>
+    <li data-act="clear types; set types MotorType; flow types copy faceplate; set copy Motor1; ok copy">After review, the faceplate becomes a project copy configured for Motor1. It is not a live link back to the library.</li>
+  </ol>
+  <figcaption>Reuse transports structure; it does not remove integration work.</figcaption>
+</figure>
+    <p class="takeaway">Review dependencies and naming conflicts before accepting an import.</p>
+  </article>
+  <article class="slide" id="ch19-t01-s02">
+    <h2>Version the shelf, not only the machine project</h2>
+    <p class="claim">Create a local library for experiments or a remote library for team sharing. Add descriptions so engineers understand intended use, then commit meaningful versions. Libraries are tied to Studio compatibility. An upgrade is not a promise of downgrade support, and changing the shared library should not silently redefine every deployed motor faceplate.</p>
+    <figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="lib" data-at="1,1" data-shape="folder" data-value="v1.2 draft">Remote library <em>named folders</em></li>
+    <li data-id="git" data-at="2,1" data-shape="git" data-value="v1.1">Git history</li>
+    <li data-id="test" data-at="3,1" data-shape="gear" data-value="--">Test project <em>disposable</em></li>
+    <li data-id="prod" data-at="4,1" data-shape="screen" data-value="v1.1">Machine project <em>own copy</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="lib" data-to="git">commit</li>
+    <li data-from="git" data-to="test">import</li>
+    <li data-from="test" data-to="prod" data-hidden>explicit update</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow lib">Pump, tank and navigation parts sit in named subfolders of a remote library, each with a description of its intended use.</li>
+    <li data-act="flow lib git v1.2; set git v1.2; set lib v1.2">The change is committed as a meaningful version, so the team can see what changed and when.</li>
+    <li data-act="flow git test v1.2; set test Studio 1.8; ok test">Test the import into a disposable project with the team's Studio release. A library saved by a newer release may not open in an older one.</li>
+    <li data-act="glow prod">Deployed machine projects still hold their v1.1 copies. Changing the shared library does not silently redefine them.</li>
+    <li data-act="link test prod; flow test prod v1.2; set prod v1.2; ok prod">Updating a machine project is a deliberate step, promoted like a project release after the test passes.</li>
+  </ol>
+  <figcaption>Illustrative versions. Adding to a library, importing and updating a reference are separate actions.</figcaption>
+</figure>
+    <p class="takeaway">Promote a tested library revision as deliberately as a project release.</p>
+  </article>
+</section>
+<section data-topic="ch19-t02" data-title="Library lifecycle and supplied process libraries" data-kind="practice" data-objective="Evaluate a library item before importing it into an industrial application." data-sources="t2-libraries t2-library-references t2-cheatsheet">
+  <article class="slide" id="ch19-t02-s01">
+    <h2>Inspect the component before trusting the component</h2>
+    <p class="claim">Use Content to inspect what a library provides and Info to understand its purpose and revision. A familiar pump symbol may bring scripts, bindings, or device assumptions. Supplied process and device libraries, including applicable PlantPAx libraries, need matching versions. Library origin is useful evidence, not proof that a component fits this machine.</p>
+    <ol><li>Compare Studio, library, and controller-library requirements.</li><li>Review dependencies, naming conflicts, and imported scripts.</li><li>Bind a test motor and verify operation before reuse in production.</li></ol>
+    <p class="takeaway">A project copy has its own lifecycle after import.</p>
+  </article>
+</section>

@@ -1,92 +1,65 @@
 # Publishing and Content Visibility
 
-What is versioned, what is publicly deployed, what stays trainer-only, and the exact boundary of the GitHub Pages artifact.
+## Publication boundary
 
-## 1. Principle
+The Pages workflow uploads **only `workbook`** after the course checks. It contains the participant catalog, 50 chapter pages, shared static assets, 20 legacy migration pages, optional exercises, the component reference and the generated script-free reader.
 
-- **Version everything needed to maintain the platform**, whether or not it is publicly deployed. Being unpublished is never a reason to leave a source file out of Git.
-- **Publish only participant-facing workbook content.** The Pages workflow uploads one folder, `workbook/`, and nothing else.
+| Content | Tracked | Included in Pages |
+| --- | --- | --- |
+| Participant chapters, catalog and public metadata search | Yes | Yes |
+| CSV snapshot, authored fragments, sources and coverage under `course` | Yes | No |
+| Authored speaker notes and generated `trainer` companion | Yes | No |
+| Quiz, question banks and server | Yes | No |
+| Build tools, tests, documentation and Wayground spreadsheets | Yes | No |
+| Local `ANSWER_KEY.md`, `internal`, credentials and participant results | No | No |
+| Generated `workbook\modules\training_onedrive_ipad.html` reader | No | Yes, after its CI build |
 
-## 2. Versioned versus Deployed
+**Outside Pages does not mean confidential.** The repository's existing ignore policy describes it as public. Tracked speaker notes, question banks and spreadsheets are therefore readable by repository visitors. Their exclusion from Pages only keeps them out of participant delivery. Never store secrets or confidential trainer material in tracked files without an appropriate repository/access policy.
 
-| Content | Versioned in Git | Public on GitHub Pages | Audience |
-| --- | :---: | :---: | --- |
-| `workbook/` (index, modules, exercises, component reference, assets) | Yes | **Yes** | Participants |
-| `quiz/` (server, runtime, question banks, tests, lockfile) | Yes | No | Served by the quiz Node server during an event |
-| `tools/wayground/` (`ANSWER_KEY.md`, spreadsheets, generator) | Yes | **No** | **Trainer-only** |
-| `tools/` (other build scripts, launchers, `verify_workbook.js`) | Yes | No | Maintainers |
-| `docs/` (architecture and repository layout, question-bank format, this document) | Yes | No | Maintainers and collaborators |
-| `internal/` (frozen recovery and migration records) | Yes | No | Maintainers; see [internal/recovery/README.md](../internal/recovery/README.md) |
-| `roadmap/` | Yes | No | Maintainers and collaborators |
-| `.github/workflows/` | Yes | No | Maintainers |
-| `.gitignore`, `.gitattributes`, `README.md`, `CONTRIBUTING.md` | Yes | No | Maintainers |
+## Trainer delivery
 
-**Not versioned** (see [.gitignore](../.gitignore)): `node_modules` and npm caches; logs; test output; temporary files; IDE caches; OS metadata; credentials and `.env` files; private participant results (`quiz/exports/`, `quiz/results/`); and the generated single-file reader `workbook/modules/training_onedrive_ipad.html`.
+Open `trainer\index.html` on the trainer display. It follows the same slide IDs and links to participant slides. Its expandable notes support the spoken explanation, questions, misconceptions and version caveats. Do not copy the companion into `workbook`, embed its text in public scripts, or serve the repository root to participants.
 
-Two generated files **are** versioned because they cannot be rebuilt reliably everywhere: `workbook/component-reference/component-data.js` (needs a local Optix Studio Help install) and the Wayground spreadsheets (need `openpyxl`).
+The reader builder consumes only participant fragments. It includes all slides, shows each animated scene as its numbered text steps, embeds CSS, and has no scripts or speaker notes. Printing a chapter also exposes every public slide.
 
-## 3. Trainer-Only Material
+The quiz remains a separate Node application. Its question banks contain answers and are sent to participant browsers because grading is client-side; they are not secret merely because they are not in Pages.
 
-`tools/wayground/ANSWER_KEY.md` is the instructor answer key. It, the four spreadsheets next to it (which contain the correct answers) and `generate_quizzes.py` are trainer-only:
+## Routes and local use
 
-- versioned in Git and available to repository collaborators;
-- **outside** the Pages artifact;
-- **not linked** from any public workbook page;
-- marked as trainer-only in [tools/wayground/README.md](../tools/wayground/README.md).
-
-The question banks in `quiz/question-banks/` also contain answers and explanations. They are not on Pages, but the quiz server sends them to each participant's browser because grading runs client-side. Treat them as readable by anyone who can open the quiz.
-
-> **Repository visibility matters.** Keeping a file out of Pages does not hide it if the repository itself is public. For the answer key and question banks to stay trainer-only, the ASEM repository must be **private or internal**. The `internal/` folder is likewise only a convention: it is not deployed, but it is as visible as the repository. This is the one decision still required before publishing (section 6).
-
-## 4. GitHub Pages Artifact Boundary
-
-[.github/workflows/pages.yml](../.github/workflows/pages.yml) uploads `path: workbook`. The artifact is therefore exactly the 27 files below the `workbook/` folder:
-
-| Files | Count |
-| --- | ---: |
-| Modules `modules/m00-...` to `m19-...` | 20 |
-| `index.html` | 1 |
-| `assets/` (`report.css`, `training.css`, logo) | 3 |
-| `component-reference/` (page and data) | 2 |
-| `exercises/exercises.html` | 1 |
-| **Total** | **27** |
-
-**Confirmation: no answer key, instructor solution file or other trainer-only file enters the Pages artifact.**
-
-- No file under `workbook/` has a name suggesting answers, solutions, instructor or trainer material, and no spreadsheet, archive, key or `.env` file exists there; the artifact contains no dotfiles.
-- No public page links to `ANSWER_KEY.md`, the Wayground files or `tools/`.
-- Served over HTTP at a project-site path, `ANSWER_KEY.md`, `tools/wayground/ANSWER_KEY.md`, `day1_basics.xlsx` and `server.js` all return 404.
-
-**One thing to be aware of:** the public workbook page `modules/m00-architecture.html` contains a collapsible "Show Solution" block with the worked answer to a licensing-sizing exercise. It is participant-facing, part of the module text, and unchanged. If you consider it trainer-only, it must be removed from that page; this is not a file-level boundary issue. No other public page contains a solution block, and `exercises/exercises.html` contains none.
-
-Enforcement: `tools/workbook/verify_workbook.js` fails if trainer-like file names, spreadsheets, archives or hidden files appear under `workbook/`, if a public page references trainer-only paths, or if the workflow stops publishing only `workbook/`. It is **not yet run by the workflow**; running it in CI before the Pages upload is a recommended follow-up.
-
-## 5. Canonical Workbook URLs
-
-Relative to the site root (for a project site: `https://<owner>.github.io/<repository>/`; this address is inferred from GitHub's naming pattern, not verified against a live deployment):
-
-| Page | URL |
+| Resource | Path relative to the workbook |
 | --- | --- |
-| Index | `index.html` |
-| Modules | `modules/m00-architecture.html`, `modules/m01-ide.html`, ... `modules/m19-appendix.html` |
+| Catalog | `index.html` |
+| Chapters | `chapters/ch01.html` through `chapters/ch50.html` |
+| Exact slide | `chapters/ch42.html#ch42-t20-s02` |
+| Preserved module routes | `modules/m00-architecture.html` through `modules/m19-appendix.html` |
+| Reader | `modules/training_onedrive_ipad.html` |
 | Exercises | `exercises/exercises.html` |
 | Component reference | `component-reference/component-reference.html` |
 
-The component reference is published for the first time with this layout: it was previously untracked, so older Pages deployments never contained it.
+The course works from local files and beneath a GitHub Pages project subpath. The twenty module landing pages preserve their original fragment anchors and point to relevant new chapters, with multiple destinations where the old grouping combined subjects. The older pre-reorganization root-level `/mNN-...` URLs are outside this migration.
 
-## 6. Remaining Decisions Before Publishing
+## Checks and release blockers
 
-1. **Repository visibility.** Private or internal is required for the answer key and question banks to stay trainer-only.
-2. **Pages access.** GitHub Pages sites are publicly reachable by default; whether a private repository can restrict Pages depends on the organization's GitHub plan. Confirm this for the ASEM organization if the workbook is not meant to be public.
-3. **Old URLs.** The former root-level module URLs (`/m00-architecture.html` ...) and `/exercises.html` are not redirected and return 404; only the URLs in section 5 exist.
-4. **The "Show Solution" block in M0.** Keep it as participant material, or remove it.
+The workflow runs Python contract/generation tests, deterministic-output checks, Node search/routing/scene tests, Chromium browser checks and the workbook boundary/link validator before upload. The browser checks cover:
+- local-file use and project-subpath hosting
+- the sticky tier menu, collapsible tiers and metadata search
+- the prerequisite dialog and all-slide traversal
+- scene playback, controlled simulations and reduced motion
+- every slide fitting 1280x720 and 1920x1080 without scrollbars
+- small-screen navigation, print and no-JavaScript reading
 
-## 7. How to Verify
+Public output is checked for notes markup, private paths and copied note paragraphs. Fixture tests use a private sentinel to check the HTML, catalog metadata and reader generation. These checks supplement editorial review; they do not prove a source claim or an Optix runtime example.
+
+The existing `verify_workbook.js` also requires `tools\wayground\ANSWER_KEY.md`. It is absent and git-ignored. **That release gate is deliberately still failing.** The owner must reconcile the local private-asset requirement with CI/publication policy; this implementation neither invents an answer key nor silently bypasses the check. A normal public checkout cannot obtain that private file automatically.
+
+Technical material is original, grounded in official documentation and clearly qualified historical examples. No PDF imagery or bulk extracted slides are redistributed. Source-review status lives in `course\sources.json`; target-specific Optix execution remains unverified. Public examples and browser simulations are not commissioning instructions for live equipment.
 
 From the repository root:
 
 ```powershell
-node tools/workbook/verify_workbook.js
+python .\tools\workbook\build_course.py --check
+python .\tools\workbook\build_onedrive_reader.py
+node .\tools\workbook\verify_workbook.js
 ```
 
-It checks local links and anchors and the Pages boundary, and exits non-zero on any failure.
+Do not report the final command as passing while the missing-answer-key failure remains. No repository push or publication is implied by building or checking the local course.

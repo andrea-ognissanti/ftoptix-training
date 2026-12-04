@@ -1,0 +1,96 @@
+<section data-topic="ch41-t01" data-title="Audit evidence versus electronic approval" data-kind="concept" data-objective="Distinguish authentication, recorded audit history, and a signature workflow that gates a change." data-sources="t2-audit t2-audit-config t2-event-logger t2-compliance">
+  <article class="slide" id="ch41-t01-s01">
+    <h2>Knowing who acted is different from requiring approval first</h2>
+    <p class="claim">Authentication establishes identity. Event Logger audit history records selected operations, including user, time, node, and changed values when available. Audit signing adds a workflow before a protected change is accepted. Configure signing on the intended variables and record the relevant events; neither an ordinary login nor an audit row alone proves that approval was required.</p>
+    <figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="op" data-at="1,1" data-shape="user">Operator <em>logged in</em></li>
+    <li data-id="gate" data-at="2,1" data-shape="lock" data-hidden>Audit signing <em>workflow</em></li>
+    <li data-id="var" data-at="3,1" data-shape="node" data-value="70 °C">BatchTemp <em>variable</em></li>
+    <li data-id="log" data-at="4,1" data-shape="doc">Event Logger <em>audit history</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="op" data-to="var">write</li>
+    <li data-from="op" data-to="gate"></li>
+    <li data-from="gate" data-to="var"></li>
+    <li data-from="var" data-to="log">event</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set op Anna; ok op">Authentication: Anna logs in. The system now knows who is acting, and nothing more.</li>
+    <li data-act="flow op var 75 °C; set var 75 °C; flow var log event; set log Anna: 70→75">Without signing, Anna changes the batch temperature to 75 °C. The Event Logger records user, time, node, and old and new values.</li>
+    <li data-act="warn log">The row shows who changed the value. It cannot show that an approval was required before the change was accepted.</li>
+    <li data-act="clear log; unlink op var; show gate; flow op gate 80 °C; set gate waiting; warn gate">Audit signing is now configured on BatchTemp. The next change, to 80 °C, stops at the workflow and is not yet accepted.</li>
+    <li data-act="clear gate; set gate signed; ok gate; flow gate var 80 °C; set var 80 °C; flow var log event; set log signed: 75→80; ok log">An authorized signer completes the workflow. Only then is 80 °C accepted, and the event is recorded with its context.</li>
+  </ol>
+  <figcaption>Login identifies, signing gates, the audit log records: three separate controls.</figcaption>
+</figure>
+    <p class="takeaway">Design the approval gate and the audit trail separately, then test them together.</p>
+  </article>
+</section>
+<section data-topic="ch41-t02" data-title="Confirm, Sign, and DoubleSign workflows" data-kind="practice" data-objective="Configure authorized signers and verify acceptance, cancellation, and rejection paths." data-sources="t2-audit t2-audit-config t2-audit-reference">
+  <article class="slide" id="ch41-t02-s01">
+    <h2>Choose the evidence required before accepting the change</h2>
+    <p class="claim">ConfirmWorkflow asks for confirmation. SignWorkflow adds authentication by an authorized signer. DoubleSignWorkflow requires two authenticated users, including an authorized second signer. Configure permitted users or groups and any variable-specific overrides, and explain optional notes. A cancelled or unauthorized workflow must not apply the protected value through another unguarded action path.</p>
+    <ol><li>Configure SigningController and the variable's AuditSigning Signature.</li><li>Try approved, cancelled, and unauthorized changes.</li><li>Inspect both target value and event evidence for each outcome.</li></ol>
+    <p class="takeaway">Test what does not happen when approval fails.</p>
+  </article>
+</section>
+<section data-topic="ch41-t03" data-title="File signing, verification, and compliance boundaries" data-kind="concept" data-objective="Explain file-integrity verification without equating it to operator approval or automatic compliance." data-sources="t2-file-sign t2-file-sign-config t2-compliance t2-cheatsheet-audit">
+  <article class="slide" id="ch41-t03-s01">
+    <h2>A file signature protects the artifact, not the process decision</h2>
+    <p class="claim">The supplied File sign and verify NetLogic can sign generated reports or exported data and verify a file against its signature. This helps detect changed bytes when the verification key is trusted. It does not prove the reported process data was correct or that an operator approved the action. Electronic approval and file integrity solve different problems.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="sensor" data-at="1,1" data-shape="device" data-value="42 %">Level sensor</li>
+    <li data-id="report" data-at="2,1" data-shape="doc">Batch report <em>exported file</em></li>
+    <li data-id="ver" data-at="3,1" data-shape="shield">Verification <em>public key</em></li>
+    <li data-id="key" data-at="2,2" data-shape="key">Private key <em>SignFile</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="sensor" data-to="report"></li>
+    <li data-from="key" data-to="report"></li>
+    <li data-from="report" data-to="ver">file + signature</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow sensor report 42 %; set report Level 42 %">The application writes the batch report, including Level 42 %, to a file.</li>
+    <li data-act="flow key report signature; set report signed; ok report">SignFile uses the protected private key to produce a signature for the file's exact bytes.</li>
+    <li data-act="flow report ver; set ver match; ok ver">VerifyFileSignature checks the file with the trusted public key: the bytes still match the signature.</li>
+    <li data-act="clear report ver; set report edited: 24 %; warn report; flow report ver; set ver mismatch; fail ver">Someone edits a copy, changing 42 to 24. Verification fails: the change is detected instead of silently accepted.</li>
+    <li data-act="set sensor not proven; warn sensor">A matching signature would still say nothing about whether the sensor reading was right or whether an operator approved the batch.</li>
+  </ol>
+  <figcaption>The signature is only as trustworthy as the custody of the private key.</figcaption>
+</figure>
+    <p class="takeaway">Integrity evidence is one control within a validated system.</p>
+  </article>
+  <article class="slide" id="ch41-t03-s02">
+    <h2>Compliance is a system responsibility</h2>
+    <p class="claim">Features such as audit logging, signature workflows, and file verification can support 21 CFR Part 11 requirements. They do not certify a project automatically. The organization must define access rules, key custody, record retention, procedures, training, and validation evidence for its intended use. Test both successful operations and attempts that should be rejected.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="feat" data-at="1,1" data-shape="package">Optix features <em>audit, signing</em></li>
+    <li data-id="sys" data-at="2,1" data-shape="shield">Validated system <em>intended use</em></li>
+    <li data-id="test" data-at="3,1" data-shape="user">Negative test <em>unauthorized</em></li>
+    <li data-id="rec" data-at="1,2" data-shape="db">Records <em>audit history</em></li>
+    <li data-id="key" data-at="2,2" data-shape="key">Signing keys <em>signer identity</em></li>
+    <li data-id="proc" data-at="3,2" data-shape="doc">Procedures <em>and training</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="feat" data-to="sys">support</li>
+    <li data-from="test" data-to="sys">attempt</li>
+    <li data-from="sys" data-to="rec"></li>
+    <li data-from="sys" data-to="key"></li>
+    <li data-from="sys" data-to="proc"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow feat sys; set sys not certified; warn sys">Audit logging, signature workflows and file verification support 21 CFR Part 11 requirements. Installing them certifies nothing.</li>
+    <li data-act="flow sys rec retrieve; set rec complete; ok rec">Validate record completeness and retrievability: retrieve the audit records, also after a backup and restore.</li>
+    <li data-act="set key custody defined; ok key">Protect signer identity and signing keys: define access rules and who holds custody of each key.</li>
+    <li data-act="set proc documented; ok proc">Document approval, review, recovery and change control, and train the people who follow those procedures.</li>
+    <li data-act="cut test sys; flow test sys sign; set test refused, logged">Test attempts that must fail: an unauthorized signer is refused, and the refusal is recorded.</li>
+    <li data-act="clear sys; set sys evidence; ok sys">Records, keys, procedures and rejection tests together form validation evidence for the organization's intended use.</li>
+  </ol>
+  <figcaption>Part 11 requires management procedures as well as technical controls.</figcaption>
+</figure>
+    <p class="takeaway">A feature checklist is not a compliance determination.</p>
+  </article>
+</section>

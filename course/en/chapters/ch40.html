@@ -1,0 +1,115 @@
+<section data-topic="ch40-t01" data-title="Laboratory InfluxDB container architecture" data-kind="concept" data-objective="Explain the container, persistent storage, port, and version boundary in the historical InfluxDB exercise." data-sources="t2-influx-container t2-influx t2-influx-limits">
+  <article class="slide" id="ch40-t01-s01">
+    <h2>Pin the database generation before building the lab</h2>
+    <p class="claim">The historical container exercise uses InfluxDB's organization, bucket, and token model. Do not copy <code>influxdb:latest</code>: that tag can move to a different generation. Select a specifically verified compatible version, persist its data in a named volume, and expose only the required lab port. A container restart policy is not a database backup.</p>
+    <figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="optix" data-at="1,1" data-shape="client">Optix <em>remote store</em></li>
+    <li data-id="port" data-at="2,1" data-shape="network">Port mapping <em>8086:8086</em></li>
+    <li data-id="ctr" data-at="3,1" data-shape="package">Container <em>influxdb image</em></li>
+    <li data-id="vol" data-at="4,1" data-shape="db">Named volume <em>influxdb-storage</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="optix" data-to="port"></li>
+    <li data-from="port" data-to="ctr"></li>
+    <li data-from="ctr" data-to="vol">mount</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set ctr :latest; warn ctr">The historical example uses influxdb:latest. That tag can move to another database generation and break the organization, bucket and token model.</li>
+    <li data-act="clear ctr; set ctr pinned version; ok ctr">Pin an exact version verified as compatible. Rebuilding the lab then reproduces the same service.</li>
+    <li data-act="flow optix port 8086; flow port ctr 8086; ok port">Optix reaches the service through one mapped lab port, 8086:8086. No other port is exposed.</li>
+    <li data-act="flow ctr vol points; set vol data stored">The database files are written to the named volume, outside the container itself.</li>
+    <li data-act="set ctr recreated; flow vol ctr data; ok vol">Replace the container and the volume still holds the data. A restart policy only restarts the container; neither is a backup.</li>
+  </ol>
+  <figcaption>Image version, network exposure and stored data are separate choices.</figcaption>
+</figure>
+    <p class="takeaway">A reproducible lab pins versions and protects its data.</p>
+  </article>
+</section>
+<section data-topic="ch40-t02" data-title="Configure the remote InfluxDB DataStore" data-kind="practice" data-objective="Match connection, bucket, token, and TLS settings to the intended service." data-sources="t2-influx t2-influx-limits">
+  <article class="slide" id="ch40-t02-s01">
+    <h2>Organization, bucket, and token must agree</h2>
+    <p class="claim">Configure the remote Influx DataStore with server, port, organization, bucket, and an appropriately scoped token. Enable the documented secure connection and validate the server certificate using trusted material. Then write a known level sample and retrieve it through the supported connector path. A reachable web interface does not prove Optix has permission to store or read measurements.</p>
+    <ol><li>Match endpoint and bucket configuration exactly.</li><li>Configure TLS trust and required token permissions.</li><li>Verify an inserted measurement and its timestamp, fields, and tags.</li></ol>
+    <p class="takeaway">Test the application data path, not just the administration page.</p>
+  </article>
+</section>
+<section data-topic="ch40-t03" data-title="Worked InfluxDB initialization mapping" data-kind="practice" data-objective="Map a laboratory server's initialization settings to the Optix connection without exposing administrator secrets." data-sources="t2-influx-container t2-influx">
+  <article class="slide" id="ch40-t03-s01">
+    <h2>Use a small, explicit laboratory configuration</h2>
+    <p class="claim">For a compatible laboratory service, choose a named organization such as Training and a bucket such as TankHistory with finite retention. Initial setup creates administrative credentials; the HMI should later use a narrower token. Persist data in the intended volume and verify the service's actual settings after startup rather than assuming environment-variable names guarantee the desired state.</p>
+    <ol><li>Review pinned image, port mapping, volume, organization, and bucket.</li><li>Supply setup secrets through protected files or an approved secret mechanism.</li><li>Configure Optix from the verified service settings and a scoped token.</li></ol>
+    <p class="takeaway">Initialization credentials are not the application's long-term access policy.</p>
+  </article>
+</section>
+<section data-topic="ch40-t04" data-title="InfluxDB query and data-model limitations" data-kind="concept" data-objective="Explain the built-in connector's query subset and time-series constraints." data-sources="t2-influx-limits t2-influx t2-recipes">
+  <article class="slide" id="ch40-t04-s01">
+    <h2>A time-series connector is not a relational recipe store</h2>
+    <p class="claim">The documented Optix Influx interface translates a limited SQL subset to InfluxQL; it is not an unrestricted Flux console. Relational joins and UPDATE are unavailable in that path. Recipes need a compatible relational store rather than Influx. Timestamp and tag design also matter because points with the same series identity and timestamp can overwrite one another.</p>
+    <figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="q" data-at="1,1" data-shape="code">SQL query <em>from Optix</em></li>
+    <li data-id="tr" data-at="2,1" data-shape="gear">Translation <em>to InfluxQL</em></li>
+    <li data-id="db" data-at="3,1" data-shape="db">InfluxDB <em>TankHistory</em></li>
+    <li data-id="lg" data-at="4,1" data-shape="event">Event logger <em>alarm events</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="q" data-to="tr"></li>
+    <li data-from="tr" data-to="db">InfluxQL</li>
+    <li data-from="db" data-to="lg">write</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set q ORDER BY time; flow q tr SELECT; flow tr db InfluxQL; ok tr">A query inside the documented subset, such as a SELECT ordered by time, is translated to InfluxQL and runs.</li>
+    <li data-act="set q JOIN / UPDATE; clear tr; flow q tr JOIN; fail tr; set tr not supported">Joins and UPDATE are outside the subset. Recipes need such relational operations, so they belong in a relational store.</li>
+    <li data-act="flow lg db 2 alarms; set db 1 point; warn db">Two alarm events share a timestamp and the same series identity. They can overwrite each other: one point remains.</li>
+    <li data-act="set lg tag: AlarmId; flow lg db 2 alarms; set db 2 points; clear db; ok db">A tag such as the alarm identity makes the series distinct, so both events remain as separate points.</li>
+  </ol>
+  <figcaption>Timestamps are part of each point's identity, so synchronize device clocks too.</figcaption>
+</figure>
+    <p class="takeaway">Design for the connector's documented subset and the database's point model.</p>
+  </article>
+</section>
+<section data-topic="ch40-t05" data-title="Create and manage an InfluxDB access token" data-kind="practice" data-objective="Create a bucket-scoped token and preserve it without granting unnecessary administrative access." data-sources="t2-influx-tokens t2-influx">
+  <article class="slide" id="ch40-t05-s01">
+    <h2>A token is a credential with a defined scope</h2>
+    <p class="claim">In the supported InfluxDB UI, create an access token for the bucket operations the application needs. A logger may need write access; a historical viewer also needs read access. Store the token securely and plan rotation. Do not use the initial administrator token merely because it makes the first connection easier.</p>
+    <ol><li>Select the intended bucket and read/write scope.</li><li>Record the token through the approved secret-storage process.</li><li>Verify allowed operations and rejection outside its scope.</li></ol>
+    <p class="takeaway">Least-privilege tokens limit the impact of credential exposure.</p>
+  </article>
+</section>
+<section data-topic="ch40-t06" data-title="Buckets, retention, and access configuration" data-kind="practice" data-objective="Create a bucket whose retention and permissions match the operational history requirement." data-sources="t2-influx-buckets t2-influx-tokens">
+  <article class="slide" id="ch40-t06-s01">
+    <h2>A bucket includes a promise about how long data remains</h2>
+    <p class="claim">Create or configure the bucket in the supported InfluxDB administration interface and choose retention deliberately. “Never delete” requires ongoing capacity planning; a short retention can remove evidence before a batch investigation begins. Bucket membership and token permissions determine access. Verify both the bucket name used by Optix and the expected lifecycle of its records.</p>
+    <ol><li>Create TankHistory with an approved retention period.</li><li>Assign only the users and tokens that need access.</li><li>Check storage growth and test retention using disposable data.</li></ol>
+    <p class="takeaway">Retention is a data policy, not just a setup field.</p>
+  </article>
+</section>
+<section data-topic="ch40-t07" data-title="InfluxDB service compatibility and operational checks" data-kind="concept" data-objective="Distinguish built-in connector support from newer InfluxDB or cloud integration claims." data-sources="t2-influx t2-influx-local t2-influx-limits t2-store-forward t2-curriculum-overview">
+  <article class="slide" id="ch40-t07-s01">
+    <h2>The InfluxDB name does not establish compatibility</h2>
+    <p class="claim">Local, self-hosted remote, and cloud services may expose different APIs and query behavior. Current Optix remote-store help explicitly says it does not support InfluxDB cloud, while supplied training references discuss InfluxDB 3.0 and Cloud Serverless integrations. Treat that difference as a verification boundary: identify the exact supported integration rather than assuming the built-in connector supports every service.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="conn" data-at="2,1" data-shape="gear">Remote store <em>Optix connector</em></li>
+    <li data-id="self" data-at="1,2" data-shape="server">Self-hosted <em>InfluxDB</em></li>
+    <li data-id="v3" data-at="2,2" data-shape="db">InfluxDB 3.x <em>newer edition</em></li>
+    <li data-id="cloud" data-at="3,2" data-shape="cloud">InfluxDB cloud <em>hosted service</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="conn" data-to="self"></li>
+    <li data-from="conn" data-to="v3"></li>
+    <li data-from="conn" data-to="cloud"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set conn SQL to InfluxQL; glow conn">The built-in remote store speaks one documented interface: a SQL subset translated to InfluxQL, with organization, bucket and token.</li>
+    <li data-act="set self version noted; flow conn self test query; ok self">Self-hosted service: record its generation and edition, confirm the documented API, then run a test query. It answers.</li>
+    <li data-act="cut conn cloud; flow conn cloud query; fail cloud; set cloud not supported">InfluxDB cloud: current remote-store help says it is not supported, even though training references discuss Cloud Serverless integration.</li>
+    <li data-act="warn v3; set v3 verify first">Training references also discuss InfluxDB 3.0. Identify that exact integration and its support before assuming this connector works with it.</li>
+    <li data-act="set self replay tested; glow self">For the verified combination, still test retention, growth, buffered outages and replay before production.</li>
+  </ol>
+  <figcaption>Compatibility belongs to an exact service, version and integration path, not to a product name.</figcaption>
+</figure>
+    <p class="takeaway">Resolve support ambiguity before choosing a production database service.</p>
+  </article>
+</section>

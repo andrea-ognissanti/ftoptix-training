@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>32 Version Control | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch32" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1"><b>T1</b> Essentials</a><a href="../index.html#tier-2" aria-current="true"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-2">T2 Developer</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">32</span> Version Control</h1><span class="context-pill"><span>Data context</span>Data operations</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch32-t01-s01" data-topic-link="ch32-t01" title="Version control and distributed collaboration"><span class="topic-index">01</span><span class="topic-title">Version control and distributed collaboration</span></a></li><li><a href="#ch32-t02-s01" data-topic-link="ch32-t02" title="Save and commit local checkpoints"><span class="topic-index">02</span><span class="topic-title">Save and commit local checkpoints</span></a></li><li><a href="#ch32-t03-s01" data-topic-link="ch32-t03" title="Git operations behind the Optix workflow"><span class="topic-index">03</span><span class="topic-title">Git operations behind the Optix workflow</span></a></li><li><a href="#ch32-t04-s01" data-topic-link="ch32-t04" title="Remote repository identity and collaboration access"><span class="topic-index">04</span><span class="topic-title">Remote repository identity and collaboration access</span></a></li><li><a href="#ch32-t05-s01" data-topic-link="ch32-t05" title="Version and share custom libraries"><span class="topic-index">05</span><span class="topic-title">Version and share custom libraries</span></a></li><li><a href="#ch32-t06-s01" data-topic-link="ch32-t06" title="Branches, merges, and review checkpoints"><span class="topic-index">06</span><span class="topic-title">Branches, merges, and review checkpoints</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch04.html" target="_blank" rel="noopener"><span class="chapter-number">04</span> Project versions and components<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch32-t01-s01" data-topic-id="ch32-t01" data-topic-title="Version control and distributed collaboration" data-kind="concept">
+    <h2>Version control records engineering decisions</h2>
+    <p class="claim">Git stores project revisions and their history so engineers can inspect differences and recover earlier work. A local repository works offline; a remote service such as GitHub supports sharing. Distributed history enables collaboration, but it does not automatically back up runtime databases, certificates, or controller state. Define those recovery responsibilities separately.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="a" data-at="1,1" data-shape="client" data-value="--">Engineer A <em>local repository</em></li>
+    <li data-id="remote" data-at="2,1" data-shape="git" data-value="--">Remote repository <em>e.g. GitHub</em></li>
+    <li data-id="b" data-at="3,1" data-shape="client" data-value="--">Engineer B <em>local repository</em></li>
+    <li data-id="rt" data-at="2,2" data-shape="db">Runtime data <em>DB, certificates</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="a" data-to="remote">share</li>
+    <li data-from="remote" data-to="b">retrieve</li>
+    <li data-from="rt" data-to="remote" data-hidden=""></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set a commit 1; glow a">Engineer A commits a tank-screen change. The revision is in A&#x27;s local history, even without a network.</li>
+    <li data-act="flow a remote commit 1; set remote commit 1">A shares the committed revision with the remote repository, which controls who can access it.</li>
+    <li data-act="flow remote b commit 1; set b commit 1; ok b">Engineer B retrieves the revision, reviews the differences and integrates it into another local copy.</li>
+    <li data-act="cut rt remote; warn rt; set rt not in history">Runtime databases, certificates and controller state are not automatically covered by this history. Their recovery needs a separate plan.</li>
+  </ol>
+  <figcaption>Shared source history is not a live shared runtime, and not a plant backup.</figcaption>
+</figure>
+    <p class="takeaway">Use version control for source history and a separate data-recovery plan.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/version-control.html" target="_blank" rel="noopener">Version control</a></li></ul></details><article class="slide" id="ch32-t02-s01" data-topic-id="ch32-t02" data-topic-title="Save and commit local checkpoints" data-kind="practice">
+    <h2>Save writes files; commit records a named checkpoint</h2>
+    <p class="claim">Saving preserves the current project files. Save and Commit also records a revision in local history with an explanation of the change. Use small, understandable checkpoints, such as “Add high-level indication,” rather than one unexplained end-of-week commit. Review differences before restoring an earlier revision so unrelated work is not discarded accidentally.</p>
+    <ol><li>Change one test label or binding and save.</li><li>Commit with a meaningful message; inspect history and differences.</li><li>Demonstrate restore only in a disposable project copy.</li></ol>
+    <p class="takeaway">A useful checkpoint explains intent and remains locally recoverable.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/version-control.html" target="_blank" rel="noopener">Version control</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/version-control/configure-version-control.html" target="_blank" rel="noopener">Configure version control</a></li></ul></details><article class="slide" id="ch32-t03-s01" data-topic-id="ch32-t03" data-topic-title="Git operations behind the Optix workflow" data-kind="concept">
+    <h2>Studio simplifies the controls, not the meaning</h2>
+    <p class="claim">Optix presents familiar engineering actions over Git operations. Commit records local history, push shares committed history, and pull brings remote changes for review and integration. These are not interchangeable save buttons. If both engineers changed the same motor faceplate, a conflict requires a design decision, not merely choosing whichever file is newer.</p>
+    <figure data-scene="3x1">
+  <ul data-actors="">
+    <li data-id="a" data-at="1,1" data-shape="client" data-value="--">Engineer A <em>local history</em></li>
+    <li data-id="remote" data-at="2,1" data-shape="git" data-value="--">Remote repository</li>
+    <li data-id="b" data-at="3,1" data-shape="client" data-value="--">Engineer B <em>local history</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="a" data-to="remote">push / pull</li>
+    <li data-from="remote" data-to="b">push / pull</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set a A1 committed; glow a">Save and commit: A&#x27;s change to the motor faceplate becomes local revision A1. Nobody else can see it yet.</li>
+    <li data-act="flow a remote A1; set remote A1; set a A1 pushed; ok a">Push sends the committed revision A1 to the remote repository.</li>
+    <li data-act="set b B1 committed; cut remote b; flow b remote B1; warn b">B has committed B1, which changes the same faceplate. B&#x27;s push asks for a pull first: the remote history now contains A1.</li>
+    <li data-act="link remote b; flow remote b A1; set b A1 + B1 conflict; fail b">Pull brings A1 into B&#x27;s copy for review. Both revisions changed the faceplate, so the overlap is a conflict.</li>
+    <li data-act="clear b; set b A1 + B1 resolved; ok b; flow b remote A1 + B1; set remote A1 + B1; ok remote">B resolves it by the intended design, not by whichever file is newer, then commits and pushes the integrated revision.</li>
+  </ol>
+  <figcaption>Local state and shared state advance through different operations.</figcaption>
+</figure>
+    <p class="takeaway">Read synchronization status before sharing or integrating changes.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/version-control.html" target="_blank" rel="noopener">Version control</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/version-control/push-changes.html" target="_blank" rel="noopener">Push changes</a></li></ul></details><article class="slide" id="ch32-t04-s01" data-topic-id="ch32-t04" data-topic-title="Remote repository identity and collaboration access" data-kind="practice">
+    <h2>Know which repository receives the project</h2>
+    <p class="claim">Configure a version-control identity in Studio options, then inspect the remote owner, visibility, and URL before sharing. Keep project and repository naming clear and compatible with the selected workflow. A matching name alone does not prove the correct destination. Prefer appropriate private access for proprietary machine projects and invite only the intended collaborators.</p>
+    <ol><li>Check commit identity separately from remote authentication.</li><li>Review repository URL, owner, and access policy.</li><li>Confirm a colleague can access the intended project without exposing credentials.</li></ol>
+    <p class="takeaway">Repository identity is an address and access decision, not just a name.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/version-control/configure-version-control.html" target="_blank" rel="noopener">Configure version control</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/version-control/push-changes.html" target="_blank" rel="noopener">Push changes</a></li></ul></details><article class="slide" id="ch32-t05-s01" data-topic-id="ch32-t05" data-topic-title="Version and share custom libraries" data-kind="concept">
+    <h2>A shared faceplate library needs its own release discipline</h2>
+    <p class="claim">A custom graphical or widget library can give several projects the same basic components. Its repository history is separate from each consuming project&#x27;s history. Agree a compatible Studio version and review library updates before replacing project types. Newer library content is not guaranteed to work in older Studio releases, and an upgrade can affect many projects.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="lib" data-at="2,1" data-shape="package" data-value="v1">Faceplate library <em>own history</em></li>
+    <li data-id="p1" data-at="1,2" data-shape="folder" data-value="--">Line 1 project</li>
+    <li data-id="test" data-at="2,2" data-shape="gear" data-value="--">Test project</li>
+    <li data-id="p2" data-at="3,2" data-shape="folder" data-value="--">Line 2 project <em>older Studio</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="lib" data-to="p1">import</li>
+    <li data-from="lib" data-to="test"></li>
+    <li data-from="lib" data-to="p2">import</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow lib p1 v1; set p1 v1; flow lib p2 v1; set p2 v1">Both line projects import motor faceplate v1. Each keeps its own reviewed copy and its own history.</li>
+    <li data-act="set lib v2; glow lib">The library records v2 in its own repository. Neither project has changed.</li>
+    <li data-act="flow lib test v2; set test v2 checked; ok test">v2 is first imported into a test project and checked with the team&#x27;s agreed Studio version.</li>
+    <li data-act="flow lib p1 v2; set p1 v2; ok p1">Line 1 replaces its faceplate type with the reviewed v2.</li>
+    <li data-act="warn p2; set p2 v1, older Studio">Line 2 uses an older Studio release. Newer library content is not guaranteed to work there, so it stays on v1 until Studio is upgraded.</li>
+  </ol>
+  <figcaption>Central reuse makes every library update a decision for several projects.</figcaption>
+</figure>
+    <p class="takeaway">Coordinate library and Studio upgrades across the team.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/libraries.html" target="_blank" rel="noopener">Libraries</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/libraries/manage_library_references.html" target="_blank" rel="noopener">Manage library references</a></li></ul></details><article class="slide" id="ch32-t06-s01" data-topic-id="ch32-t06" data-topic-title="Branches, merges, and review checkpoints" data-kind="practice">
+    <h2>A clean merge can still make the wrong machine</h2>
+    <p class="claim">Branches separate work, and merges combine it, but text-level success does not guarantee correct bindings or behavior. Review project and library conflicts with the intended design in mind. Create checkpoints before upgrades, imports, and AI-assisted edits. Before pushing, inspect changed nodes, credentials, and component references, then test the affected operation in a safe project.</p>
+    <ol><li>Compare the two engineers&#x27; intended changes.</li><li>Resolve conflicts deliberately and inspect resulting links.</li><li>Verify behavior before sharing the integrated revision.</li></ol>
+    <p class="takeaway">Merge correctness is an engineering judgment supported by tests.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/version-control.html" target="_blank" rel="noopener">Version control</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/version-control/push-changes.html" target="_blank" rel="noopener">Push changes</a></li><li><a href="https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet" target="_blank" rel="noopener">NetLogic CheatSheet repository overview and example scope</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch33.html" hidden>Next chapter: 33 OPCUA Client-Server architecture<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">32</span> Version Control</p><ul class="prereq-list"><li><a href="ch04.html" target="_blank" rel="noopener"><span class="chapter-number">04</span> Project versions and components<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

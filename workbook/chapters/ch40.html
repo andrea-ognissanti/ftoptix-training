@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>40 Appendix: Connect to an External InfluxDB instance | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch40" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1"><b>T1</b> Essentials</a><a href="../index.html#tier-2" aria-current="true"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-2">T2 Developer</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">40</span> Appendix: Connect to an External InfluxDB instance</h1><span class="context-pill"><span>Data context</span>Data storage</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch40-t01-s01" data-topic-link="ch40-t01" title="Laboratory InfluxDB container architecture"><span class="topic-index">01</span><span class="topic-title">Laboratory InfluxDB container architecture</span></a></li><li><a href="#ch40-t02-s01" data-topic-link="ch40-t02" title="Configure the remote InfluxDB DataStore"><span class="topic-index">02</span><span class="topic-title">Configure the remote InfluxDB DataStore</span></a></li><li><a href="#ch40-t03-s01" data-topic-link="ch40-t03" title="Worked InfluxDB initialization mapping"><span class="topic-index">03</span><span class="topic-title">Worked InfluxDB initialization mapping</span></a></li><li><a href="#ch40-t04-s01" data-topic-link="ch40-t04" title="InfluxDB query and data-model limitations"><span class="topic-index">04</span><span class="topic-title">InfluxDB query and data-model limitations</span></a></li><li><a href="#ch40-t05-s01" data-topic-link="ch40-t05" title="Create and manage an InfluxDB access token"><span class="topic-index">05</span><span class="topic-title">Create and manage an InfluxDB access token</span></a></li><li><a href="#ch40-t06-s01" data-topic-link="ch40-t06" title="Buckets, retention, and access configuration"><span class="topic-index">06</span><span class="topic-title">Buckets, retention, and access configuration</span></a></li><li><a href="#ch40-t07-s01" data-topic-link="ch40-t07" title="InfluxDB service compatibility and operational checks"><span class="topic-index">07</span><span class="topic-title">InfluxDB service compatibility and operational checks</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch22.html" target="_blank" rel="noopener"><span class="chapter-number">22</span> DataStores<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch40-t01-s01" data-topic-id="ch40-t01" data-topic-title="Laboratory InfluxDB container architecture" data-kind="concept">
+    <h2>Pin the database generation before building the lab</h2>
+    <p class="claim">The historical container exercise uses InfluxDB&#x27;s organization, bucket, and token model. Do not copy <code>influxdb:latest</code>: that tag can move to a different generation. Select a specifically verified compatible version, persist its data in a named volume, and expose only the required lab port. A container restart policy is not a database backup.</p>
+    <figure data-scene="4x1">
+  <ul data-actors="">
+    <li data-id="optix" data-at="1,1" data-shape="client">Optix <em>remote store</em></li>
+    <li data-id="port" data-at="2,1" data-shape="network">Port mapping <em>8086:8086</em></li>
+    <li data-id="ctr" data-at="3,1" data-shape="package">Container <em>influxdb image</em></li>
+    <li data-id="vol" data-at="4,1" data-shape="db">Named volume <em>influxdb-storage</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="optix" data-to="port"></li>
+    <li data-from="port" data-to="ctr"></li>
+    <li data-from="ctr" data-to="vol">mount</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set ctr :latest; warn ctr">The historical example uses influxdb:latest. That tag can move to another database generation and break the organization, bucket and token model.</li>
+    <li data-act="clear ctr; set ctr pinned version; ok ctr">Pin an exact version verified as compatible. Rebuilding the lab then reproduces the same service.</li>
+    <li data-act="flow optix port 8086; flow port ctr 8086; ok port">Optix reaches the service through one mapped lab port, 8086:8086. No other port is exposed.</li>
+    <li data-act="flow ctr vol points; set vol data stored">The database files are written to the named volume, outside the container itself.</li>
+    <li data-act="set ctr recreated; flow vol ctr data; ok vol">Replace the container and the volume still holds the data. A restart policy only restarts the container; neither is a backup.</li>
+  </ol>
+  <figcaption>Image version, network exposure and stored data are separate choices.</figcaption>
+</figure>
+    <p class="takeaway">A reproducible lab pins versions and protects its data.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://docs.influxdata.com/influxdb/v2/install/use-docker-compose/" target="_blank" rel="noopener">InfluxDB v2 Docker Compose setup: supplemental vendor guidance, not Optix compatibility proof</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-influx-database.html" target="_blank" rel="noopener">Create an InfluxDB database: remote connector configuration</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-influx-database/influx-database-limitations.html" target="_blank" rel="noopener">InfluxDB connector limitations</a></li></ul></details><article class="slide" id="ch40-t02-s01" data-topic-id="ch40-t02" data-topic-title="Configure the remote InfluxDB DataStore" data-kind="practice">
+    <h2>Organization, bucket, and token must agree</h2>
+    <p class="claim">Configure the remote Influx DataStore with server, port, organization, bucket, and an appropriately scoped token. Enable the documented secure connection and validate the server certificate using trusted material. Then write a known level sample and retrieve it through the supported connector path. A reachable web interface does not prove Optix has permission to store or read measurements.</p>
+    <ol><li>Match endpoint and bucket configuration exactly.</li><li>Configure TLS trust and required token permissions.</li><li>Verify an inserted measurement and its timestamp, fields, and tags.</li></ol>
+    <p class="takeaway">Test the application data path, not just the administration page.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-influx-database.html" target="_blank" rel="noopener">Create an InfluxDB database: remote connector configuration</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-influx-database/influx-database-limitations.html" target="_blank" rel="noopener">InfluxDB connector limitations</a></li></ul></details><article class="slide" id="ch40-t03-s01" data-topic-id="ch40-t03" data-topic-title="Worked InfluxDB initialization mapping" data-kind="practice">
+    <h2>Use a small, explicit laboratory configuration</h2>
+    <p class="claim">For a compatible laboratory service, choose a named organization such as Training and a bucket such as TankHistory with finite retention. Initial setup creates administrative credentials; the HMI should later use a narrower token. Persist data in the intended volume and verify the service&#x27;s actual settings after startup rather than assuming environment-variable names guarantee the desired state.</p>
+    <ol><li>Review pinned image, port mapping, volume, organization, and bucket.</li><li>Supply setup secrets through protected files or an approved secret mechanism.</li><li>Configure Optix from the verified service settings and a scoped token.</li></ol>
+    <p class="takeaway">Initialization credentials are not the application&#x27;s long-term access policy.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://docs.influxdata.com/influxdb/v2/install/use-docker-compose/" target="_blank" rel="noopener">InfluxDB v2 Docker Compose setup: supplemental vendor guidance, not Optix compatibility proof</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-influx-database.html" target="_blank" rel="noopener">Create an InfluxDB database: remote connector configuration</a></li></ul></details><article class="slide" id="ch40-t04-s01" data-topic-id="ch40-t04" data-topic-title="InfluxDB query and data-model limitations" data-kind="concept">
+    <h2>A time-series connector is not a relational recipe store</h2>
+    <p class="claim">The documented Optix Influx interface translates a limited SQL subset to InfluxQL; it is not an unrestricted Flux console. Relational joins and UPDATE are unavailable in that path. Recipes need a compatible relational store rather than Influx. Timestamp and tag design also matter because points with the same series identity and timestamp can overwrite one another.</p>
+    <figure data-scene="4x1">
+  <ul data-actors="">
+    <li data-id="q" data-at="1,1" data-shape="code">SQL query <em>from Optix</em></li>
+    <li data-id="tr" data-at="2,1" data-shape="gear">Translation <em>to InfluxQL</em></li>
+    <li data-id="db" data-at="3,1" data-shape="db">InfluxDB <em>TankHistory</em></li>
+    <li data-id="lg" data-at="4,1" data-shape="event">Event logger <em>alarm events</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="q" data-to="tr"></li>
+    <li data-from="tr" data-to="db">InfluxQL</li>
+    <li data-from="db" data-to="lg">write</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set q ORDER BY time; flow q tr SELECT; flow tr db InfluxQL; ok tr">A query inside the documented subset, such as a SELECT ordered by time, is translated to InfluxQL and runs.</li>
+    <li data-act="set q JOIN / UPDATE; clear tr; flow q tr JOIN; fail tr; set tr not supported">Joins and UPDATE are outside the subset. Recipes need such relational operations, so they belong in a relational store.</li>
+    <li data-act="flow lg db 2 alarms; set db 1 point; warn db">Two alarm events share a timestamp and the same series identity. They can overwrite each other: one point remains.</li>
+    <li data-act="set lg tag: AlarmId; flow lg db 2 alarms; set db 2 points; clear db; ok db">A tag such as the alarm identity makes the series distinct, so both events remain as separate points.</li>
+  </ol>
+  <figcaption>Timestamps are part of each point&#x27;s identity, so synchronize device clocks too.</figcaption>
+</figure>
+    <p class="takeaway">Design for the connector&#x27;s documented subset and the database&#x27;s point model.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-influx-database/influx-database-limitations.html" target="_blank" rel="noopener">InfluxDB connector limitations</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-influx-database.html" target="_blank" rel="noopener">Create an InfluxDB database: remote connector configuration</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes.html" target="_blank" rel="noopener">Recipes: current and legacy feature comparison</a></li></ul></details><article class="slide" id="ch40-t05-s01" data-topic-id="ch40-t05" data-topic-title="Create and manage an InfluxDB access token" data-kind="practice">
+    <h2>A token is a credential with a defined scope</h2>
+    <p class="claim">In the supported InfluxDB UI, create an access token for the bucket operations the application needs. A logger may need write access; a historical viewer also needs read access. Store the token securely and plan rotation. Do not use the initial administrator token merely because it makes the first connection easier.</p>
+    <ol><li>Select the intended bucket and read/write scope.</li><li>Record the token through the approved secret-storage process.</li><li>Verify allowed operations and rejection outside its scope.</li></ol>
+    <p class="takeaway">Least-privilege tokens limit the impact of credential exposure.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://docs.influxdata.com/influxdb/v2/admin/tokens/create-token/" target="_blank" rel="noopener">InfluxDB v2 access tokens and bucket-scoped permissions</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-influx-database.html" target="_blank" rel="noopener">Create an InfluxDB database: remote connector configuration</a></li></ul></details><article class="slide" id="ch40-t06-s01" data-topic-id="ch40-t06" data-topic-title="Buckets, retention, and access configuration" data-kind="practice">
+    <h2>A bucket includes a promise about how long data remains</h2>
+    <p class="claim">Create or configure the bucket in the supported InfluxDB administration interface and choose retention deliberately. “Never delete” requires ongoing capacity planning; a short retention can remove evidence before a batch investigation begins. Bucket membership and token permissions determine access. Verify both the bucket name used by Optix and the expected lifecycle of its records.</p>
+    <ol><li>Create TankHistory with an approved retention period.</li><li>Assign only the users and tokens that need access.</li><li>Check storage growth and test retention using disposable data.</li></ol>
+    <p class="takeaway">Retention is a data policy, not just a setup field.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://docs.influxdata.com/influxdb/v2/admin/buckets/create-bucket/" target="_blank" rel="noopener">InfluxDB v2 bucket creation and retention</a></li><li><a href="https://docs.influxdata.com/influxdb/v2/admin/tokens/create-token/" target="_blank" rel="noopener">InfluxDB v2 access tokens and bucket-scoped permissions</a></li></ul></details><article class="slide" id="ch40-t07-s01" data-topic-id="ch40-t07" data-topic-title="InfluxDB service compatibility and operational checks" data-kind="concept">
+    <h2>The InfluxDB name does not establish compatibility</h2>
+    <p class="claim">Local, self-hosted remote, and cloud services may expose different APIs and query behavior. Current Optix remote-store help explicitly says it does not support InfluxDB cloud, while supplied training references discuss InfluxDB 3.0 and Cloud Serverless integrations. Treat that difference as a verification boundary: identify the exact supported integration rather than assuming the built-in connector supports every service.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="conn" data-at="2,1" data-shape="gear">Remote store <em>Optix connector</em></li>
+    <li data-id="self" data-at="1,2" data-shape="server">Self-hosted <em>InfluxDB</em></li>
+    <li data-id="v3" data-at="2,2" data-shape="db">InfluxDB 3.x <em>newer edition</em></li>
+    <li data-id="cloud" data-at="3,2" data-shape="cloud">InfluxDB cloud <em>hosted service</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="conn" data-to="self"></li>
+    <li data-from="conn" data-to="v3"></li>
+    <li data-from="conn" data-to="cloud"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set conn SQL to InfluxQL; glow conn">The built-in remote store speaks one documented interface: a SQL subset translated to InfluxQL, with organization, bucket and token.</li>
+    <li data-act="set self version noted; flow conn self test query; ok self">Self-hosted service: record its generation and edition, confirm the documented API, then run a test query. It answers.</li>
+    <li data-act="cut conn cloud; flow conn cloud query; fail cloud; set cloud not supported">InfluxDB cloud: current remote-store help says it is not supported, even though training references discuss Cloud Serverless integration.</li>
+    <li data-act="warn v3; set v3 verify first">Training references also discuss InfluxDB 3.0. Identify that exact integration and its support before assuming this connector works with it.</li>
+    <li data-act="set self replay tested; glow self">For the verified combination, still test retention, growth, buffered outages and replay before production.</li>
+  </ol>
+  <figcaption>Compatibility belongs to an exact service, version and integration path, not to a product name.</figcaption>
+</figure>
+    <p class="takeaway">Resolve support ambiguity before choosing a production database service.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-influx-database.html" target="_blank" rel="noopener">Create an InfluxDB database: remote connector configuration</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-influx-database/create-an-local-influx-database.html" target="_blank" rel="noopener">Create a local InfluxDB database</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-influx-database/influx-database-limitations.html" target="_blank" rel="noopener">InfluxDB connector limitations</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/store-and-forward.html" target="_blank" rel="noopener">Store and Forward</a></li><li><a href="https://massimovar.github.io/LearningFTOptix/chapters/FTOptix_overview.html" target="_blank" rel="noopener">Supplied training overview: release and integration claims require current verification</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch41.html" hidden>Next chapter: 41 Audit signing<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">40</span> Appendix: Connect to an External InfluxDB instance</p><ul class="prereq-list"><li><a href="ch22.html" target="_blank" rel="noopener"><span class="chapter-number">22</span> DataStores<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

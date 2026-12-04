@@ -1,0 +1,100 @@
+<section data-topic="ch28-t01" data-title="Why legacy recipes have practical limits" data-kind="concept" data-objective="Explain the legacy column-based schema, shared editing limits, and lack of automatic compliance." data-sources="t2-recipes t2-database t2-audit">
+  <article class="slide" id="ch28-t01-s01">
+    <h2>The legacy design fits a simpler recipe model</h2>
+    <p class="claim">Legacy recipes store scalar ingredients in columns of one table per schema. That design encounters database column limits and has no native recipe metadata or concurrent editing support. Its mandatory EditModel is a shared editing concern. These constraints matter when several operators manage large structured batches; enabling legacy recipes never establishes 21 CFR Part 11 compliance by itself.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="tbl" data-at="1,1" data-shape="table" data-value="--">Recipe table <em>one per schema</em></li>
+    <li data-id="edit" data-at="2,1" data-shape="doc" data-value="--">EditModel <em>shared</em></li>
+    <li data-id="opa" data-at="3,1" data-shape="user">Operator A <em>session 1</em></li>
+    <li data-id="opb" data-at="3,2" data-shape="user">Operator B <em>session 2</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="tbl" data-to="edit">load</li>
+    <li data-from="opa" data-to="edit"></li>
+    <li data-from="opb" data-to="edit"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set tbl Fill, Temp columns; glow tbl">Each scalar ingredient is a column, such as FillTarget and TemperatureTarget. Each recipe is one row of the schema's table.</li>
+    <li data-act="set tbl near column limit; warn tbl">Every new ingredient adds a column, up to the database column limit. For embedded SQLite that limit is 2000 columns per table.</li>
+    <li data-act="clear tbl; set tbl Fill, Temp columns; flow tbl edit Recipe1; set edit Fill 75 %">Loading Recipe1 copies its row into the EditModel, the working copy used for editing.</li>
+    <li data-act="flow opa edit Fill 80 %; set edit Fill 80 %; flow opb edit Fill 60 %; set edit Fill 60 %; warn edit opa">Operators A and B work in separate sessions but edit the same EditModel. B's 60 % can overwrite A's 80 %.</li>
+    <li data-act="set tbl no metadata; glow tbl">The table has no native fields for author, version or status. Enabling legacy recipes does not establish 21 CFR Part 11 compliance.</li>
+  </ol>
+  <figcaption>Illustrative values. The simple storage model does not provide independent multi-session editing.</figcaption>
+</figure>
+    <p class="takeaway">Retain legacy behavior intentionally; do not mistake simplicity for unlimited capability.</p>
+  </article>
+</section>
+<section data-topic="ch28-t02" data-title="Legacy recipe FAQ and migration decisions" data-kind="concept" data-objective="Choose maintenance or migration based on supported features rather than the word legacy." data-sources="t2-recipes t2-recipe-guidelines">
+  <article class="slide" id="ch28-t02-s01">
+    <h2>Legacy means older design, not automatically unsupported</h2>
+    <p class="claim">Current help describes legacy recipes as fully supported, with fewer capabilities than the newer module. A small existing scalar-tag application may not need immediate migration. Structured ingredients, metadata, or simultaneous editing justify evaluating current recipes. Migration still needs schema, UI, database, and controller-transfer testing; changing a widget name is not a migration strategy.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="need" data-at="1,1" data-shape="doc" data-value="--">Requirement <em>tank app</em></li>
+    <li data-id="legacy" data-at="2,1" data-shape="table" data-value="--">Legacy recipes <em>fully supported</em></li>
+    <li data-id="cur" data-at="2,2" data-shape="table">Current recipes</li>
+    <li data-id="trial" data-at="3,2" data-shape="gear" data-value="--">Migration trial <em>copied data</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="need" data-to="legacy"></li>
+    <li data-from="need" data-to="cur"></li>
+    <li data-from="cur" data-to="trial"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set need 2 setpoints; flow need legacy; set legacy fits; ok legacy">Two scalar setpoints: legacy recipes cover the need and remain fully supported. The word legacy alone is no reason to migrate.</li>
+    <li data-act="set need structured + meta; flow need legacy; set legacy not provided; clear legacy; warn legacy">A new need appears: structured ingredients, recipe metadata or simultaneous editing. The legacy model does not provide them.</li>
+    <li data-act="flow need cur; glow cur">That need justifies evaluating current recipes. Legacy and current schemas can coexist in one project, with manual adjustments.</li>
+    <li data-act="flow cur trial; set trial testing; warn trial">A trial on copied data tests the mapping: schema, UI, database and controller transfer. Coexistence converts nothing automatically.</li>
+    <li data-act="set trial passed; clear trial; ok trial cur">Only a tested mapping is a migration. Renaming a widget changes a label, not the data model.</li>
+  </ol>
+  <figcaption>Let requirements drive migration, not a label alone.</figcaption>
+</figure>
+    <p class="takeaway">Use current support guidance; do not invent a future feature roadmap.</p>
+  </article>
+</section>
+<section data-topic="ch28-t03" data-title="Legacy recipe data flow and EditModel" data-kind="concept" data-objective="Distinguish reading, editing, storing, and applying a legacy recipe." data-sources="t2-legacy-schema t2-legacy-editor">
+  <article class="slide" id="ch28-t03-s01">
+    <h2>Saving a recipe and applying it are different operations</h2>
+    <p class="claim">A recipe schema identifies the target variables; a recipe supplies their values. Operators can enter values or read them from the controller into an EditModel. Store preserves the named recipe in an embedded or ODBC database. Load retrieves values for editing, while Apply transfers them to the controller. These steps must not be confused in the interface.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="db" data-at="1,1" data-shape="db" data-value="--">Database <em>embedded or ODBC</em></li>
+    <li data-id="edit" data-at="2,1" data-shape="doc" data-value="--">EditModel <em>working copy</em></li>
+    <li data-id="plc" data-at="3,1" data-shape="device" data-value="50 %, 55 °C">Controller <em>Tank1</em></li>
+    <li data-id="op" data-at="2,2" data-shape="user">Operator</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="db" data-to="edit">Store / Load</li>
+    <li data-from="edit" data-to="plc">Apply / read</li>
+    <li data-from="op" data-to="edit">enters</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow plc edit read; set edit 50 %, 55 °C">Reading from the controller copies its active values, 50 % fill and 55 °C, into the EditModel.</li>
+    <li data-act="flow op edit 75 %, 60 °C; set edit 75 %, 60 °C">The operator changes them to 75 % and 60 °C. The controller still runs 50 % and 55 °C.</li>
+    <li data-act="flow edit db Store; set db BatchA 75 %, 60 °C">Store saves the values as recipe BatchA in the database. The machine is unchanged.</li>
+    <li data-act="flow db edit Load; glow edit plc">Load retrieves BatchA into the EditModel for review. Loading is not applying; the controller still runs 50 %.</li>
+    <li data-act="flow edit plc Apply; set plc 75 %, 60 °C; ok plc">Apply transfers the reviewed values to the controller variables the schema identifies. Only now does the machine change.</li>
+  </ol>
+  <figcaption>Illustrative values. Store and Load touch the database; only Apply changes the machine.</figcaption>
+</figure>
+    <p class="takeaway">Label the direction and consequence of every recipe action.</p>
+  </article>
+</section>
+<section data-topic="ch28-t04" data-title="Configure a legacy recipe schema" data-kind="practice" data-objective="Select a target subtree and ingredients, then commit the schema configuration." data-sources="t2-legacy-schema t2-recipes">
+  <article class="slide" id="ch28-t04-s01">
+    <h2>The schema defines what a recipe may change</h2>
+    <p class="claim">Set the recipe schema's DataStore and Target Node, then select the model variables or controller tags that are legitimate ingredients. Include setpoints, not every status bit under the tank. Review the proposed structure before applying the schema configuration. The schema editor's Apply commits configuration; it is not the operator's runtime Apply-to-controller action.</p>
+    <ol><li>Select fill target and temperature as training ingredients.</li><li>Apply the schema configuration and inspect the resulting editor fields.</li><li>Confirm that measured level and safety status were not included accidentally.</li></ol>
+    <p class="takeaway">A narrow schema reduces unintended controller writes.</p>
+  </article>
+</section>
+<section data-topic="ch28-t05" data-title="Legacy recipe editor setup and runtime actions" data-kind="practice" data-objective="Set up the supplied legacy editor and distinguish save, load, delete, apply, and file interchange." data-sources="t2-legacy-editor t2-legacy-setup">
+  <article class="slide" id="ch28-t05-s01">
+    <h2>Generated controls still need an operational review</h2>
+    <p class="claim">Import the Legacy Recipes Editor from the Template Library, assign its schema, and execute its setup action to create ingredient controls. At runtime, Save, Load, Delete, and Apply have different consequences. Import and export move recipe data through files; they do not prove a recipe is suitable for the connected machine.</p>
+    <ol><li>Configure the schema reference and Execute Setup.</li><li>Save a test recipe, change the edit values, and load it again.</li><li>Apply only to a safe test target; compare the resulting controller values.</li></ol>
+    <p class="takeaway">Test action semantics after setup, not only the appearance of the widget.</p>
+  </article>
+</section>

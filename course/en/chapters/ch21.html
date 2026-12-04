@@ -1,0 +1,29 @@
+<section data-topic="ch21-t01" data-title="UI type protection is an editing guard" data-kind="concept" data-objective="Explain what UI-object protection prevents and why it is not encryption or runtime authorization." data-sources="t2-ui-protection">
+  <article class="slide" id="ch21-t01-s01">
+    <h2>Protect the faceplate from accidental engineering edits</h2>
+    <p class="claim">Protecting a UI type helps preserve its child structure while engineers use the component. It is an editing guard inside Studio, not encryption of project YAML or NetLogic source. Nor does it decide which operator may start a motor at runtime. Those are different controls with different owners and verification methods.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="eng" data-at="1,1" data-shape="user">Engineer <em>in Studio</em></li>
+    <li data-id="reader" data-at="2,1" data-shape="user">File reader <em>disk or repo</em></li>
+    <li data-id="op" data-at="3,1" data-shape="user">Operator <em>at runtime</em></li>
+    <li data-id="type" data-at="1,2" data-shape="lock" data-value="unlocked">Motor UI type <em>children</em></li>
+    <li data-id="files" data-at="2,2" data-shape="doc" data-value="--">Project files <em>YAML, NetLogic</em></li>
+    <li data-id="motor" data-at="3,2" data-shape="motor" data-value="stopped">Motor <em>Start command</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="eng" data-to="type">edit child</li>
+    <li data-from="reader" data-to="files">open</li>
+    <li data-from="op" data-to="motor">Start</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set type protected; cut eng type; flow eng type move button; ok type">The motor UI type is protected. An engineer tries to move its Start button; the child edit is blocked until an authorized unlock.</li>
+    <li data-act="flow reader files open; set files readable; warn files">Someone with disk or repository access opens the project files. YAML and NetLogic source are readable: protection did not encrypt them.</li>
+    <li data-act="flow op motor Start; set motor Start?; warn motor">At runtime an operator presses Start. The UI protection plays no part here.</li>
+    <li data-act="glow op motor files">Runtime authorization and controller interlocks decide the motor command. Repository and file-system access controls protect the files.</li>
+  </ol>
+  <figcaption>Three boundaries; a design-time lock protects only the first.</figcaption>
+</figure>
+    <p class="takeaway">Use UI protection for maintainability, not as a security perimeter.</p>
+  </article>
+</section>

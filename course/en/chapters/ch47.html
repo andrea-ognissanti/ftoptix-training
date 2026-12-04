@@ -1,0 +1,49 @@
+<section data-topic="ch47-t01" data-title="What a NodeSet contains" data-kind="concept" data-objective="Distinguish exchanging a model from deploying a running application." data-sources="t3-opcua">
+<article class="slide" id="ch47-t01-s01"><h2>A NodeSet describes the model, not the machine</h2><p class="claim">An OPC UA NodeSet is an XML description of nodes and their relationships. It can exchange a portion of a model offline. Importing it does not start a controller, supply live values or automatically implement every method's behavior.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="src" data-at="1,1" data-shape="type">Source model <em>PumpType</em></li>
+    <li data-id="xml" data-at="2,1" data-shape="doc" data-value="--">NodeSet XML</li>
+    <li data-id="dst" data-at="3,1" data-shape="node" data-value="--">Destination <em>imported model</em></li>
+    <li data-id="plc" data-at="2,2" data-shape="device" data-hidden>Controller <em>live values</em></li>
+    <li data-id="code" data-at="3,2" data-shape="code" data-hidden>Method code <em>Start logic</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="src" data-to="xml">export</li>
+    <li data-from="xml" data-to="dst">import</li>
+    <li data-from="plc" data-to="dst">tag link</li>
+    <li data-from="code" data-to="dst">implements</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set src Speed + Start(); glow src">The source model defines PumpType with a Speed variable and a Start method, each with its own identity and references.</li>
+    <li data-act="flow src xml export; set xml nodes + refs">Export serializes that structure as NodeSet XML: nodes and the references between them. No live server connection is involved.</li>
+    <li data-act="flow xml dst import; set dst Speed: no value; warn dst">Import recreates the supported definitions. Speed exists but has no live value, and Start is a declaration without behaviour.</li>
+    <li data-act="show plc code; flow plc dst 1480 rpm; flow code dst Start; set dst Speed 1480 rpm; clear dst; ok dst">Data and behaviour are separate work: link Speed to a controller tag, implement Start, then verify the resulting model.</li>
+  </ol>
+  <figcaption>Structure and execution are different deliverables.</figcaption>
+</figure><p class="takeaway">Use NodeSets to exchange meaning, then verify the resulting model.</p></article>
+</section>
+<section data-topic="ch47-t02" data-title="Companion specifications and dependencies" data-kind="concept" data-objective="Check namespace and type dependencies before exchanging companion models." data-sources="t3-opcua">
+<article class="slide" id="ch47-t02-s01"><h2>Shared vocabulary needs shared definitions</h2><p class="claim">Companion specifications such as DI or PackML define a common language for equipment. A model may depend on other namespaces and types. Both systems must understand those dependencies before its meaning can be preserved.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="mm" data-at="1,1" data-shape="doc">Machine model <em>NodeSet</em></li>
+    <li data-id="dst" data-at="2,1" data-shape="node" data-value="--">Destination <em>Optix project</em></li>
+    <li data-id="peer" data-at="3,1" data-shape="client" data-value="--">Counterpart <em>OPC UA client</em></li>
+    <li data-id="comp" data-at="1,2" data-shape="package">Companion model <em>e.g. PackML</em></li>
+    <li data-id="logic" data-at="2,2" data-shape="code" data-hidden>Machine logic <em>implemented</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="mm" data-to="dst">import</li>
+    <li data-from="comp" data-to="dst">dependency</li>
+    <li data-from="dst" data-to="peer">OPC UA</li>
+    <li data-from="logic" data-to="dst">drives states</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow mm comp">The machine model uses types from a companion specification such as PackML. Its nodes reference that namespace and its version.</li>
+    <li data-act="flow mm dst import; set dst unresolved types; warn dst">Imported into a project that lacks that namespace, the references cannot resolve. The structure is incomplete or misread.</li>
+    <li data-act="flow comp dst companion types; flow mm dst import; set dst types resolved; clear dst; ok dst">Provide the dependency at a compatible version first, then import the model. The references resolve and the shared meaning is preserved.</li>
+    <li data-act="flow peer dst command; set peer no behaviour; warn peer">A counterpart sends a state command. An imported state definition is not a working state machine: no code performs the transition.</li>
+    <li data-act="show logic; flow peer dst command; flow logic dst transition; set peer state changed; clear peer; ok peer">Implement the behaviour, then test reads, writes and method calls with the counterpart before declaring interoperability.</li>
+  </ol>
+  <figcaption>Illustrative; confirm which companion models and versions your Optix release supports.</figcaption>
+</figure><p class="takeaway">Validate interoperability, not just successful XML import.</p></article>
+</section>

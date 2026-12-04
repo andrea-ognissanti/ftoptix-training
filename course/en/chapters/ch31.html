@@ -1,0 +1,207 @@
+<section data-topic="ch31-t01" data-title="Localization belongs to each UI session" data-kind="concept" data-objective="Separate shared process values from session-specific language, format, and units." data-sources="t2-session t2-locales t2-measurement">
+  <article class="slide" id="ch31-t01-s01">
+    <h2>Two operators can see one tank differently</h2>
+    <p class="claim">Localization changes how information is presented, not which tank is measured. Each UI session can have its own language, regional formats, and measurement system. A Native session and two Web sessions are independent operator contexts over shared process data. User1 can read Celsius while User2 reads Fahrenheit without changing the controller's engineering value.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="plc" data-at="1,1" data-shape="device" data-value="20 °C">Controller <em>engineering value</em></li>
+    <li data-id="var" data-at="2,1" data-shape="node">Tank temperature <em>shared Model</em></li>
+    <li data-id="s1" data-at="3,1" data-shape="screen" data-value="--">User1 <em>Native, SI units</em></li>
+    <li data-id="s2" data-at="3,2" data-shape="browser" data-value="--">User2 <em>Web, US units</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="plc" data-to="var">driver</li>
+    <li data-from="var" data-to="s1">session 1</li>
+    <li data-from="var" data-to="s2">session 2</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow plc var 20 °C; set var 20 °C; glow var">The controller supplies one engineering value, 20 °C. The Model holds one tank temperature for every session.</li>
+    <li data-act="flow var s1 20 °C; set s1 20 °C; ok s1">User1's Native session uses English and SI units: it shows 20 °C.</li>
+    <li data-act="flow var s2 68 °F; set s2 68 °F; ok s2">User2's Web session uses another language and US Customary units: the same state appears as 68 °F.</li>
+    <li data-act="flow plc var 21 °C; set var 21 °C; flow var s1 21 °C; set s1 21 °C; flow var s2 69.8 °F; set s2 69.8 °F">The tank warms to 21 °C. Both sessions follow the one shared value, each in its own presentation.</li>
+  </ol>
+  <figcaption>Illustrative values. Each Web access opens its own UI session; it does not attach to the Native one.</figcaption>
+</figure>
+    <p class="takeaway">Store process meaning globally and operator preferences in session context.</p>
+  </article>
+</section>
+<section data-topic="ch31-t02" data-title="Locale, language, and measurement overrides" data-kind="concept" data-objective="Explain locale identifiers and independent presentation choices." data-sources="t2-locales t2-locale-runtime t2-measurement">
+  <article class="slide" id="ch31-t02-s01">
+    <h2>A locale combines defaults, not an inseparable identity</h2>
+    <p class="claim">A locale identifier such as en-US combines language and regional context. It influences number and date formats and default measurement choices. A session can override language or measurement system independently when the application requires it. Set the intended session property, then verify the effective display instead of assuming a language switch also changed every unit.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="loc" data-at="1,1" data-shape="language" data-value="en-US">Locale <em>defaults</em></li>
+    <li data-id="lang" data-at="2,1" data-shape="language" data-value="--">Language</li>
+    <li data-id="unit" data-at="2,2" data-shape="gear" data-value="--">Measurement system</li>
+    <li data-id="disp" data-at="3,1" data-shape="screen" data-value="--">Effective display</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="loc" data-to="lang">default</li>
+    <li data-from="loc" data-to="unit">default</li>
+    <li data-from="lang" data-to="disp">text</li>
+    <li data-from="unit" data-to="disp">units</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow loc lang English; set lang English; flow loc unit US Customary; set unit US Customary">The locale en-US supplies defaults: English text, US number and date formats, and the US Customary measurement system.</li>
+    <li data-act="flow lang disp text; flow unit disp °F; set disp Temperature 68 °F">Effective display: English text and Fahrenheit. A tank at 20 °C reads Temperature 68 °F.</li>
+    <li data-act="set lang Italian; glow lang; flow lang disp text; set disp Temperatura 68 °F">Language override: the session switches to Italian. The text changes; the US units and the number do not.</li>
+    <li data-act="set unit SI; glow unit; flow unit disp °C; set disp Temperatura 20 °C; ok disp">Measurement override: the same session selects SI. Number and unit change together, and the language stays Italian.</li>
+  </ol>
+  <figcaption>Illustrative example. Check the effective display after each override, not only the setting you changed.</figcaption>
+</figure>
+    <p class="takeaway">Test the effective settings, not only the selected locale string.</p>
+  </article>
+</section>
+<section data-topic="ch31-t03" data-title="Translation dictionaries, keys, and locales" data-kind="concept" data-objective="Explain how a stable translation key resolves to locale-specific text." data-sources="t2-translations t2-translation-editor">
+  <article class="slide" id="ch31-t03-s01">
+    <h2>The key stays stable while the words change</h2>
+    <p class="claim">A translation dictionary maps a key to text for each supported locale. Labels and alarm messages reference that key instead of embedding unrelated language strings throughout the project. The translation editor shows both the table and where keys are used. Stable keys make wording changes manageable without rewriting every screen binding.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="label" data-at="1,1" data-shape="screen" data-value="--">Label <em>Overview screen</em></li>
+    <li data-id="alarm" data-at="1,2" data-shape="alarm" data-value="--">Alarm message <em>Tank1</em></li>
+    <li data-id="dict" data-at="2,1" data-shape="table">Dictionary <em>key LevelHigh</em></li>
+    <li data-id="sess" data-at="3,1" data-shape="language" data-value="en-US">Session language</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="label" data-to="dict">key</li>
+    <li data-from="alarm" data-to="dict">key</li>
+    <li data-from="sess" data-to="dict">locale</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow label dict LevelHigh; flow alarm dict LevelHigh; glow dict">The label and the alarm message both reference the key LevelHigh. Neither stores its own copy of the words.</li>
+    <li data-act="flow sess dict en-US; flow dict label Level high; set label Level high; flow dict alarm Level high; set alarm Level high">The session language en-US selects the English entry. Both use sites show Level high.</li>
+    <li data-act="set dict en: High level; flow dict label High level; set label High level; flow dict alarm High level; set alarm High level">The English wording is improved once, in the dictionary. The key stays LevelHigh, so no screen or alarm needs editing.</li>
+    <li data-act="set sess it-IT; flow sess dict it-IT; flow dict label Livello alto; set label Livello alto; flow dict alarm Livello alto; set alarm Livello alto; ok label alarm">A session in it-IT resolves the same key to the approved Italian entry, Livello alto.</li>
+  </ol>
+  <figcaption>Illustrative key. The translation editor lists the table entries and where each key is used.</figcaption>
+</figure>
+    <p class="takeaway">Translate operator meaning consistently, including alarms.</p>
+  </article>
+</section>
+<section data-topic="ch31-t04" data-title="Maintain and exchange the translation table" data-kind="practice" data-objective="Add locales and exchange translations without breaking key references." data-sources="t2-translations t2-translation-import t2-translation-editor t2-locale-fallback">
+  <article class="slide" id="ch31-t04-s01">
+    <h2>Manage translations as structured project data</h2>
+    <p class="claim">Add the required language-country locales to the project and populate their dictionary columns. Import/export supports translation review outside Studio, but keys and locale headers must stay consistent. Before removing translations, inspect their references. A translated word is not useful if its label no longer references the dictionary entry or falls back unexpectedly.</p>
+    <ol><li>Add a locale and translate a known tank status.</li><li>Export, review, and import a small translation file.</li><li>Use View Translation Reference to verify where the key is used.</li></ol>
+    <p class="takeaway">Preserve key identity while changing language content.</p>
+  </article>
+</section>
+<section data-topic="ch31-t05" data-title="Translation key references and synchronization" data-kind="concept" data-objective="Explain synchronized text and why fallback language must be configured deliberately." data-sources="t2-translation-editor t2-locale-fallback">
+  <article class="slide" id="ch31-t05-s01">
+    <h2>Translation requires a connection to the dictionary</h2>
+    <p class="claim">The key-reference view connects a project's text location to a dictionary key. Synchronizing a string establishes its translation-table participation; unsynchronized text does not gain translations just because similar words exist elsewhere. Configure a deliberate default and fallback, often en-US in this course, rather than treating English as an unavoidable product rule.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="lbl" data-at="1,1" data-shape="screen" data-value="Start pump">Label <em>synchronized</em></li>
+    <li data-id="btn" data-at="1,2" data-shape="screen" data-value="Start pump">Button <em>literal text</em></li>
+    <li data-id="dict" data-at="2,1" data-shape="table">Dictionary <em>key StartPump</em></li>
+    <li data-id="sess" data-at="3,1" data-shape="language" data-value="en-US">Session locale</li>
+    <li data-id="fb" data-at="3,2" data-shape="language" data-value="en-US">Fallback locale <em>configured</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="lbl" data-to="dict">key</li>
+    <li data-from="btn" data-to="dict" data-hidden>key</li>
+    <li data-from="sess" data-to="dict"></li>
+    <li data-from="fb" data-to="dict"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set sess it-IT; flow sess dict it-IT; flow dict lbl Avvia pompa; set lbl Avvia pompa; ok lbl">The session switches to it-IT. The synchronized label resolves its key and shows Avvia pompa.</li>
+    <li data-act="cut btn dict; warn btn">The button holds the same English words as literal text, with no key reference. It stays Start pump: matching spelling is not a connection.</li>
+    <li data-act="link btn dict; flow dict btn Avvia pompa; set btn Avvia pompa; clear btn; ok btn">Synchronize the button's string in the key-reference view. It joins the translation table and now shows Avvia pompa.</li>
+    <li data-act="set sess de-DE; flow sess dict de-DE; warn dict; flow fb dict en-US; flow dict lbl Start pump; set lbl Start pump; flow dict btn Start pump; set btn Start pump">A de-DE session finds no German entry for this key. The configured fallback, en-US in this course, supplies Start pump.</li>
+  </ol>
+  <figcaption>Translation coverage needs both a dictionary entry and a synchronized use site.</figcaption>
+</figure>
+    <p class="takeaway">Check references and fallback when only some labels translate.</p>
+  </article>
+</section>
+<section data-topic="ch31-t06" data-title="Runtime language selection" data-kind="practice" data-objective="Change one session's language and verify startup-user and fallback behavior." data-sources="t2-runtime-language t2-locale-runtime t2-session">
+  <article class="slide" id="ch31-t06-s01">
+    <h2>Change the operator's language, not the shared process</h2>
+    <p class="claim">A new session normally takes language context from its configured user and locale. A language selector can change that session's effective language using a variable command. Bind it through the Session context and verify the property name in the selected release. Then compare another session to ensure the change did not become an unintended global setting.</p>
+    <ol><li>Configure the starting user and supported locales.</li><li>Select a language in one session.</li><li>Check labels, alarms, missing translations, and an unchanged second session.</li></ol>
+    <p class="takeaway">Language preference is an operator-context decision.</p>
+  </article>
+</section>
+<section data-topic="ch31-t07" data-title="Measurement systems and unit conversion" data-kind="concept" data-objective="Distinguish unit conversion from changing only a displayed unit label." data-sources="t2-measurement">
+  <article class="slide" id="ch31-t07-s01">
+    <h2>Changing units changes the number and the label together</h2>
+    <p class="claim">SI, US Customary, and British Imperial systems express physical quantities differently. A correct conversion preserves the quantity while changing its numeric representation and unit label. Temperature conversions include an offset, unlike simple length scaling. A label that changes from Celsius to Fahrenheit while the value stays unchanged can mislead an operator.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="var" data-at="1,1" data-shape="node" data-value="20 °C">Tank1.Temp <em>engineering value</em></li>
+    <li data-id="si" data-at="1,2" data-shape="screen" data-value="--">SI display</li>
+    <li data-id="conv" data-at="2,1" data-shape="gear">Conversion <em>× 1.8 + 32</em></li>
+    <li data-id="bad" data-at="2,2" data-shape="screen" data-value="--">Label swap only</li>
+    <li data-id="us" data-at="3,1" data-shape="screen" data-value="--">US display</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="var" data-to="si"></li>
+    <li data-from="var" data-to="conv"></li>
+    <li data-from="conv" data-to="us"></li>
+    <li data-from="var" data-to="bad" data-hidden></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow var si 20 °C; set si 20 °C; ok si">SI presentation: the tank temperature appears as 20 °C.</li>
+    <li data-act="flow var conv 20 °C; flow conv us 68 °F; set us 68 °F; ok us">US Customary presentation: multiply by 1.8, then add 32. The same temperature appears as 68 °F.</li>
+    <li data-act="link var bad; flow var bad 20; set bad 20 °F; fail bad">Swapping only the unit label shows 20 °F, which is about -7 °C. The operator reads a different temperature.</li>
+    <li data-act="set var 0 °C; flow var si 0 °C; set si 0 °C; flow var conv 0 °C; flow conv us 32 °F; set us 32 °F; flow var bad 0; set bad 0 °F">At 0 °C the correct display shows 32 °F, not 0 °F. Temperature needs an offset; metres to feet only scales.</li>
+  </ol>
+  <figcaption>Equivalent quantities can have different numbers. Check known reference points.</figcaption>
+</figure>
+    <p class="takeaway">Validate numeric conversion and unit display as one behavior.</p>
+  </article>
+</section>
+<section data-topic="ch31-t08" data-title="Localize an Analog Variable" data-kind="practice" data-objective="Attach engineering-unit meaning and configure a unit-aware dynamic link." data-sources="t2-measurement t2-unit-binding">
+  <article class="slide" id="ch31-t08-s01">
+    <h2>A numeric tag needs declared engineering meaning</h2>
+    <p class="claim">An ordinary controller number does not explain whether it means degrees, liters, or raw counts. Use an Analog Variable with the correct Engineering Unit and link it to the source value. In advanced dynamic-link settings, inspect the unit binding between source and parent. Conversion must happen exactly where intended, not twice through overlapping scaling and localization.</p>
+    <ol><li>Represent the tank temperature with its engineering unit.</li><li>Configure the advanced unit-aware binding to the display.</li><li>Check two known values and a writeback only on a safe test target.</li></ol>
+    <p class="takeaway">Assign meaning before asking the UI to localize a value.</p>
+  </article>
+</section>
+<section data-topic="ch31-t09" data-title="Display the localized engineering-unit symbol" data-kind="practice" data-objective="Bind the unit label to the same localized engineering context as the value." data-sources="t2-measurement t2-session-nodes t2-unit-binding">
+  <article class="slide" id="ch31-t09-s01">
+    <h2>The unit label must follow the displayed value</h2>
+    <p class="claim">Bind the unit label to the Engineering Unit's Display Name rather than typing a permanent symbol beside a localized value. Use the appropriate advanced localization setting so the value and unit resolve in the same session context. A correct numeric conversion with a stale symbol is still an incorrect operator display.</p>
+    <ol><li>Link Label Text to the engineering-unit display name.</li><li>Change the session measurement system.</li><li>Verify the number and symbol together, including translated unit descriptions where used.</li></ol>
+    <p class="takeaway">A value and its unit form one piece of information.</p>
+  </article>
+</section>
+<section data-topic="ch31-t10" data-title="Select the session measurement system" data-kind="practice" data-objective="Change the effective measurement system and verify input as well as output conversion." data-sources="t2-measurement t2-session">
+  <article class="slide" id="ch31-t10-s01">
+    <h2>Unit selection must preserve the intended setpoint</h2>
+    <p class="claim">Expose the available measurement systems through a session-level selection, using the effective measurement-system property. Changing presentation must not silently reinterpret the controller's stored value. For editable setpoints, verify conversion in both directions and check that displayed ranges and limits use the same units. A localized display is incomplete if operator entry still assumes another system.</p>
+    <ol><li>Select SI, then the intended alternative system.</li><li>Compare a known temperature and its permitted range.</li><li>Enter an equivalent test setpoint and inspect the stored engineering value.</li></ol>
+    <p class="takeaway">Test round-trip meaning, not just a changed symbol.</p>
+  </article>
+</section>
+<section data-topic="ch31-t11" data-title="Time zones and multilingual operator context" data-kind="concept" data-objective="Interpret timestamps consistently across sessions, alarms, trends, and reports." data-sources="t2-timezones t2-session t2-report-generate">
+  <article class="slide" id="ch31-t11-s01">
+    <h2>The same event can have different local clock labels</h2>
+    <p class="claim">UTC identifies a common time reference; runtime-local and session-local settings change its presentation. Alarm grids, Trends, and reports must use an intentional time basis and clear formats. Daylight-saving transitions can repeat or skip local clock times. Do not mistake two differently formatted timestamps for two separate tank events.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="ev" data-at="1,1" data-shape="event" data-value="--">High-level alarm <em>Time in UTC</em></li>
+    <li data-id="rep" data-at="1,2" data-shape="doc" data-value="--">Investigation <em>declared basis</em></li>
+    <li data-id="s1" data-at="3,1" data-shape="screen" data-value="--">Rome session <em>UTC+2 in summer</em></li>
+    <li data-id="s2" data-at="3,2" data-shape="browser" data-value="--">New York session <em>UTC-4</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="ev" data-to="s1">offset +2 h</li>
+    <li data-from="ev" data-to="s2">offset -4 h</li>
+    <li data-from="ev" data-to="rep">UTC</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set ev 12:30 UTC; glow ev">One alarm occurs. The runtime records its Time as a single UTC instant: 12:30.</li>
+    <li data-act="flow ev s1 12:30 UTC; set s1 14:30">The Rome session applies its summer offset, UTC+2, and shows 14:30 in 24-hour format.</li>
+    <li data-act="flow ev s2 12:30 UTC; set s2 8:30 AM">The New York session applies UTC-4 and its regional format: 8:30 AM. A different label for the same instant.</li>
+    <li data-act="flow ev rep 12:30 UTC; set rep 12:30 UTC; ok ev s1 s2">The investigation compares on a declared basis, UTC. Both labels map back to 12:30 UTC: one event, not two.</li>
+  </ol>
+  <figcaption>Illustrative offsets. Around daylight-saving changes, local clock times can repeat or be skipped.</figcaption>
+</figure>
+    <p class="takeaway">Test time changes and missing translations before commissioning.</p>
+  </article>
+</section>

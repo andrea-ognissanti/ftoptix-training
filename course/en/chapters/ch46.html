@@ -1,0 +1,54 @@
+<section data-topic="ch46-t01" data-title="Historical container architecture" data-kind="concept" data-objective="Explain image-based deployment without repeating obsolete licensing restrictions." data-sources="t3-container">
+<article class="slide" id="ch46-t01-s01"><h2>A container packages an application environment</h2><p class="claim">An image describes the runtime environment and application components. A container is a running instance of that image. Historical Optix examples included an Update Service for deployment; their old licensing restrictions must not be assumed for current releases.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="img" data-at="1,1" data-shape="package" data-value="v1">Image <em>Linux base + Optix</em></li>
+    <li data-id="ct" data-at="2,1" data-shape="server" data-value="--">Container <em>running instance</em></li>
+    <li data-id="studio" data-at="3,1" data-shape="client">Studio <em>deploys the app</em></li>
+    <li data-id="img2" data-at="1,2" data-shape="package" data-value="v2" data-hidden>Image <em>rebuilt</em></li>
+    <li data-id="ct2" data-at="2,2" data-shape="server" data-value="v2 running" data-hidden>Replacement <em>container</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="img" data-to="ct">run</li>
+    <li data-from="studio" data-to="ct">Update Service</li>
+    <li data-from="img" data-to="img2">rebuild</li>
+    <li data-from="img2" data-to="ct2">run</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow img">The image is built from a recipe: a compatible Linux base, dependencies and Optix components, such as the Update Service in the historical example.</li>
+    <li data-act="flow img ct run; set ct v1 running; ok ct">Running the image creates a container: one instance, with its own networking and storage configuration.</li>
+    <li data-act="flow studio ct application; set ct v1 + app">Studio deploys the application to the running container through its Update Service.</li>
+    <li data-act="set ct v1 + hand edit; clear ct; warn ct">Someone changes files inside the running container. The image does not contain that change, so nobody can reproduce it.</li>
+    <li data-act="show img2; flow img img2 rebuild; show ct2; flow img2 ct2 run; ok ct2; dim img ct">Upgrade instead: build a new image version, then deploy a replacement container from it. The change is now controlled and repeatable.</li>
+  </ol>
+  <figcaption>Changing a running container is not a reproducible image upgrade.</figcaption>
+</figure><p class="takeaway">Learn the architecture from old examples; verify support and licensing in current guidance.</p></article>
+</section>
+<section data-topic="ch46-t02" data-title="Current general-purpose containers" data-kind="practice" data-objective="Identify current platform, licensing, networking and persistence requirements." data-sources="t3-container">
+<article class="slide" id="ch46-t02-s01"><h2>Make deployment repeatable and data deliberate</h2><p class="claim">Current general-purpose guidance uses compatible Linux x86_64 images and supports online or offline entitlements. Use Web presentation, preserve required data outside disposable container state, and map the deployment service correctly.</p><ul><li>Map external 49100 to internal 49100.</li><li>Choose a restart policy and verify actual recovery.</li><li>Without a valid license, Runtime stops after 120 minutes.</li></ul><p class="takeaway">An image backup is not automatically a backup of runtime-generated data.</p></article>
+</section>
+<section data-topic="ch46-t03" data-title="ThinManager-managed architecture and SSO" data-kind="concept" data-objective="Distinguish browser clients from a supported managed Runtime container architecture." data-sources="t3-features t3-container">
+<article class="slide" id="ch46-t03-s01"><h2>First identify what the terminal is running</h2><p class="claim">A ThinManager-managed browser viewing a remote application is not the same architecture as a managed Optix Runtime container. Authentication pass-through and presentation support depend on the supported combination of terminal, firmware, extensions and Optix release.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="opa" data-at="1,1" data-shape="user">Operator</li>
+    <li data-id="ta" data-at="2,1" data-shape="browser">Terminal A <em>browser client</em></li>
+    <li data-id="ra" data-at="3,1" data-shape="server">Optix Runtime <em>on another host</em></li>
+    <li data-id="opb" data-at="1,2" data-shape="user">Operator</li>
+    <li data-id="tb" data-at="2,2" data-shape="device">Terminal B <em>managed Runtime</em></li>
+    <li data-id="rb" data-at="3,2" data-shape="package">Optix container <em>exported app</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="opa" data-to="ta">login</li>
+    <li data-from="ta" data-to="ra">remote view</li>
+    <li data-from="opb" data-to="tb">login</li>
+    <li data-from="tb" data-to="rb">managed</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow ra ta screens; flow ta ra clicks; glow ta">Architecture A: the terminal runs a browser. It displays an Optix Web application whose Runtime executes on another machine.</li>
+    <li data-act="set rb running; flow rb tb display; glow tb rb">Architecture B: a supported managed arrangement runs the exported Optix application itself, in a Runtime container.</li>
+    <li data-act="flow opa ta login; flow ta ra pass-through; set ra check stack; warn ra">Single sign-on in A: the login passes through only where that terminal, firmware, extension and Optix release combination supports it.</li>
+    <li data-act="flow opb tb login; flow tb rb pass-through; set rb check stack; warn rb">B is a different stack. Its pass-through, presentation and entitlements need their own validation; results and limits from A do not transfer.</li>
+    <li data-act="set ra validated; set rb validated; clear ra rb; ok ra rb">Approve each arrangement on its own evidence, including versions, export format and per-terminal entitlement, before demonstrating it.</li>
+  </ol>
+  <figcaption>The 1.8 feature list names authentication pass-through; it is not a terminal compatibility matrix.</figcaption>
+</figure><p class="takeaway">Confirm the complete supported stack before promising SSO or presentation behavior.</p></article>
+</section>

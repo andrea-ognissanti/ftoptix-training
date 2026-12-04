@@ -1,0 +1,61 @@
+<section data-topic="ch25-t01" data-title="OPC UA client endpoint, events, and timing" data-kind="practice" data-objective="Configure a client to request the required server data and event scope." data-sources="t2-ua-client t2-ua-client-config">
+  <article class="slide" id="ch25-t01-s01">
+    <h2>The client asks; the server decides what is available</h2>
+    <p class="claim">An OPC UA client connects to a server endpoint to read nodes, write permitted values, call methods, or receive events. Set the endpoint URL and choose None, Alarms, or All for event interest. Requested publishing and sampling intervals express desired timing, not guaranteed plant scan rates. Node-ID synchronization helps resolve imported nodes at startup.</p>
+    <ol><li>Configure a test endpoint and only the needed event scope.</li><li>Observe a level update and a generated alarm separately.</li><li>Explain why faster requests can increase load without producing fresher field data.</li></ol>
+    <p class="takeaway">Request only the data, events, and timing the application needs.</p>
+  </article>
+</section>
+<section data-topic="ch25-t02" data-title="OPC UA tag importer and synchronization" data-kind="practice" data-objective="Import a bounded server subtree and distinguish its local representation from its remote source." data-sources="t2-ua-client t2-ua-overview">
+  <article class="slide" id="ch25-t02-s01">
+    <h2>Imported nodes are the client's working representation</h2>
+    <p class="claim">The tag importer browses the server's published model and creates corresponding nodes in the client project. Select the tank variables and required types rather than importing everything by habit. Synchronization maintains the intended relationship with the server. Renaming or changing the remote model can require a reviewed import update, not merely a screen refresh.</p>
+    <ol><li>Browse the authorized server with the intended user identity.</li><li>Import one tank subtree and inspect its types and paths.</li><li>Bind a display to the imported level and compare its quality with the server.</li></ol>
+    <p class="takeaway">Import establishes a contract with a remote model.</p>
+  </article>
+</section>
+<section data-topic="ch25-t03" data-title="OPC UA client security and certificate provisioning" data-kind="concept" data-objective="Configure compatible security while separating client identity from server trust." data-sources="t2-ua-client-config t2-ua-client-certs t2-ua-security t2-ua-policy">
+  <article class="slide" id="ch25-t03-s01">
+    <h2>The client needs an identity as well as a destination</h2>
+    <p class="claim">Configure the client certificate and matching private key before expecting a secured connection. Optix does not automatically create the client's self-signed certificate at runtime. Select a compatible minimum mode and policy, and validate server trust. The Verify server identity option has documented CA-versus-self-signed behavior; changing it blindly is not a repair for certificate errors.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="cert" data-at="1,1" data-shape="cert" data-value="--">Client cert <em>DER + PEM key</em></li>
+    <li data-id="client" data-at="2,1" data-shape="client" data-value="--">OPC UA client <em>Optix</em></li>
+    <li data-id="server" data-at="3,1" data-shape="server" data-value="--">OPC UA server</li>
+    <li data-id="trust" data-at="2,2" data-shape="shield" data-value="--">Server trust <em>in the client</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="cert" data-to="client">identity</li>
+    <li data-from="client" data-to="server">secure channel</li>
+    <li data-from="client" data-to="trust"></li>
+    <li data-from="server" data-to="trust">server cert</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set cert missing; fail cert; cut client server; flow client server">No client certificate or private key is configured. Runtime does not create one, so the secured connection cannot start.</li>
+    <li data-act="set cert configured; clear cert; ok cert; flow cert client cert + key">Configure the client certificate file (DER) and private key file (PEM). The client now has an identity to present.</li>
+    <li data-act="set client SignAndEncrypt; set server SignAndEncrypt">Select a minimum mode and policy that both sides support, for example SignAndEncrypt with Basic256Sha256.</li>
+    <li data-act="flow server trust server cert; set trust CA-issued; ok trust">The client validates the server certificate. Verify server identity = True expects a CA-issued certificate; False accepts self-signed ones, for isolated labs only.</li>
+    <li data-act="link client server; flow client server open session; ok client server">Identity, trust and a compatible policy are all in place: the secured session opens.</li>
+  </ol>
+  <figcaption>Possessing credentials and accepting a peer are separate configurations.</figcaption>
+</figure>
+    <p class="takeaway">Provision identity and trust; do not bypass validation.</p>
+  </article>
+</section>
+<section data-topic="ch25-t04" data-title="Secure connection exercise with certificate trust" data-kind="practice" data-objective="Diagnose first-connection trust rejection and verify the expected peer before approval." data-sources="t2-ua-client-config t2-ua-runtime-trust t2-ua-client-certs">
+  <article class="slide" id="ch25-t04-s01">
+    <h2>A security failure is a diagnostic clue</h2>
+    <p class="claim">Configure the endpoint, mode, policy, and client key pair, then attempt browsing. A status such as BadSecurityChecksFailed can reflect trust, validity, or identity problems. Inspect the rejected certificate and compare it with the intended client or server before approving it. Once reciprocal trust is correct, browse again and verify actual data exchange.</p>
+    <ol><li>Check certificate identity, fingerprint, dates, and names.</li><li>Move only an approved peer certificate to the proper Trusted store.</li><li>Reconnect and verify a known level value and its quality.</li></ol>
+    <p class="takeaway">Approval fixes missing trust, not every certificate problem.</p>
+  </article>
+</section>
+<section data-topic="ch25-t05" data-title="Secure interoperability and reconnect checks" data-kind="practice" data-objective="Verify endpoint protection, permissions, localization, and communication-loss behavior." data-sources="t2-ua-overview t2-ua-client-config t2-ha">
+  <article class="slide" id="ch25-t05-s01">
+    <h2>Commission the connection beyond the green status</h2>
+    <p class="claim">A successful connection proves little about whether the right data is usable. Verify endpoint mode and policy, server identity, user permissions, imported-node scope, and localized text. Interrupt a test connection and observe quality and recovery. A frozen numeric value must not appear healthy simply because it was the last value received.</p>
+    <ol><li>Read allowed nodes and test a deliberately denied operation.</li><li>Check alarm text and locale handling.</li><li>Disconnect, reconnect, and verify fresh timestamps or quality evidence.</li></ol>
+    <p class="takeaway">Commission behavior during failure as carefully as normal operation.</p>
+  </article>
+</section>

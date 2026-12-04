@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trainer companion: Custom keyboards | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../../workbook/assets/course.css">
+<script defer src="../../workbook/assets/course.js"></script></head>
+<body class="content-page" data-root="../../workbook/" data-chapter="" data-private="true">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../../workbook/index.html"><img src="../../workbook/assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../../workbook/index.html#tier-1"><b>T1</b> Essentials</a><a href="../../workbook/index.html#tier-2"><b>T2</b> Developer</a><a href="../../workbook/index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../../workbook/index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<main id="main" class="notes-page"><p class="eyebrow">Trainer companion - not included in Pages</p><h1>Custom keyboards</h1><p><a href="../index.html">All trainer chapters</a></p><p>Documentation-grounded explanations. Product exercises must be validated on the actual training target; browser figures are simulations.</p><article class="note-card" id="ch35-t01-s01"><h2>Preedit separates typing from committing a value</h2><p><a href="../../workbook/chapters/ch35.html#ch35-t01-s01">Open participant slide</a></p><details open><summary>Speaker notes</summary><section data-slide="ch35-t01-s01">
+  <h3>Teach</h3><p>Contrast the supplied/default keyboard, historically described as Qt-based for Native UI, with a custom Keyboard object. Configure the Presentation Engine&#x27;s Virtual keyboard to Custom, select the suitable keyboard type, and link Preedit control to a TextBox-like editing display. Text buttons supply characters; symbol buttons supply actions such as Enter or Change sign.</p>
+  <h3>Ask</h3><p>Does a regular expression proving “this is a number” prove the setpoint is safe? No. Length and RegEx validate syntax; engineering limits, authorization, and controller permissives validate different constraints.</p>
+  <h3>Watch for</h3><p>Custom layouts and the input&#x27;s attached Keyboard selection should match numeric versus alphanumeric needs. Check both Native and Web presentation behavior; do not assume their built-in keyboards or locale handling are identical.</p>
+</section></details></article><article class="note-card" id="ch35-t02-s01"><h2>Tell the operator which quantity they are entering</h2><p><a href="../../workbook/chapters/ch35.html#ch35-t02-s01">Open participant slide</a></p><details open><summary>Speaker notes</summary><section data-slide="ch35-t02-s01">
+  <h3>Demonstrate</h3><p>Use the documented target details: EngineeringUnit pointer, EURange pointer, and their presence flags. Show a range label only when the target supplies that information. Current help says a target range and Spin box range are intersected: target 10–20 and control 11–25 yield 11–20. Explain sign change without assuming negative values are valid for every data type.</p>
+  <h3>Ask</h3><p>Why test Cancel as carefully as Enter? Cancellation should not leak partially edited text into the target. Also verify that opening from a non-input button addresses the intended variable.</p>
+  <h3>Technical detail</h3><p>Associate the documented OpenKeyboard method with an event and configure its arguments through Studio. No custom C# is required. Test decimal separators, units, focus, range edges, and signed/unsigned behavior separately in Native and Web sessions.</p>
+</section></details></article></main>
+<footer class="course-footer">FactoryTalk Optix Technical Training &middot; English &middot; Documentation baseline 1.8 &middot; Interactive figures are teaching simulations, not connected equipment.</footer>
+</body></html>

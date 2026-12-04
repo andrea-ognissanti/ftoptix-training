@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>49 Appendix: Return Parameters from NetLogic | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch49" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1"><b>T1</b> Essentials</a><a href="../index.html#tier-2"><b>T2</b> Developer</a><a href="../index.html#tier-3" aria-current="true"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-3">T3 Expert</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">49</span> Appendix: Return Parameters from NetLogic</h1><span class="context-pill"><span>Data context</span>Data processing</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch49-t01-s01" data-topic-link="ch49-t01" title="Using NetLogic output arguments"><span class="topic-index">01</span><span class="topic-title">Using NetLogic output arguments</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch42.html" target="_blank" rel="noopener"><span class="chapter-number">42</span> NetLogic<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch49-t01-s01" data-topic-id="ch49-t01" data-topic-title="Using NetLogic output arguments" data-kind="concept"><h2>void does not mean no result</h2><p class="claim">An exported method returns values through out arguments. When invoked by an event, its method container exposes output arguments that another property or configured action can read.</p><pre><code>[ExportMethod]
+public void Scale(double value, double factor, out double result)
+{
+    result = value * factor;
+}</code></pre><figure data-scene="4x1">
+  <ul data-actors="">
+    <li data-id="in" data-at="1,1" data-shape="screen" data-value="20, 1.5">SpinBoxes <em>value, factor</em></li>
+    <li data-id="call" data-at="2,1" data-shape="code" data-value="--">Scale <em>called by event</em></li>
+    <li data-id="out" data-at="3,1" data-shape="tag" data-value="--">Output argument <em>result</em></li>
+    <li data-id="lbl" data-at="4,1" data-shape="screen" data-value="--">Label <em>Text</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="in" data-to="call">inputs</li>
+    <li data-from="call" data-to="out">out result</li>
+    <li data-from="out" data-to="lbl">link</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow in call 20, 1.5; set call Scale(20, 1.5)">A button event calls Scale, with value and factor linked to two SpinBoxes: 20 and 1.5.</li>
+    <li data-act="flow call out 30; set out result = 30">The method returns void, yet assigns result = 30. The event&#x27;s method container exposes it under OutputArguments.</li>
+    <li data-act="flow out lbl 30; set lbl 30; ok lbl">A Label linked to that output argument shows 30: the result of this invocation, not a variable that shares the name.</li>
+  </ol>
+  <figcaption>The container name, for example MethodContainer1, comes from your project; inspect it.</figcaption>
+</figure>
+    <p class="takeaway">Bind to the actual output argument, not to an unrelated variable with the same name.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/methods/read-output-values-of-a-method.html" target="_blank" rel="noopener">Read output values of a method</a></li><li><a href="https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet/blob/main/pages/netlogic-overview.md" target="_blank" rel="noopener">NetLogic CheatSheet: methods and design-time/runtime differences</a></li></ul></details><article class="slide" id="ch49-t01-s02" data-topic-id="ch49-t01" data-topic-title="Using NetLogic output arguments" data-kind="concept"><h2>Pass the result forward deliberately</h2><p class="claim">One event can call a method, then use its output in a following set-value action. Alternatively, bind a display directly to the output argument. Preserve the correct instance and invocation order.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="ev" data-at="1,1" data-shape="event">Button click <em>MethodsToCall</em></li>
+    <li data-id="out" data-at="2,1" data-shape="tag" data-value="--">Output argument <em>result</em></li>
+    <li data-id="lbl" data-at="3,1" data-shape="screen" data-value="--">Label <em>Text</em></li>
+    <li data-id="inp" data-at="1,2" data-shape="screen" data-value="20, 1.5">SpinBoxes <em>value, factor</em></li>
+    <li data-id="set" data-at="2,2" data-shape="gear">Set value <em>next action</em></li>
+    <li data-id="var" data-at="3,2" data-shape="node" data-value="--">Model variable <em>Target</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="inp" data-to="ev">inputs</li>
+    <li data-from="ev" data-to="out">1. Scale</li>
+    <li data-from="out" data-to="lbl">DynamicLink</li>
+    <li data-from="out" data-to="set">2. reads output</li>
+    <li data-from="set" data-to="var">writes</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow inp ev 20, 1.5; glow ev">The method&#x27;s inputs are linked to the intended SpinBoxes: value 20 and factor 1.5.</li>
+    <li data-act="flow ev out 30; set out 30">The click runs Scale once. Its result, 30, sits in OutputArguments of that invocation&#x27;s method container.</li>
+    <li data-act="flow out lbl 30; set lbl 30; ok lbl">Design 1: the Label&#x27;s Text has a DynamicLink to that output argument and shows 30.</li>
+    <li data-act="flow out set 30; flow set var 30; set var 30; ok var">Design 2: a set-value action configured after the call copies the output into a Model variable. The method must run before this action reads it.</li>
+  </ol>
+  <figcaption>Check type compatibility and the UI session when wiring either consumer.</figcaption>
+</figure><p class="takeaway">Calling the calculation twice is not required just to display its first result.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/methods/read-output-values-of-a-method.html" target="_blank" rel="noopener">Read output values of a method</a></li><li><a href="https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet/blob/main/pages/netlogic-overview.md" target="_blank" rel="noopener">NetLogic CheatSheet: methods and design-time/runtime differences</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch50.html" hidden>Next chapter: 50 High Availability<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">49</span> Appendix: Return Parameters from NetLogic</p><ul class="prereq-list"><li><a href="ch42.html" target="_blank" rel="noopener"><span class="chapter-number">42</span> NetLogic<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

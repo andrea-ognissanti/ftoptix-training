@@ -1,0 +1,50 @@
+<section data-topic="ch49-t01" data-title="Using NetLogic output arguments" data-kind="concept" data-objective="Connect an exported method's output to a UI property or subsequent action." data-sources="t3-outputs t3-overview">
+<article class="slide" id="ch49-t01-s01"><h2>void does not mean no result</h2><p class="claim">An exported method returns values through out arguments. When invoked by an event, its method container exposes output arguments that another property or configured action can read.</p><pre><code>[ExportMethod]
+public void Scale(double value, double factor, out double result)
+{
+    result = value * factor;
+}</code></pre><figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="in" data-at="1,1" data-shape="screen" data-value="20, 1.5">SpinBoxes <em>value, factor</em></li>
+    <li data-id="call" data-at="2,1" data-shape="code" data-value="--">Scale <em>called by event</em></li>
+    <li data-id="out" data-at="3,1" data-shape="tag" data-value="--">Output argument <em>result</em></li>
+    <li data-id="lbl" data-at="4,1" data-shape="screen" data-value="--">Label <em>Text</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="in" data-to="call">inputs</li>
+    <li data-from="call" data-to="out">out result</li>
+    <li data-from="out" data-to="lbl">link</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow in call 20, 1.5; set call Scale(20, 1.5)">A button event calls Scale, with value and factor linked to two SpinBoxes: 20 and 1.5.</li>
+    <li data-act="flow call out 30; set out result = 30">The method returns void, yet assigns result = 30. The event's method container exposes it under OutputArguments.</li>
+    <li data-act="flow out lbl 30; set lbl 30; ok lbl">A Label linked to that output argument shows 30: the result of this invocation, not a variable that shares the name.</li>
+  </ol>
+  <figcaption>The container name, for example MethodContainer1, comes from your project; inspect it.</figcaption>
+</figure>
+    <p class="takeaway">Bind to the actual output argument, not to an unrelated variable with the same name.</p></article>
+<article class="slide" id="ch49-t01-s02"><h2>Pass the result forward deliberately</h2><p class="claim">One event can call a method, then use its output in a following set-value action. Alternatively, bind a display directly to the output argument. Preserve the correct instance and invocation order.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="ev" data-at="1,1" data-shape="event">Button click <em>MethodsToCall</em></li>
+    <li data-id="out" data-at="2,1" data-shape="tag" data-value="--">Output argument <em>result</em></li>
+    <li data-id="lbl" data-at="3,1" data-shape="screen" data-value="--">Label <em>Text</em></li>
+    <li data-id="inp" data-at="1,2" data-shape="screen" data-value="20, 1.5">SpinBoxes <em>value, factor</em></li>
+    <li data-id="set" data-at="2,2" data-shape="gear">Set value <em>next action</em></li>
+    <li data-id="var" data-at="3,2" data-shape="node" data-value="--">Model variable <em>Target</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="inp" data-to="ev">inputs</li>
+    <li data-from="ev" data-to="out">1. Scale</li>
+    <li data-from="out" data-to="lbl">DynamicLink</li>
+    <li data-from="out" data-to="set">2. reads output</li>
+    <li data-from="set" data-to="var">writes</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow inp ev 20, 1.5; glow ev">The method's inputs are linked to the intended SpinBoxes: value 20 and factor 1.5.</li>
+    <li data-act="flow ev out 30; set out 30">The click runs Scale once. Its result, 30, sits in OutputArguments of that invocation's method container.</li>
+    <li data-act="flow out lbl 30; set lbl 30; ok lbl">Design 1: the Label's Text has a DynamicLink to that output argument and shows 30.</li>
+    <li data-act="flow out set 30; flow set var 30; set var 30; ok var">Design 2: a set-value action configured after the call copies the output into a Model variable. The method must run before this action reads it.</li>
+  </ol>
+  <figcaption>Check type compatibility and the UI session when wiring either consumer.</figcaption>
+</figure><p class="takeaway">Calling the calculation twice is not required just to display its first result.</p></article>
+</section>

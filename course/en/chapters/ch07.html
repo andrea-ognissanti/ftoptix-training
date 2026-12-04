@@ -1,0 +1,514 @@
+<section data-topic="ch07-t01" data-title="UI architecture: style, engine and window" data-kind="concept" data-objective="Explain how a presentation engine creates a styled runtime interface." data-sources="t1-presentation t1-styles t1-containers">
+  <article class="slide" id="ch07-t01-s01"><h2>The engine presents a window for a session</h2><p class="claim">The UI definition is not itself an operator session. A presentation engine creates the configured start window and applies a stylesheet when a runtime client connects.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="native" data-at="1,1" data-shape="gear">Native engine</li>
+    <li data-id="win" data-at="2,1" data-shape="type">MainWindow <em>start window</em></li>
+    <li data-id="web" data-at="3,1" data-shape="gear">Web engine</li>
+    <li data-id="local" data-at="1,2" data-shape="screen" data-hidden>Local session</li>
+    <li data-id="css" data-at="2,2" data-shape="doc">Stylesheet <em>DefaultStyleSheet</em></li>
+    <li data-id="remote" data-at="3,2" data-shape="browser" data-hidden>Browser session</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="win" data-to="native">start window</li>
+    <li data-from="win" data-to="web">start window</li>
+    <li data-from="css" data-to="native"></li>
+    <li data-from="css" data-to="web"></li>
+    <li data-from="native" data-to="local"></li>
+    <li data-from="web" data-to="remote"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow win css">Design time: MainWindow and the stylesheet are definitions in the UI folder. No operator session exists yet.</li>
+    <li data-act="flow win native MainWindow; flow css native stylesheet; show local; flow native local Overview; set local Overview; ok local">The native engine starts a local session: it creates the start window and applies its configured stylesheet.</li>
+    <li data-act="flow win web MainWindow; flow css web stylesheet; show remote; flow web remote Overview; set remote Overview; ok remote">A browser connects. The web engine creates a separate session from the same definitions.</li>
+    <li data-act="set remote Motor page; glow local remote">The browser operator opens the motor page; the local session stays on Overview. Process data is shared, navigation state is not.</li>
+  </ol>
+  <figcaption>Current help allows one native and one web presentation engine per project.</figcaption>
+</figure><p class="takeaway">Separate what you design from the instance the operator uses.</p></article>
+</section>
+<section data-topic="ch07-t02" data-title="Stylesheets and appearance inheritance" data-kind="concept" data-objective="Predict why a control does or does not follow a stylesheet change." data-sources="t1-styles">
+  <article class="slide" id="ch07-t02-s01"><h2>A local override can hide a global change</h2><p class="claim">Stylesheets make appearance consistent. Global styles supply defaults, control styles specialize them, and explicit type or instance settings can override inherited appearance.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="global" data-at="1,1" data-shape="doc" data-value="grey">Global style <em>palette</em></li>
+    <li data-id="ctrl" data-at="2,1" data-shape="doc">Control style <em>Button</em></li>
+    <li data-id="start" data-at="3,1" data-shape="screen" data-value="grey">Start button</li>
+    <li data-id="label" data-at="1,2" data-shape="screen" data-value="grey">Label</li>
+    <li data-id="stop" data-at="3,2" data-shape="screen" data-value="red">Stop button <em>instance: red</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="global" data-to="ctrl">defaults</li>
+    <li data-from="global" data-to="label">defaults</li>
+    <li data-from="ctrl" data-to="start"></li>
+    <li data-from="ctrl" data-to="stop"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set global blue; flow global label blue; set label blue; ok label">Change the global palette from grey to blue. The label has no explicit color, so it inherits blue directly.</li>
+    <li data-act="flow global ctrl blue; flow ctrl start blue; set start blue; ok start">Buttons inherit through the Button control style, which specializes the global defaults for every button. The Start button turns blue.</li>
+    <li data-act="flow ctrl stop blue; warn stop">The Stop button stays red: its instance sets the color explicitly, which outranks every style. Keep such overrides only when the exception is intentional.</li>
+  </ol>
+  <figcaption>Priority: instance, then type, then control style, then global style.</figcaption>
+</figure><p class="takeaway">Use shared styles first; make exceptions intentional.</p></article>
+</section>
+<section data-topic="ch07-t03" data-title="Native presentation engine configuration" data-kind="practice" data-objective="Configure the native start interface and explain its polling and input settings." data-sources="t1-presentation t1-drivers">
+  <article class="slide" id="ch07-t03-s01"><h2>Configure the local operator's starting experience</h2><p class="claim">The native engine renders the local interface. Its start window, starting user and stylesheet determine what appears first; input and polling settings influence how the operator interacts with live data.</p><ol><li>Select Start Window, Starting User and Style Sheet.</li><li>Enable a virtual keyboard when the target needs touch entry.</li><li>Choose Dynamic Variables polling time appropriate to active display data.</li></ol><p class="takeaway">A starting user is a security choice, not a cosmetic default.</p></article>
+</section>
+<section data-topic="ch07-t04" data-title="Web presentation engine configuration" data-kind="practice" data-objective="Identify the address, transport and session limits of a web runtime interface." data-sources="t1-web-engine t1-presentation">
+  <article class="slide" id="ch07-t04-s01"><h2>The web engine is a server endpoint</h2><p class="claim">The web engine serves operator clients through its configured protocol, address and port. Listening on every interface is broader than listening on one selected interface.</p><ol><li>Set Start Window, Starting User and Style Sheet.</li><li>Use HTTPS with suitable certificate and private-key configuration.</li><li>Review IP address, port, hostname, connection limits and allowed remote sources.</li></ol><p class="takeaway">Reachability, trusted transport and user access require separate checks.</p></article>
+</section>
+<section data-topic="ch07-t05" data-title="Main window as the interface shell" data-kind="concept" data-objective="Explain why navigation normally replaces content within a stable main window." data-sources="t1-containers">
+  <article class="slide" id="ch07-t05-s01"><h2>Keep the shell; replace the working area</h2><p class="claim">The main window is the root of the operator interface. A stable header and navigation area can remain while a container replaces the central screen content.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="win" data-at="1,1" data-shape="screen">MainWindow <em>root</em></li>
+    <li data-id="shell" data-at="2,1" data-shape="screen" data-value="Tank1 42 %">Header and nav <em>stable shell</em></li>
+    <li data-id="ov" data-at="3,1" data-shape="type">Overview <em>screen</em></li>
+    <li data-id="content" data-at="2,2" data-shape="folder" data-value="--">Content area <em>container</em></li>
+    <li data-id="md" data-at="3,2" data-shape="type">Motor Details <em>screen</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="win" data-to="shell">contains</li>
+    <li data-from="win" data-to="content">contains</li>
+    <li data-from="ov" data-to="content">loaded</li>
+    <li data-from="md" data-to="content" data-hidden>loaded</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow win; flow ov content Overview; set content Overview">MainWindow is the root. It holds a stable shell with header and navigation, and a content area that shows the Overview screen.</li>
+    <li data-act="glow shell; unlink ov content; dim ov; link md content; flow md content Motor Details; set content Motor Details">The operator selects Motor in the navigation. Only the content area changes: it now loads the Motor Details screen.</li>
+    <li data-act="set shell Tank1 43 %; ok shell">The shell is never replaced, so live status and the way back stay visible on every page.</li>
+  </ol>
+  <figcaption>A single-window design does not require one enormous screen.</figcaption>
+</figure><p class="takeaway">Organize navigation around stable context and replaceable content.</p></article>
+</section>
+<section data-topic="ch07-t06" data-title="Screens as navigable pages" data-kind="concept" data-objective="Describe how a screen definition becomes the current page." data-sources="t1-containers t1-styles">
+  <article class="slide" id="ch07-t06-s01"><h2>A screen is content loaded into a place</h2><p class="claim">Screens group the objects for a specific operator task. A PanelLoader or NavigationPanel selects which screen is presented, while shared styling keeps the pages visually consistent.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="ov" data-at="1,1" data-shape="type">Overview <em>screen</em></li>
+    <li data-id="loader" data-at="2,1" data-shape="folder" data-value="--">PanelLoader <em>content place</em></li>
+    <li data-id="md" data-at="3,1" data-shape="type">Motor Details <em>screen</em></li>
+    <li data-id="nav" data-at="1,2" data-shape="screen">Navigation <em>button</em></li>
+    <li data-id="css" data-at="3,2" data-shape="doc">Stylesheet <em>shared</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="ov" data-to="loader"></li>
+    <li data-from="md" data-to="loader"></li>
+    <li data-from="nav" data-to="loader"></li>
+    <li data-from="css" data-to="loader"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow ov loader Overview; set loader Overview; ok loader">The PanelLoader presents the Overview screen by creating a runtime instance of it in its area.</li>
+    <li data-act="flow nav loader Motor Details; dim ov; flow md loader Motor Details; set loader Motor Details">The navigation button selects Motor Details. The same place now holds a Motor Details instance; the Overview instance and its local values are discarded.</li>
+    <li data-act="flow css loader colors, fonts; glow loader">Whichever screen is loaded, the shared stylesheet supplies its colors and fonts, so the pages stay consistent.</li>
+  </ol>
+  <figcaption>Screens stretch to their parent by default; inspect the actual layout settings.</figcaption>
+</figure><p class="takeaway">Give each screen one recognizable operator purpose.</p></article>
+</section>
+<section data-topic="ch07-t07" data-title="Panels as reusable containers" data-kind="concept" data-objective="Use a panel to group controls and distinguish visibility from enablement." data-sources="t1-containers">
+  <article class="slide" id="ch07-t07-s01"><h2>A panel groups behavior and layout</h2><p class="claim">A panel contains related graphics, such as one motor's status and controls. Its transparent container does not supply a painted background; add an appropriate background object when needed.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="panel" data-at="1,1" data-shape="folder" data-value="Visible = true">Motor1 panel <em>Panel</em></li>
+    <li data-id="status" data-at="2,1" data-shape="screen" data-value="Running">Status label</li>
+    <li data-id="bg" data-at="1,2" data-shape="screen" data-hidden>Rectangle <em>background</em></li>
+    <li data-id="btn" data-at="2,2" data-shape="screen" data-value="Enabled = true">Stop button</li>
+    <li data-id="user" data-at="3,2" data-shape="user">Operator</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="panel" data-to="status">child</li>
+    <li data-from="panel" data-to="btn">child</li>
+    <li data-from="panel" data-to="bg" data-hidden>child</li>
+    <li data-from="user" data-to="btn">press</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow panel status btn">The Motor1 panel groups the status label and the Stop button. The panel is transparent: it paints no background.</li>
+    <li data-act="show bg; link panel bg; ok bg">A Rectangle placed inside the panel, behind the labels, supplies a visible background where one is needed.</li>
+    <li data-act="flow user btn press; ok btn">Visible and enabled: the operator reads the status and can press Stop.</li>
+    <li data-act="clear btn; set btn Enabled = false; cut user btn; flow user btn press; warn btn">Visible but disabled: the status is still readable, but the button does not respond to presses.</li>
+    <li data-act="set panel Visible = false; clear bg btn; dim panel status btn bg">Hidden: with the panel's Visible set to false, the whole group disappears, including the status the operator could otherwise read.</li>
+  </ol>
+  <figcaption>Visible and Enabled are independent; neither one authorizes access to data.</figcaption>
+</figure><p class="takeaway">Group related controls without confusing appearance with authorization.</p></article>
+</section>
+<section data-topic="ch07-t08" data-title="PanelLoader and NavigationPanel" data-kind="concept" data-objective="Choose between explicit panel changes and tab-based navigation." data-sources="t1-containers">
+  <article class="slide" id="ch07-t08-s01"><h2>Choose who controls the next page</h2><p class="claim">A PanelLoader changes content when application logic requests it. A NavigationPanel organizes configured panels into navigable tabs. Both need a clear policy for available and unavailable destinations.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="btn" data-at="1,1" data-shape="event">Button click <em>Change panel</em></li>
+    <li data-id="loader" data-at="2,1" data-shape="folder" data-value="Overview">PanelLoader <em>logic-driven</em></li>
+    <li data-id="svc" data-at="3,1" data-shape="screen" data-value="visible">Service tab</li>
+    <li data-id="user" data-at="1,2" data-shape="user">Operator <em>selects a tab</em></li>
+    <li data-id="navp" data-at="2,2" data-shape="folder" data-value="Overview">NavigationPanel <em>tab-driven</em></li>
+    <li data-id="alarms" data-at="3,2" data-shape="screen" data-value="enabled">Alarms tab</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="btn" data-to="loader">calls</li>
+    <li data-from="user" data-to="navp">tab click</li>
+    <li data-from="navp" data-to="svc"></li>
+    <li data-from="navp" data-to="alarms">tab</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow btn loader Motor Details; set loader Motor Details; ok loader">PanelLoader: a button click calls Change panel with a chosen screen. The application decides which page appears.</li>
+    <li data-act="flow user navp Motors; set navp Motors; ok navp">NavigationPanel: the operator selects the Motors tab, and the panel shows the screen configured for that tab.</li>
+    <li data-act="set alarms disabled; warn alarms; set svc hidden; dim svc">Unavailable destinations: a disabled tab stays visible but cannot be selected; a hidden tab is not shown at all.</li>
+    <li data-act="glow loader navp">Either way, show the operator the current page and keep an understandable way back.</li>
+  </ol>
+  <figcaption>Choosing the page is separate from choosing the equipment data it displays.</figcaption>
+</figure><p class="takeaway">Make the current location and next action obvious.</p></article>
+</section>
+<section data-topic="ch07-t09" data-title="Responsive design through container relationships" data-kind="concept" data-objective="Predict resizing from alignment and margins across the full container chain." data-sources="t1-layout t1-containers">
+  <article class="slide" id="ch07-t09-s01"><h2>Responsiveness must reach every parent</h2><p class="claim">A child can stretch only within the space its parent receives. Responsive layouts depend on alignment and margins through the entire container chain, not one setting on the final control.</p><figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="win" data-at="1,1" data-shape="screen" data-value="800 px">Window <em>viewport</em></li>
+    <li data-id="scr" data-at="2,1" data-shape="screen" data-value="Stretch, 800 px">Screen</li>
+    <li data-id="panel" data-at="3,1" data-shape="folder" data-value="Left, 400 px">Panel <em>parent</em></li>
+    <li data-id="gauge" data-at="4,1" data-shape="chart" data-value="Stretch, 380 px">Gauge <em>margins 10/10</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="win" data-to="scr"></li>
+    <li data-from="scr" data-to="panel"></li>
+    <li data-from="panel" data-to="gauge"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set win 1200 px; flow win scr 1200 px; set scr Stretch, 1200 px; ok scr">The window widens from 800 to 1200 pixels. The screen is set to Stretch, so it receives the full width.</li>
+    <li data-act="flow scr panel 1200 px; warn panel; flow panel gauge 400 px; warn gauge">The panel keeps Left alignment and a fixed 400-pixel width. The stretched gauge still gets only 400 minus its margins: 380 pixels.</li>
+    <li data-act="clear panel gauge; set panel Stretch, 1200 px; ok panel; flow panel gauge 1200 px; set gauge Stretch, 1180 px; ok gauge">Trace outward from the gauge and set its parent panel to horizontal Stretch. The gauge now fills 1200 pixels minus its 20 pixels of margins.</li>
+  </ol>
+  <figcaption>Illustrative widths. Left and right margins reduce the space a stretched child can use.</figcaption>
+</figure><p class="takeaway">Trace a layout problem outward from the child to its parents.</p></article>
+</section>
+<section data-topic="ch07-t10" data-title="Horizontal Layout: rows and wrapping" data-kind="concept" data-objective="Predict horizontal layout behavior as available width changes." data-sources="t1-containers t1-layout">
+  <article class="slide" id="ch07-t10-s01"><h2>Arrange peers without hand-positioning each one</h2><p class="claim">A Horizontal Layout places child objects beside one another. With wrapping enabled, limited width moves later children onto another line rather than requiring a separately positioned copy.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="a" data-at="1,1" data-shape="motor">Motor A <em>card</em></li>
+    <li data-id="b" data-at="2,1" data-shape="motor">Motor B <em>card</em></li>
+    <li data-id="c" data-at="3,1" data-shape="motor">Motor C <em>card</em></li>
+    <li data-id="c2" data-at="1,2" data-shape="motor" data-hidden>Motor C <em>wrapped</em></li>
+    <li data-id="lay" data-at="3,2" data-shape="gear" data-value="600 px">Horizontal Layout <em>width</em></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow a b c">At 600 pixels, the Horizontal Layout places Motor A, B and C side by side, separated by the horizontal gap.</li>
+    <li data-act="set lay 400 px, Wrap off; warn c">Narrow the layout to 400 pixels with Wrap off: Motor C no longer fits and overflows the row.</li>
+    <li data-act="set lay 400 px, Wrap on; hide c; show c2; ok c2">With Wrap on, Motor C moves to a second line, separated by the vertical gap. No card was positioned by hand.</li>
+  </ol>
+  <figcaption>Illustrative widths. Content alignment positions the group within the available area.</figcaption>
+</figure><p class="takeaway">Let layout rules express relationships between peer controls.</p></article>
+</section>
+<section data-topic="ch07-t11" data-title="Vertical Layout: stacks and columns" data-kind="concept" data-objective="Predict vertical layout behavior and choose appropriate spacing." data-sources="t1-containers t1-layout">
+  <article class="slide" id="ch07-t11-s01"><h2>A vertical stack preserves reading order</h2><p class="claim">A Vertical Layout arranges children from top to bottom. It suits forms and status groups where the operator reads one item after another; wrapping can create another column when space is constrained.</p><figure data-scene="3x3">
+  <ul data-actors>
+    <li data-id="name" data-at="1,1" data-shape="screen" data-value="Motor M1">Name <em>label</em></li>
+    <li data-id="mode" data-at="1,2" data-shape="screen" data-value="Auto">Mode <em>label</em></li>
+    <li data-id="speed" data-at="1,3" data-shape="screen" data-value="1480 rpm">Speed <em>read-only</em></li>
+    <li data-id="speed2" data-at="2,1" data-shape="screen" data-value="1480 rpm" data-hidden>Speed <em>wrapped</em></li>
+    <li data-id="lay" data-at="3,2" data-shape="gear" data-value="300 px, Wrap on">Vertical Layout <em>height</em></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow name">The Vertical Layout stacks its children top to bottom in configured order. The equipment name comes first and sets the context.</li>
+    <li data-act="glow mode speed">Mode and speed follow below, separated by the vertical gap, so the operator reads one item after another.</li>
+    <li data-act="set lay 200 px, Wrap on; hide speed; show speed2; warn speed2">Reduce the height to 200 pixels: Speed no longer fits and wraps into a second column, separated by the horizontal gap.</li>
+    <li data-act="glow name mode speed2">Check the reading order. If a second column separates related items, vertical scrolling may be clearer.</li>
+  </ol>
+  <figcaption>Illustrative heights. Content alignment positions the stack without changing its order.</figcaption>
+</figure><p class="takeaway">Choose order and spacing to support the operator's task.</p></article>
+</section>
+<section data-topic="ch07-t12" data-title="Grid Layout: fixed and proportional tracks" data-kind="concept" data-objective="Calculate how a grid divides space between pixel and frame-based columns." data-sources="t1-grid">
+  <article class="slide" id="ch07-t12-s01"><h2>Reserve fixed space, then share what remains</h2><p class="claim">Grid rows and columns can combine fixed pixels with proportional frame units. In <code>100;2fr;1fr</code>, the first column stays fixed while the remaining space divides two-to-one.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="c1" data-at="1,1" data-shape="screen" data-value="--">Column 1 <em>100</em></li>
+    <li data-id="c2" data-at="2,1" data-shape="screen" data-value="--">Column 2 <em>2fr</em></li>
+    <li data-id="c3" data-at="3,1" data-shape="screen" data-value="--">Column 3 <em>1fr</em></li>
+    <li data-id="width" data-at="1,2" data-shape="gear" data-value="600 px">Grid width <em>100;2fr;1fr</em></li>
+    <li data-id="rem" data-at="2,2" data-shape="gear" data-value="--">Remainder <em>for fr tracks</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="width" data-to="c1">fixed</li>
+    <li data-from="width" data-to="rem"></li>
+    <li data-from="rem" data-to="c2"></li>
+    <li data-from="rem" data-to="c3"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow width c1 100 px; set c1 100 px; ok c1">The grid is 600 pixels wide, ignoring gaps. The first track, 100, reserves a fixed 100 pixels.</li>
+    <li data-act="flow width rem 500 px; set rem 500 px = 3 fr">The remaining 500 pixels go to the frame tracks: 2fr plus 1fr makes three equal parts.</li>
+    <li data-act="flow rem c2 333 px; set c2 333 px; flow rem c3 167 px; set c3 167 px; ok c2 c3">The 2fr column receives two parts, about 333 pixels; the 1fr column receives one part, about 167 pixels.</li>
+    <li data-act="set width 1200 px; flow width rem 1100 px; set rem 1100 px = 3 fr; flow rem c2 733 px; set c2 733 px; flow rem c3 367 px; set c3 367 px; glow c1">Double the width to 1200 pixels: column 1 stays at 100, while the 1100-pixel remainder divides into about 733 and 367.</li>
+  </ol>
+  <figcaption>Illustrative widths that ignore gaps; real gaps consume space too.</figcaption>
+</figure><p class="takeaway">Frame units describe a ratio, not a fixed pixel width.</p></article>
+</section>
+<section data-topic="ch07-t13" data-title="ScaleLayout: resize an existing composition" data-kind="concept" data-objective="Distinguish scaling a composition from rearranging its layout." data-sources="t1-scale">
+  <article class="slide" id="ch07-t13-s01"><h2>Scaling changes size, not the arrangement</h2><p class="claim">ScaleLayout resizes its child composition from an original width and height. Unlike wrapping or reflow, scaling keeps the arrangement together; fonts scale only according to the configured font-scaling behavior.</p><figure data-scene="3x1">
+  <ul data-actors>
+    <li data-id="parent" data-at="1,1" data-shape="screen" data-value="800 x 600">Parent area</li>
+    <li data-id="scale" data-at="2,1" data-shape="gear" data-value="x 1.0">ScaleLayout <em>original 800 x 600</em></li>
+    <li data-id="comp" data-at="3,1" data-shape="chart" data-value="x 1.0">Composition <em>tank and labels</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="parent" data-to="scale">Stretch</li>
+    <li data-from="scale" data-to="comp">scale ratio</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow scale comp">The ScaleLayout stores an original width and height, 800 by 600: the design size of its tank and labels.</li>
+    <li data-act="set parent 1200 x 900; flow parent scale 1200 x 900; set scale x 1.5">Set to Stretch, the ScaleLayout follows its parent to 1200 by 900, so the scale ratio becomes 1.5.</li>
+    <li data-act="flow scale comp x 1.5; set comp x 1.5; ok comp">The tank and labels grow together and keep their arrangement; nothing moves to a new row. Text size follows the configured font scaling.</li>
+    <li data-act="set parent 400 x 300; flow parent scale 400 x 300; set scale x 0.5; flow scale comp x 0.5; set comp x 0.5; clear comp; warn comp">Shrink the parent to 400 by 300: the ratio drops to 0.5, and text and touch targets can become too small to use.</li>
+  </ol>
+  <figcaption>Illustrative sizes. Layout containers rearrange children; a ScaleLayout resizes them.</figcaption>
+</figure><p class="takeaway">Shrinking everything is not always a readable responsive design.</p></article>
+</section>
+<section data-topic="ch07-t14" data-title="Scale Layout fill modes: Fit versus Stretch" data-kind="concept" data-objective="Predict aspect-ratio effects of Fit and Stretch." data-sources="t1-scale">
+  <article class="slide" id="ch07-t14-s01"><h2>Preserve shape or fill all available space</h2><p class="claim">Fit keeps the original aspect ratio, potentially leaving unused space. Stretch fills the container without preserving that ratio, so a circular gauge can become visibly distorted.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="src" data-at="1,1" data-shape="chart" data-value="round gauge">Composition <em>200 x 200</em></li>
+    <li data-id="fit" data-at="2,1" data-shape="gear">Fit <em>fill mode</em></li>
+    <li data-id="out1" data-at="3,1" data-shape="screen" data-value="--">Wide area <em>600 x 200</em></li>
+    <li data-id="str" data-at="2,2" data-shape="gear">Stretch <em>fill mode</em></li>
+    <li data-id="out2" data-at="3,2" data-shape="screen" data-value="--">Wide area <em>600 x 200</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="src" data-to="fit"></li>
+    <li data-from="src" data-to="str"></li>
+    <li data-from="fit" data-to="out1"></li>
+    <li data-from="str" data-to="out2"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow src out1 out2">Source: a square 200 by 200 composition with a round gauge. Target: a wide area, 600 by 200.</li>
+    <li data-act="flow src fit 200 x 200; flow fit out1 x1 both axes; set out1 round, side space; ok out1">Fit applies one ratio to both axes: the gauge stays round, and unused space remains at the sides.</li>
+    <li data-act="flow src str 200 x 200; flow str out2 x3 wide, x1 high; set out2 ellipse, filled; warn out2">Stretch scales each axis separately: three times wider, same height. The area is filled, but the circle becomes an ellipse.</li>
+  </ol>
+  <figcaption>Alternative fill modes for the same source; sizes are illustrative.</figcaption>
+</figure><p class="takeaway">Choose Fit when visual proportions carry meaning.</p></article>
+</section>
+<section data-topic="ch07-t15" data-title="Scroll View: viewport, pan and zoom" data-kind="concept" data-objective="Explain the difference between moving a viewport and resizing its content." data-sources="t1-scroll">
+  <article class="slide" id="ch07-t15-s01"><h2>A viewport reveals part of larger content</h2><p class="claim">Scroll View lets an operator move across content larger than the visible area. Pan changes the visible region; zoom changes its apparent size within configured limits.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="tanks" data-at="1,1" data-shape="device">Tank area</li>
+    <li data-id="pumps" data-at="2,1" data-shape="motor">Pump area</li>
+    <li data-id="view" data-at="3,1" data-shape="screen" data-value="Tanks, 100 %">Scroll View <em>viewport</em></li>
+    <li data-id="mixer" data-at="1,2" data-shape="gear">Mixer area</li>
+    <li data-id="filler" data-at="2,2" data-shape="package">Filler area</li>
+    <li data-id="op" data-at="3,2" data-shape="user">Operator <em>mouse or touch</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="op" data-to="view">pan, zoom</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="dim pumps mixer filler; glow tanks">The plant drawing is larger than the Scroll View. At 100 % zoom, only the Tank area is visible.</li>
+    <li data-act="flow op view scroll right; clear pumps; dim tanks; glow pumps; set view Pumps, 100 %">Pan: scrolling moves the visible region to the Pump area of the same drawing. Nothing changes size.</li>
+    <li data-act="flow op view Ctrl + wheel; clear tanks pumps mixer filler; set view all, 50 %">Zoom: Ctrl with the mouse wheel, or a pinch where supported, shrinks the drawing until all four areas fit.</li>
+    <li data-act="flow op view Ctrl + wheel; set view 50 % = minimum; ok view">Zoom stops at the configured minimum, so equipment and controls stay large enough to read and operate.</li>
+  </ol>
+  <figcaption>Illustrative zoom values. Enable only the X, Y or both scroll axes the content needs.</figcaption>
+</figure><p class="takeaway">Keep essential controls reachable at every allowed zoom level.</p></article>
+</section>
+<section data-topic="ch07-t16" data-title="Combine wrapped layout and scrolling" data-kind="practice" data-objective="Configure a wrapped collection that remains usable when its height exceeds the viewport." data-sources="t1-scroll t1-containers">
+  <article class="slide" id="ch07-t16-s01"><h2>Wrap for width; scroll for overflow</h2><p class="claim">A wrapped Horizontal Layout can arrange equipment cards within the available width. A surrounding Scroll View provides access when the resulting rows exceed the visible height.</p><ol><li>Place a wrapped Horizontal Layout inside the Scroll View.</li><li>Constrain width and set meaningful card sizes and gaps.</li><li>Narrow the window, then reach the final card by scrolling.</li></ol><p class="takeaway">Test both reflow and access to overflow content.</p></article>
+</section>
+<section data-topic="ch07-t17" data-title="ListView: data sources and virtual rows" data-kind="concept" data-objective="Explain how ListView combines a data source with reusable row templates." data-sources="t1-listview t1-list-config t1-list-alarms t1-list-database">
+  <article class="slide" id="ch07-t17-s01"><h2>Build a row template, not a thousand panels</h2><p class="claim">ListView displays large collections using reusable row templates and virtualized presentation. The data model owns the values; visible rows are views onto those values, not permanent storage objects.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="src" data-at="1,1" data-shape="table" data-value="1000 records">Data source <em>motor records</em></li>
+    <li data-id="lv" data-at="2,1" data-shape="screen">ListView <em>virtualized</em></li>
+    <li data-id="row1" data-at="3,1" data-shape="screen" data-value="--">Row view 1</li>
+    <li data-id="tpl" data-at="2,2" data-shape="type">ListViewRow <em>row template</em></li>
+    <li data-id="row2" data-at="3,2" data-shape="screen" data-value="--">Row view 2</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="src" data-to="lv">items</li>
+    <li data-from="tpl" data-to="lv">template</li>
+    <li data-from="lv" data-to="row1"></li>
+    <li data-from="lv" data-to="row2"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow src">The data source holds 1000 motor records. The ListView does not build a full panel for each of them.</li>
+    <li data-act="flow tpl lv ListViewRow; flow lv row1 Motor1; set row1 Motor1; flow lv row2 Motor2; set row2 Motor2">From one row template it creates only the row views the visible region needs, here two, showing Motor1 and Motor2.</li>
+    <li data-act="flow src lv Motor37, Motor38; flow lv row1 Motor37; set row1 Motor37; flow lv row2 Motor38; set row2 Motor38">Scroll down: other records take their place in the visible rows, now Motor37 and Motor38.</li>
+    <li data-act="ok src; glow row1 row2">Every value shown still lives in the source records; a row view only presents the record currently assigned to it.</li>
+  </ol>
+  <figcaption>Illustrative counts. Virtualization limits UI objects; it does not shrink the data.</figcaption>
+</figure><p class="takeaway">Keep important state in the source, not in a temporary row.</p></article>
+  <article class="slide" id="ch07-t17-s02"><h2>Match each item kind to a row</h2><p class="claim">ListView can display project data, database results or configured alarm data. Its Model and Query determine the items; TypeSelectors choose a row template compatible with each item kind.</p><figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="model" data-at="1,1" data-shape="folder" data-value="Motors folder">Model <em>data source</em></li>
+    <li data-id="query" data-at="2,1" data-shape="code">Query <em>filter</em></li>
+    <li data-id="sel" data-at="3,1" data-shape="gear" data-value="Motor: MotorRow">TypeSelector <em>kind to row</em></li>
+    <li data-id="rows" data-at="4,1" data-shape="screen" data-value="--">Rows <em>ListView</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="model" data-to="query"></li>
+    <li data-from="query" data-to="sel"></li>
+    <li data-from="sel" data-to="rows"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow model query motor items; flow query sel motor items">Model points at a flat folder of motor instances. The Query, when used, filters which of them reach the ListView.</li>
+    <li data-act="flow sel rows MotorRow; set rows motor rows; ok rows">The TypeSelector maps the Motor item kind to MotorRow, a row type whose controls bind through its RowItem alias.</li>
+    <li data-act="set model Retained alarms; flow model query alarms; flow query sel AlarmCondition; clear rows; set rows blank; fail sel rows">Point Model at Retained alarms: the items are now alarm conditions. No TypeSelector maps that kind, so the rows stay blank.</li>
+    <li data-act="set sel + Alarm: AlarmRow; clear sel rows; flow sel rows AlarmRow; set rows alarm rows; ok sel rows">Add an AlarmRow type with an AlarmCondition-compatible RowItem Kind and a TypeSelector for it. The alarm rows appear.</li>
+  </ol>
+  <figcaption>A database source requires a query; its rows use the documented Variable row kind.</figcaption>
+</figure><p class="takeaway">An empty list can mean a source, query or type mismatch.</p></article>
+</section>
+<section data-topic="ch07-t18" data-title="ListView constraints and persistent state" data-kind="concept" data-objective="Design flat, consistently sized rows and avoid relying on recycled UI state." data-sources="t1-listview t1-list-config">
+  <article class="slide" id="ch07-t18-s01"><h2>A recycled row must not hold the only copy</h2><p class="claim">ListView needs predictable row geometry and a flat collection. Store edited values in the underlying data before a row leaves view; a temporary control value may disappear when its row is recycled.</p><figure data-scene="3x1">
+  <ul data-actors>
+    <li data-id="src" data-at="1,1" data-shape="node" data-value="1000">Motor7.Speed <em>source</em></li>
+    <li data-id="row" data-at="2,1" data-shape="screen" data-value="--">Row view <em>SpinBox</em></li>
+    <li data-id="user" data-at="3,1" data-shape="user">Operator</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="src" data-to="row">RowItem</li>
+    <li data-from="user" data-to="row">types</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow src row 1000; set row Motor7: 1000">The row view shows Motor7.Speed, 1000, read from the source record through its RowItem alias.</li>
+    <li data-act="flow user row 1200; set row Motor7: 1200; warn row">The operator types 1200 into the SpinBox, but only the control holds it. The source still says 1000.</li>
+    <li data-act="clear row; set row Motor20: 900; dim row">Scroll away: the row view is recycled for another record, Motor20, and the unsaved 1200 is gone.</li>
+    <li data-act="clear row; flow src row 1000; set row Motor7: 1000; fail row">Scroll back: the row reloads Motor7 from the source and shows 1000 again. The edit was lost.</li>
+    <li data-act="clear row; flow user row 1200; flow row src 1200; set src 1200; set row Motor7: 1200; ok src row">Store the edit in the source variable instead. After any scrolling, the row reloads 1200 from the source.</li>
+  </ol>
+  <figcaption>Also use a known row height and fit rows within the width; there is no horizontal scrollbar.</figcaption>
+</figure><p class="takeaway">Virtualization makes data ownership visible.</p></article>
+</section>
+<section data-topic="ch07-t19" data-title="ListViewRow and its RowItem alias" data-kind="practice" data-objective="Create and assign a row type with a compatible data alias." data-sources="t1-list-config t1-aliases">
+  <article class="slide" id="ch07-t19-s01"><h2>Bind the row to its current item</h2><p class="claim">A ListViewRow is the template for one displayed item. Set its RowItem Kind to the expected data type, then link its controls through that alias rather than to a particular motor.</p><ol><li>Create the row type and set its data kind.</li><li>Add fixed, readable controls and alias-based links.</li><li>Assign it through the ListView TypeSelector and test different records.</li></ol><p class="takeaway">A reusable row must not hard-code its first record.</p></article>
+</section>
+<section data-topic="ch07-t20" data-title="Dropdown button for contextual content" data-kind="concept" data-objective="Explain how a dropdown presents a panel for a selected object." data-sources="t1-dropdown t1-aliases">
+  <article class="slide" id="ch07-t20-s01"><h2>Reveal detail near the operator's focus</h2><p class="claim">A Dropdown button opens a configured panel for options or faceplate-like detail. Passing an alias node lets the same panel display the selected equipment instead of a fixed device.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="ma" data-at="1,1" data-shape="motor" data-value="1480 rpm">Motor A</li>
+    <li data-id="dda" data-at="2,1" data-shape="screen">Dropdown A <em>alias: Motor A</em></li>
+    <li data-id="panel" data-at="3,1" data-shape="folder" data-value="closed">Detail panel <em>one definition</em></li>
+    <li data-id="mb" data-at="1,2" data-shape="motor" data-value="900 rpm">Motor B</li>
+    <li data-id="ddb" data-at="2,2" data-shape="screen">Dropdown B <em>alias: Motor B</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="ma" data-to="dda">alias node</li>
+    <li data-from="mb" data-to="ddb">alias node</li>
+    <li data-from="dda" data-to="panel">opens</li>
+    <li data-from="ddb" data-to="panel"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow dda ddb panel">Two Dropdown buttons use the same detail panel; each passes its own motor as the Panel alias node.</li>
+    <li data-act="flow ma dda Motor A; flow dda panel Motor A; set panel Motor A: 1480 rpm; ok panel">Open A: the panel appears next to the button and resolves its alias to Motor A, showing 1480 rpm.</li>
+    <li data-act="clear panel; set panel closed; dim panel">An inside or outside click, as configured, closes it. Check that entering a value does not dismiss the panel by accident.</li>
+    <li data-act="clear panel; flow mb ddb Motor B; flow ddb panel Motor B; set panel Motor B: 900 rpm; ok panel">Open B: the same panel definition now shows Motor B. The panel displays the motor name, so the operator knows which device it is.</li>
+  </ol>
+  <figcaption>Opening direction and animation change presentation, not which motor is shown.</figcaption>
+</figure><p class="takeaway">Always make the equipment context visible in a reused popup.</p></article>
+</section>
+<section data-topic="ch07-t21" data-title="Accordion for expandable sections" data-kind="concept" data-objective="Use expandable sections without concealing essential operating information." data-sources="t1-containers">
+  <article class="slide" id="ch07-t21-s01"><h2>Hide detail, not essential state</h2><p class="claim">An Accordion groups expandable content blocks and can nest them. It helps organize secondary settings, but deeply hidden controls can make an operator lose context.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="acc" data-at="1,1" data-shape="folder">Accordion <em>Motor M1</em></li>
+    <li data-id="ident" data-at="2,1" data-shape="doc" data-value="collapsed">Identification <em>section</em></li>
+    <li data-id="info" data-at="3,1" data-shape="doc" data-hidden>Parameters <em>serial, location</em></li>
+    <li data-id="status" data-at="1,2" data-shape="alarm" data-value="Running">Motor status <em>outside</em></li>
+    <li data-id="setg" data-at="2,2" data-shape="gear" data-value="collapsed">Settings <em>section</em></li>
+    <li data-id="adv" data-at="3,2" data-shape="gear" data-hidden>Advanced <em>nested section</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="acc" data-to="ident"></li>
+    <li data-from="acc" data-to="setg"></li>
+    <li data-from="ident" data-to="info" data-hidden></li>
+    <li data-from="setg" data-to="adv" data-hidden></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow ident setg">Collapsed: the Accordion shows only its section headings, so the operator sees which categories exist.</li>
+    <li data-act="set ident expanded; show info; link ident info; ok info">Expanding Identification reveals its parameters in place, directly under the heading.</li>
+    <li data-act="set setg expanded; show adv; link setg adv; warn adv">Settings holds a nested Advanced section. Each level hides more; add one only when its heading says clearly what it contains.</li>
+    <li data-act="set status Fault; fail status">Motor status sits outside the accordion. When the motor faults, the operator sees it whatever is collapsed.</li>
+  </ol>
+  <figcaption>Put secondary settings inside; keep critical status outside expandable detail.</figcaption>
+</figure><p class="takeaway">Progressive disclosure should reduce clutter, not obscure the process.</p></article>
+</section>
+<section data-topic="ch07-t22" data-title="DialogBox: modal interaction and closing" data-kind="concept" data-objective="Explain a modal dialog's lifetime and provide a clear close path." data-sources="t1-dialog t1-containers">
+  <article class="slide" id="ch07-t22-s01"><h2>A modal dialog temporarily owns interaction</h2><p class="claim">A DialogBox is defined as a type and opened as a runtime instance. It appears above the main content and prevents interaction with the underlying interface until closed.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="type" data-at="1,1" data-shape="type">ConfirmStop <em>DialogBox type</em></li>
+    <li data-id="dlg" data-at="2,1" data-shape="screen" data-value="Stop Motor1?" data-hidden>Dialog <em>runtime instance</em></li>
+    <li data-id="main" data-at="2,2" data-shape="screen" data-value="interactive">Main screen <em>underneath</em></li>
+    <li data-id="op" data-at="3,2" data-shape="user">Operator</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="type" data-to="dlg">instance</li>
+    <li data-from="main" data-to="dlg">opens</li>
+    <li data-from="op" data-to="main">clicks</li>
+    <li data-from="op" data-to="dlg"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow op main Stop; show dlg; flow main dlg open; flow type dlg ConfirmStop">The operator presses Stop. The button's action creates a runtime instance of the ConfirmStop DialogBox type above the main screen.</li>
+    <li data-act="cut op main; flow op main click; set main blocked; warn main">While the dialog is open, the main screen does not accept input: a click on it has no effect.</li>
+    <li data-act="flow op dlg Confirm; set dlg confirmed; ok dlg">The operator confirms or cancels inside the dialog. It names the motor and the action, so the target of the decision is clear.</li>
+    <li data-act="clear dlg; set dlg closed; dim dlg; link op main; clear main; set main interactive; ok main">The dialog instance's own Close method ends it. The main screen accepts input again.</li>
+  </ol>
+  <figcaption>Add a visible background where needed; transparent dialog content is easy to misread.</figcaption>
+</figure><p class="takeaway">Every modal task needs an understandable exit.</p></article>
+</section>
+<section data-topic="ch07-t23" data-title="MoveTarget: dragging the intended container" data-kind="concept" data-objective="Choose Self or Parent so a drag moves the intended graphic object." data-sources="t1-layout t1-list-config">
+  <article class="slide" id="ch07-t23-s01"><h2>The drag handle need not be the moving object</h2><p class="claim">MoveTarget determines which object responds to a drag. A dialog title bar should usually move its containing dialog, not slide away from the dialog's body.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="op" data-at="1,1" data-shape="user">Operator <em>drags</em></li>
+    <li data-id="bar" data-at="2,1" data-shape="screen" data-value="Self">Title bar <em>MoveTarget</em></li>
+    <li data-id="dlg" data-at="3,1" data-shape="screen" data-value="in place">Dialog <em>whole box</em></li>
+    <li data-id="lay" data-at="2,2" data-shape="gear" data-hidden>Extra layout <em>new parent</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="op" data-to="bar">drag</li>
+    <li data-from="bar" data-to="dlg">parent</li>
+    <li data-from="bar" data-to="lay" data-hidden>parent</li>
+    <li data-from="lay" data-to="dlg" data-hidden>parent</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow op bar drag; set bar Self: bar moves; warn bar">MoveTarget Self: the drag moves only the title bar, which slides away from the dialog body.</li>
+    <li data-act="clear bar; set bar Parent; flow op bar drag; flow bar dlg move; set dlg moved; ok dlg">MoveTarget Parent: the same drag moves the bar's parent, so the whole dialog moves together.</li>
+    <li data-act="clear dlg; set dlg in place; show lay; unlink bar dlg; link bar lay; link lay dlg; flow op bar drag; flow bar lay move; warn lay">Wrap the bar in an extra layout and Parent now means that layout: the drag moves the layout, not the dialog.</li>
+    <li data-act="clear lay; hide lay; unlink bar lay; unlink lay dlg; link bar dlg; flow op bar drag; flow bar dlg move; set dlg moved; ok dlg">Inspect the hierarchy so the dialog is the handle's immediate parent again, then retest: the whole dialog moves.</li>
+  </ol>
+  <figcaption>Parent means the immediate parent, not necessarily the dialog root.</figcaption>
+</figure><p class="takeaway">Check ownership when drag behavior moves the wrong thing.</p></article>
+</section>
+<section data-topic="ch07-t24" data-title="Graphics and controls that communicate state" data-kind="concept" data-objective="Choose graphics and operator controls that express state and action unambiguously." data-sources="t1-drawings t1-controls t1-buttons t1-styles">
+  <article class="slide" id="ch07-t24-s01"><h2>Choose graphics by what must change</h2><p class="claim">A static image shows one illustration. MultiStateImage selects among states; AdvancedSVGImage changes supported parts of a vector image. Use state changes to explain equipment, not merely decorate it.</p><figure data-scene="2x2">
+  <ul data-actors>
+    <li data-id="var" data-at="1,1" data-shape="node" data-value="0">Motor1.State <em>input</em></li>
+    <li data-id="msi" data-at="2,1" data-shape="screen" data-value="--">MultiStateImage <em>per state</em></li>
+    <li data-id="img" data-at="1,2" data-shape="screen" data-value="motor picture">Image <em>static</em></li>
+    <li data-id="svg" data-at="2,2" data-shape="screen" data-value="fan grey">AdvancedSVGImage <em>fan part</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="var" data-to="msi">state</li>
+    <li data-from="var" data-to="svg"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow var msi 0; set msi Stopped">Input 0: the MultiStateImage selects its Stopped image. The static Image shows one picture whatever the input.</li>
+    <li data-act="set var 1; flow var msi 1; set msi Running; ok msi; glow img">Input 1: it selects the Running image. The static Image still shows the same picture.</li>
+    <li data-act="flow var svg 1; set svg fan green; ok svg">An AdvancedSVGImage instead changes a supported part of one vector drawing, for example the fan color.</li>
+    <li data-act="set var 7; flow var msi 7; clear msi; set msi first state; warn msi">Unmatched input 7: the MultiStateImage shows its first state. Design that state as a clear Unknown, not an image that implies healthy operation.</li>
+  </ol>
+  <figcaption>Pair image or color state with text or another recognizable cue.</figcaption>
+</figure><p class="takeaway">A graphic should answer an operator question.</p></article>
+  <article class="slide" id="ch07-t24-s02"><h2>The control should explain the action</h2><p class="claim">Momentary, Toggle and Delayed buttons express different interaction patterns. Labels, image position and input-range feedback must make the action and its result understandable, especially on touch displays.</p><figure data-scene="3x3">
+  <ul data-actors>
+    <li data-id="mom" data-at="1,1" data-shape="screen">Momentary <em>button</em></li>
+    <li data-id="v1" data-at="2,1" data-shape="node" data-value="false">LampTest <em>variable</em></li>
+    <li data-id="tog" data-at="1,2" data-shape="screen">Toggle <em>button</em></li>
+    <li data-id="v2" data-at="2,2" data-shape="node" data-value="off">Lights <em>variable</em></li>
+    <li data-id="del" data-at="1,3" data-shape="screen">Delayed <em>button</em></li>
+    <li data-id="v3" data-at="2,3" data-shape="node" data-value="false">ResetCount <em>variable</em></li>
+    <li data-id="plc" data-at="3,2" data-shape="device">Controller <em>interlocks</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="mom" data-to="v1"></li>
+    <li data-from="tog" data-to="v2"></li>
+    <li data-from="del" data-to="v3"></li>
+    <li data-from="v1" data-to="plc"></li>
+    <li data-from="v2" data-to="plc"></li>
+    <li data-from="v3" data-to="plc"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow mom v1 true while held; set v1 true while held; glow mom">Momentary: LampTest is true only while the button is held, within any configured minimum and maximum hold times, then returns to false.</li>
+    <li data-act="flow tog v2 on; set v2 on, stays on; glow tog">Toggle: each press switches the requested state, off to on or on to off, and the state persists after release.</li>
+    <li data-act="flow del v3 true after delay; set v3 true after delay; glow del">Delayed: the button acts only after the press has been held for the configured delay.</li>
+    <li data-act="flow v1 plc; flow v2 plc; flow v3 plc; glow plc">The controller still decides. These UI behaviors do not replace interlocks or safety functions, and a button state does not prove the command was accepted.</li>
+  </ol>
+  <figcaption>Teaching simulation with internal variables; label each button with the action it performs.</figcaption>
+</figure><p class="takeaway">Test meaning, readability and failure behavior—not only appearance.</p></article>
+</section>
+<section data-topic="ch07-t25" data-title="Web security, session scaling and repeatable tests" data-kind="practice" data-objective="Configure a restricted web interface and test it with independent client settings." data-sources="t1-web-engine t1-sessions">
+  <article class="slide" id="ch07-t25-s01"><h2>Serve only what the interface needs</h2><p class="claim">Web presentation exposes a network service and selected resources. Use HTTPS and appropriate source restrictions; making the interface reachable should not mean serving every project file.</p><ol><li>Configure certificate trust and the intended server endpoint.</li><li>Restrict allowed local file types and remote sources.</li><li>Keep unauthenticated uploads disabled unless explicitly required and assessed.</li></ol><p class="takeaway">A working browser connection is only the first web deployment check.</p></article>
+  <article class="slide" id="ch07-t25-s02"><h2>Test the client, not just the design canvas</h2><p class="claim">UI scaling can differ by session. Test small and large clients independently, and use automation IDs for repeatable Web UI tests rather than depending only on screen coordinates.</p><ol><li>Compare two client sizes and local scaling settings.</li><li>Verify readable controls, navigation and restricted actions.</li><li>Distinguish ordinary browser clients from installed workstation clients and their limits.</li></ol><p class="takeaway">A responsive design is demonstrated across real client conditions.</p></article>
+</section>

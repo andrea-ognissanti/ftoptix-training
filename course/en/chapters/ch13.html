@@ -1,0 +1,106 @@
+<section data-topic="ch13-t01" data-title="Identity, authentication and starting access" data-kind="concept" data-objective="Distinguish Model, local-machine and domain identities from access rules." data-sources="t1-users t1-auth t1-user-objects t1-web-engine">
+  <article class="slide" id="ch13-t01-s01"><h2>First establish who is using the session</h2><p class="claim">Authentication checks identity. Model users belong to the Optix project; Local users belong to the host operating system; Domain users come from an external directory. Authorization determines what that identity may do.</p><figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="user" data-at="1,1" data-shape="user">Anna <em>credentials</em></li>
+    <li data-id="auth" data-at="2,1" data-shape="key">Authentication <em>mode</em></li>
+    <li data-id="session" data-at="3,1" data-shape="client" data-value="Starting user">Session <em>identity</em></li>
+    <li data-id="rules" data-at="4,1" data-shape="lock">Access rules <em>authorization</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="user" data-to="auth">login</li>
+    <li data-from="auth" data-to="session">identity</li>
+    <li data-from="session" data-to="rules">roles</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow user auth Anna + password">Anna submits her credentials. Authentication checks who she is; it says nothing yet about what she may do.</li>
+    <li data-act="set auth Model users; ok auth">The mode decides who owns the account: Model users belong to the Optix project, Local users to the host operating system, Domain users to a directory.</li>
+    <li data-act="flow auth session Anna; set session Anna, Operators">The session now carries Anna's identity, with her groups, roles and preferences, instead of the Starting user that applied before login.</li>
+    <li data-act="flow session rules Operators; set rules Start pump: ok; ok rules">Access rules decide what this identity may do. Starting the pump is permitted for the Operators group.</li>
+    <li data-act="set rules Settings: denied; fail rules">Opening the settings screen is not permitted. The login proved who Anna is; authorization decides what she may do.</li>
+  </ol>
+  <figcaption>Anonymous and Starting User settings determine access before an explicit login.</figcaption>
+</figure><p class="takeaway">A login screen alone is not an access-control policy.</p></article>
+</section>
+<section data-topic="ch13-t02" data-title="Create users, groups and regional preferences" data-kind="practice" data-objective="Configure a training user with appropriate identity and display preferences." data-sources="t1-users t1-user-objects t1-auth t1-sessions">
+  <article class="slide" id="ch13-t02-s01"><h2>A user carries more than a password</h2><p class="claim">User properties can define language, regional formatting and measurement-system preferences as well as identity. These settings affect presentation; they should not silently redefine the controller's stored engineering values.</p><ol><li>Create a training user and a meaningful group.</li><li>Set an appropriate password and identity/domain properties.</li><li>Configure LocaleIds, language and measurement system; verify the resulting session.</li></ol><p class="takeaway">Separate personal display preferences from shared process data.</p></article>
+</section>
+<section data-topic="ch13-t03" data-title="Assign group membership from either direction" data-kind="practice" data-objective="Verify the same membership relationship from a user and a group." data-sources="t1-users t1-user-objects">
+  <article class="slide" id="ch13-t03-s01"><h2>Membership is a relationship, not a copied account</h2><p class="claim">You can manage a user's groups or a group's users. Both views describe the same membership relationship, so verify the result rather than create duplicate users to represent each responsibility.</p><ol><li>Assign a training user to Operators.</li><li>Inspect Operators and confirm that user appears.</li><li>Remove membership and check the next applicable session behavior.</li></ol><p class="takeaway">Use membership to organize identities; avoid shared or duplicated accounts.</p></article>
+</section>
+<section data-topic="ch13-t04" data-title="Session-based visibility and enablement" data-kind="concept" data-objective="Bind interface availability to the current session while recognizing authorization limits." data-sources="t1-users t1-sessions">
+  <article class="slide" id="ch13-t04-s01"><h2>The same screen can present different choices</h2><p class="claim">Link Visible or Enabled to the current session's group or role state. An administrator and an operator can use the same screen definition without receiving the same interface controls.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="s1" data-at="1,1" data-shape="user">Session 1 <em>Operators group</em></li>
+    <li data-id="btn1" data-at="2,1" data-shape="screen">Admin button <em>session 1</em></li>
+    <li data-id="other" data-at="3,1" data-shape="client" data-hidden>Other interface <em>no button</em></li>
+    <li data-id="s2" data-at="1,2" data-shape="user">Session 2 <em>Admins group</em></li>
+    <li data-id="btn2" data-at="2,2" data-shape="screen">Admin button <em>session 2</em></li>
+    <li data-id="op" data-at="3,2" data-shape="gear">Admin operation <em>method</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="s1" data-to="btn1">{Session} groups</li>
+    <li data-from="s2" data-to="btn2">{Session} groups</li>
+    <li data-from="btn2" data-to="op">calls</li>
+    <li data-from="other" data-to="op">calls</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow btn1 btn2">One screen definition, two sessions. The Admin button's Visible property is linked through {Session} to the current user's Admins group membership.</li>
+    <li data-act="flow s1 btn1 not in Admins; set btn1 hidden; dim btn1">Session 1 belongs to an operator, so the button is hidden there. Linking Enabled instead would leave it visible but disabled.</li>
+    <li data-act="flow s2 btn2 in Admins; set btn2 visible; flow btn2 op call; ok op">Session 2 belongs to an administrator. The same button is visible there, and pressing it calls the administrative operation.</li>
+    <li data-act="show other; flow other op call; warn op">Hiding the button did not protect the operation. Another interface or protocol can call it, so the operation itself needs authorization.</li>
+  </ol>
+  <figcaption>Use the current {Session} context, not a shared global login flag.</figcaption>
+</figure><p class="takeaway">Hiding a control is presentation, not complete protection of its operation.</p></article>
+</section>
+<section data-topic="ch13-t05" data-title="Login, user change, logout and inactivity" data-kind="practice" data-objective="Configure and test a complete session-access lifecycle." data-sources="t1-users t1-sessions t1-methods t1-auth">
+  <article class="slide" id="ch13-t05-s01"><h2>Plan how elevated access ends</h2><p class="claim">A login form establishes session identity; logout or a configured inactivity action ends elevated access. Test the whole cycle, including failed login and timeout, rather than only successful administrator entry.</p><ol><li>Connect Login or Change User to the current session.</li><li>Provide an obvious Logout action.</li><li>Configure Idle Timeout and its event response; confirm privileges actually change.</li></ol><p class="takeaway">An unattended authenticated session is still an access decision.</p></article>
+</section>
+<section data-topic="ch13-t06" data-title="Edit Model users at runtime" data-kind="practice" data-objective="Use a runtime user editor with deliberate permissions and persistence." data-sources="t1-users t1-user-objects t1-retentivity t1-auth">
+  <article class="slide" id="ch13-t06-s01"><h2>User administration is an operation to protect</h2><p class="claim">A User Editor widget can manage supported Model-user data at runtime. Point it at the intended Users and Groups folders, restrict administrative access and verify what survives a restart.</p><ol><li>Inspect the UserEditorOverview and its configured context.</li><li>Create or change a disposable training account.</li><li>Verify membership, login behavior and security retentivity.</li></ol><p class="takeaway">Do not expose user administration as an ordinary operator screen.</p></article>
+</section>
+<section data-topic="ch13-t07" data-title="Roles, password policy and authorization boundaries" data-kind="concept" data-objective="Use roles for responsibilities and distinguish Model password policy from external identity policy." data-sources="t1-roles t1-auth t1-password t1-login-protection">
+  <article class="slide" id="ch13-t07-s01"><h2>Assign responsibilities once, reuse them in access rules</h2><p class="claim">Groups organize users; roles describe responsibilities. Assign roles to users or groups and bind interface access to those roles instead of duplicating many group-name checks across screens.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="sha" data-at="1,1" data-shape="user">MaintenanceShiftA <em>group</em></li>
+    <li data-id="role" data-at="2,1" data-shape="key">Maintainer <em>role</em></li>
+    <li data-id="svc" data-at="3,1" data-shape="screen">Service panel <em>checks role</em></li>
+    <li data-id="shb" data-at="1,2" data-shape="user" data-hidden>MaintenanceShiftB <em>group</em></li>
+    <li data-id="cal" data-at="3,2" data-shape="gear">Calibrate <em>protected operation</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="sha" data-to="role">assigned</li>
+    <li data-from="shb" data-to="role">assigned</li>
+    <li data-from="role" data-to="svc">UI rule</li>
+    <li data-from="role" data-to="cal">operation rule</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow sha role assign; set sha role: Maintainer; glow role">The Maintainer role is assigned to the MaintenanceShiftA group. Groups organize people; the role describes a responsibility.</li>
+    <li data-act="flow role svc Maintainer; set svc shown; ok svc">The service panel checks the role, not a list of group names, so members of ShiftA can use it.</li>
+    <li data-act="flow role cal Maintainer; set cal permitted; ok cal">The calibrate operation has its own rule on the same role. A hidden panel alone would not protect the operation.</li>
+    <li data-act="show shb; flow shb role assign; set shb role: Maintainer; glow svc cal">A second shift joins. Assigning the role to MaintenanceShiftB is enough: both rules apply unchanged, with no new group checks.</li>
+  </ol>
+  <figcaption>Published data and callable methods also need deliberate access control.</figcaption>
+</figure><p class="takeaway">Role names are useful only when their permissions are explicitly designed.</p></article>
+  <article class="slide" id="ch13-t07-s02"><h2>Password rules apply at the identity's owner</h2><p class="claim">Optix password policy governs Model users, including age, minimum length and reuse history. External directory policy remains separate. Repeated-login protection adds a delay after failures; it does not replace sound account management.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="pol" data-at="1,1" data-shape="shield" data-value="min length 10">Optix policy <em>Model users</em></li>
+    <li data-id="anna" data-at="2,1" data-shape="user">Anna <em>Model user</em></li>
+    <li data-id="guard" data-at="3,1" data-shape="timer">Login protection <em>retry delay</em></li>
+    <li data-id="dir" data-at="1,2" data-shape="server">Directory <em>own policy</em></li>
+    <li data-id="ben" data-at="2,2" data-shape="user">Ben <em>Domain user</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="anna" data-to="pol">new password</li>
+    <li data-from="anna" data-to="guard">login</li>
+    <li data-from="ben" data-to="dir">new password</li>
+    <li data-from="ben" data-to="pol" data-hidden></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow anna pol 5 characters; set pol too short; fail anna">Anna sets a new 5-character password. The Optix policy governs Model users, so it rejects a password shorter than the configured minimum.</li>
+    <li data-act="cut ben pol; flow ben pol password; flow ben dir password; set dir its rules apply; ok dir">Ben is a Domain user. The Optix policy does not govern his password; the directory that owns his identity applies its own rules.</li>
+    <li data-act="clear anna; flow anna guard wrong password; set guard wait 2 s; warn guard">Anna mistypes her password at login. Login protection delays her next attempt by 2 s.</li>
+    <li data-act="set guard 4, 8, 16, 30 s max; glow guard">Further failures raise the delay to 4, 8 and 16 s, then a 30 s maximum. It delays retries; it does not replace account management.</li>
+  </ol>
+  <figcaption>Minimum length 10 is illustrative. Do not assume one policy setting protects every authentication mode.</figcaption>
+</figure><p class="takeaway">Match policy, identity source and recovery procedure.</p></article>
+</section>

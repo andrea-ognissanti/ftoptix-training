@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>31 Locales and Languages | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch31" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1"><b>T1</b> Essentials</a><a href="../index.html#tier-2" aria-current="true"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-2">T2 Developer</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">31</span> Locales and Languages</h1><span class="context-pill"><span>Data context</span>Data visualization</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch31-t01-s01" data-topic-link="ch31-t01" title="Localization belongs to each UI session"><span class="topic-index">01</span><span class="topic-title">Localization belongs to each UI session</span></a></li><li><a href="#ch31-t02-s01" data-topic-link="ch31-t02" title="Locale, language, and measurement overrides"><span class="topic-index">02</span><span class="topic-title">Locale, language, and measurement overrides</span></a></li><li><a href="#ch31-t03-s01" data-topic-link="ch31-t03" title="Translation dictionaries, keys, and locales"><span class="topic-index">03</span><span class="topic-title">Translation dictionaries, keys, and locales</span></a></li><li><a href="#ch31-t04-s01" data-topic-link="ch31-t04" title="Maintain and exchange the translation table"><span class="topic-index">04</span><span class="topic-title">Maintain and exchange the translation table</span></a></li><li><a href="#ch31-t05-s01" data-topic-link="ch31-t05" title="Translation key references and synchronization"><span class="topic-index">05</span><span class="topic-title">Translation key references and synchronization</span></a></li><li><a href="#ch31-t06-s01" data-topic-link="ch31-t06" title="Runtime language selection"><span class="topic-index">06</span><span class="topic-title">Runtime language selection</span></a></li><li><a href="#ch31-t07-s01" data-topic-link="ch31-t07" title="Measurement systems and unit conversion"><span class="topic-index">07</span><span class="topic-title">Measurement systems and unit conversion</span></a></li><li><a href="#ch31-t08-s01" data-topic-link="ch31-t08" title="Localize an Analog Variable"><span class="topic-index">08</span><span class="topic-title">Localize an Analog Variable</span></a></li><li><a href="#ch31-t09-s01" data-topic-link="ch31-t09" title="Display the localized engineering-unit symbol"><span class="topic-index">09</span><span class="topic-title">Display the localized engineering-unit symbol</span></a></li><li><a href="#ch31-t10-s01" data-topic-link="ch31-t10" title="Select the session measurement system"><span class="topic-index">10</span><span class="topic-title">Select the session measurement system</span></a></li><li><a href="#ch31-t11-s01" data-topic-link="ch31-t11" title="Time zones and multilingual operator context"><span class="topic-index">11</span><span class="topic-title">Time zones and multilingual operator context</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch06.html" target="_blank" rel="noopener"><span class="chapter-number">06</span> Define communication drivers and tags<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch14.html" target="_blank" rel="noopener"><span class="chapter-number">14</span> UI Session<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch31-t01-s01" data-topic-id="ch31-t01" data-topic-title="Localization belongs to each UI session" data-kind="concept">
+    <h2>Two operators can see one tank differently</h2>
+    <p class="claim">Localization changes how information is presented, not which tank is measured. Each UI session can have its own language, regional formats, and measurement system. A Native session and two Web sessions are independent operator contexts over shared process data. User1 can read Celsius while User2 reads Fahrenheit without changing the controller&#x27;s engineering value.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="plc" data-at="1,1" data-shape="device" data-value="20 °C">Controller <em>engineering value</em></li>
+    <li data-id="var" data-at="2,1" data-shape="node">Tank temperature <em>shared Model</em></li>
+    <li data-id="s1" data-at="3,1" data-shape="screen" data-value="--">User1 <em>Native, SI units</em></li>
+    <li data-id="s2" data-at="3,2" data-shape="browser" data-value="--">User2 <em>Web, US units</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="plc" data-to="var">driver</li>
+    <li data-from="var" data-to="s1">session 1</li>
+    <li data-from="var" data-to="s2">session 2</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow plc var 20 °C; set var 20 °C; glow var">The controller supplies one engineering value, 20 °C. The Model holds one tank temperature for every session.</li>
+    <li data-act="flow var s1 20 °C; set s1 20 °C; ok s1">User1&#x27;s Native session uses English and SI units: it shows 20 °C.</li>
+    <li data-act="flow var s2 68 °F; set s2 68 °F; ok s2">User2&#x27;s Web session uses another language and US Customary units: the same state appears as 68 °F.</li>
+    <li data-act="flow plc var 21 °C; set var 21 °C; flow var s1 21 °C; set s1 21 °C; flow var s2 69.8 °F; set s2 69.8 °F">The tank warms to 21 °C. Both sessions follow the one shared value, each in its own presentation.</li>
+  </ol>
+  <figcaption>Illustrative values. Each Web access opens its own UI session; it does not attach to the Native one.</figcaption>
+</figure>
+    <p class="takeaway">Store process meaning globally and operator preferences in session context.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session.html" target="_blank" rel="noopener">UI session</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/locales.html" target="_blank" rel="noopener">Locales</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/measurement-systems.html" target="_blank" rel="noopener">Measurement systems</a></li></ul></details><article class="slide" id="ch31-t02-s01" data-topic-id="ch31-t02" data-topic-title="Locale, language, and measurement overrides" data-kind="concept">
+    <h2>A locale combines defaults, not an inseparable identity</h2>
+    <p class="claim">A locale identifier such as en-US combines language and regional context. It influences number and date formats and default measurement choices. A session can override language or measurement system independently when the application requires it. Set the intended session property, then verify the effective display instead of assuming a language switch also changed every unit.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="loc" data-at="1,1" data-shape="language" data-value="en-US">Locale <em>defaults</em></li>
+    <li data-id="lang" data-at="2,1" data-shape="language" data-value="--">Language</li>
+    <li data-id="unit" data-at="2,2" data-shape="gear" data-value="--">Measurement system</li>
+    <li data-id="disp" data-at="3,1" data-shape="screen" data-value="--">Effective display</li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="loc" data-to="lang">default</li>
+    <li data-from="loc" data-to="unit">default</li>
+    <li data-from="lang" data-to="disp">text</li>
+    <li data-from="unit" data-to="disp">units</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow loc lang English; set lang English; flow loc unit US Customary; set unit US Customary">The locale en-US supplies defaults: English text, US number and date formats, and the US Customary measurement system.</li>
+    <li data-act="flow lang disp text; flow unit disp °F; set disp Temperature 68 °F">Effective display: English text and Fahrenheit. A tank at 20 °C reads Temperature 68 °F.</li>
+    <li data-act="set lang Italian; glow lang; flow lang disp text; set disp Temperatura 68 °F">Language override: the session switches to Italian. The text changes; the US units and the number do not.</li>
+    <li data-act="set unit SI; glow unit; flow unit disp °C; set disp Temperatura 20 °C; ok disp">Measurement override: the same session selects SI. Number and unit change together, and the language stays Italian.</li>
+  </ol>
+  <figcaption>Illustrative example. Check the effective display after each override, not only the setting you changed.</figcaption>
+</figure>
+    <p class="takeaway">Test the effective settings, not only the selected locale string.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/locales.html" target="_blank" rel="noopener">Locales</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/locales/configure-the-locale-at-runtime.html" target="_blank" rel="noopener">Configure the locale at runtime</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/measurement-systems.html" target="_blank" rel="noopener">Measurement systems</a></li></ul></details><article class="slide" id="ch31-t03-s01" data-topic-id="ch31-t03" data-topic-title="Translation dictionaries, keys, and locales" data-kind="concept">
+    <h2>The key stays stable while the words change</h2>
+    <p class="claim">A translation dictionary maps a key to text for each supported locale. Labels and alarm messages reference that key instead of embedding unrelated language strings throughout the project. The translation editor shows both the table and where keys are used. Stable keys make wording changes manageable without rewriting every screen binding.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="label" data-at="1,1" data-shape="screen" data-value="--">Label <em>Overview screen</em></li>
+    <li data-id="alarm" data-at="1,2" data-shape="alarm" data-value="--">Alarm message <em>Tank1</em></li>
+    <li data-id="dict" data-at="2,1" data-shape="table">Dictionary <em>key LevelHigh</em></li>
+    <li data-id="sess" data-at="3,1" data-shape="language" data-value="en-US">Session language</li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="label" data-to="dict">key</li>
+    <li data-from="alarm" data-to="dict">key</li>
+    <li data-from="sess" data-to="dict">locale</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow label dict LevelHigh; flow alarm dict LevelHigh; glow dict">The label and the alarm message both reference the key LevelHigh. Neither stores its own copy of the words.</li>
+    <li data-act="flow sess dict en-US; flow dict label Level high; set label Level high; flow dict alarm Level high; set alarm Level high">The session language en-US selects the English entry. Both use sites show Level high.</li>
+    <li data-act="set dict en: High level; flow dict label High level; set label High level; flow dict alarm High level; set alarm High level">The English wording is improved once, in the dictionary. The key stays LevelHigh, so no screen or alarm needs editing.</li>
+    <li data-act="set sess it-IT; flow sess dict it-IT; flow dict label Livello alto; set label Livello alto; flow dict alarm Livello alto; set alarm Livello alto; ok label alarm">A session in it-IT resolves the same key to the approved Italian entry, Livello alto.</li>
+  </ol>
+  <figcaption>Illustrative key. The translation editor lists the table entries and where each key is used.</figcaption>
+</figure>
+    <p class="takeaway">Translate operator meaning consistently, including alarms.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/translations.html" target="_blank" rel="noopener">Translations and localized strings</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/translations/localization-editor.html" target="_blank" rel="noopener">Localization editor</a></li></ul></details><article class="slide" id="ch31-t04-s01" data-topic-id="ch31-t04" data-topic-title="Maintain and exchange the translation table" data-kind="practice">
+    <h2>Manage translations as structured project data</h2>
+    <p class="claim">Add the required language-country locales to the project and populate their dictionary columns. Import/export supports translation review outside Studio, but keys and locale headers must stay consistent. Before removing translations, inspect their references. A translated word is not useful if its label no longer references the dictionary entry or falls back unexpectedly.</p>
+    <ol><li>Add a locale and translate a known tank status.</li><li>Export, review, and import a small translation file.</li><li>Use View Translation Reference to verify where the key is used.</li></ol>
+    <p class="takeaway">Preserve key identity while changing language content.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/translations.html" target="_blank" rel="noopener">Translations and localized strings</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/translations/import-translated-strings-from-a-csv-file.html" target="_blank" rel="noopener">Import translated strings from a CSV file</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/translations/localization-editor.html" target="_blank" rel="noopener">Localization editor</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/locales/configure-session-and-fallback-locales.html" target="_blank" rel="noopener">Configure session and fallback locales</a></li></ul></details><article class="slide" id="ch31-t05-s01" data-topic-id="ch31-t05" data-topic-title="Translation key references and synchronization" data-kind="concept">
+    <h2>Translation requires a connection to the dictionary</h2>
+    <p class="claim">The key-reference view connects a project&#x27;s text location to a dictionary key. Synchronizing a string establishes its translation-table participation; unsynchronized text does not gain translations just because similar words exist elsewhere. Configure a deliberate default and fallback, often en-US in this course, rather than treating English as an unavoidable product rule.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="lbl" data-at="1,1" data-shape="screen" data-value="Start pump">Label <em>synchronized</em></li>
+    <li data-id="btn" data-at="1,2" data-shape="screen" data-value="Start pump">Button <em>literal text</em></li>
+    <li data-id="dict" data-at="2,1" data-shape="table">Dictionary <em>key StartPump</em></li>
+    <li data-id="sess" data-at="3,1" data-shape="language" data-value="en-US">Session locale</li>
+    <li data-id="fb" data-at="3,2" data-shape="language" data-value="en-US">Fallback locale <em>configured</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="lbl" data-to="dict">key</li>
+    <li data-from="btn" data-to="dict" data-hidden="">key</li>
+    <li data-from="sess" data-to="dict"></li>
+    <li data-from="fb" data-to="dict"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set sess it-IT; flow sess dict it-IT; flow dict lbl Avvia pompa; set lbl Avvia pompa; ok lbl">The session switches to it-IT. The synchronized label resolves its key and shows Avvia pompa.</li>
+    <li data-act="cut btn dict; warn btn">The button holds the same English words as literal text, with no key reference. It stays Start pump: matching spelling is not a connection.</li>
+    <li data-act="link btn dict; flow dict btn Avvia pompa; set btn Avvia pompa; clear btn; ok btn">Synchronize the button&#x27;s string in the key-reference view. It joins the translation table and now shows Avvia pompa.</li>
+    <li data-act="set sess de-DE; flow sess dict de-DE; warn dict; flow fb dict en-US; flow dict lbl Start pump; set lbl Start pump; flow dict btn Start pump; set btn Start pump">A de-DE session finds no German entry for this key. The configured fallback, en-US in this course, supplies Start pump.</li>
+  </ol>
+  <figcaption>Translation coverage needs both a dictionary entry and a synchronized use site.</figcaption>
+</figure>
+    <p class="takeaway">Check references and fallback when only some labels translate.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/translations/localization-editor.html" target="_blank" rel="noopener">Localization editor</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/locales/configure-session-and-fallback-locales.html" target="_blank" rel="noopener">Configure session and fallback locales</a></li></ul></details><article class="slide" id="ch31-t06-s01" data-topic-id="ch31-t06" data-topic-title="Runtime language selection" data-kind="practice">
+    <h2>Change the operator&#x27;s language, not the shared process</h2>
+    <p class="claim">A new session normally takes language context from its configured user and locale. A language selector can change that session&#x27;s effective language using a variable command. Bind it through the Session context and verify the property name in the selected release. Then compare another session to ensure the change did not become an unintended global setting.</p>
+    <ol><li>Configure the starting user and supported locales.</li><li>Select a language in one session.</li><li>Check labels, alarms, missing translations, and an unchanged second session.</li></ol>
+    <p class="takeaway">Language preference is an operator-context decision.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/translations/language-displayed-at-runtime.html" target="_blank" rel="noopener">Language displayed at runtime</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/locales/configure-the-locale-at-runtime.html" target="_blank" rel="noopener">Configure the locale at runtime</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session.html" target="_blank" rel="noopener">UI session</a></li></ul></details><article class="slide" id="ch31-t07-s01" data-topic-id="ch31-t07" data-topic-title="Measurement systems and unit conversion" data-kind="concept">
+    <h2>Changing units changes the number and the label together</h2>
+    <p class="claim">SI, US Customary, and British Imperial systems express physical quantities differently. A correct conversion preserves the quantity while changing its numeric representation and unit label. Temperature conversions include an offset, unlike simple length scaling. A label that changes from Celsius to Fahrenheit while the value stays unchanged can mislead an operator.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="var" data-at="1,1" data-shape="node" data-value="20 °C">Tank1.Temp <em>engineering value</em></li>
+    <li data-id="si" data-at="1,2" data-shape="screen" data-value="--">SI display</li>
+    <li data-id="conv" data-at="2,1" data-shape="gear">Conversion <em>× 1.8 + 32</em></li>
+    <li data-id="bad" data-at="2,2" data-shape="screen" data-value="--">Label swap only</li>
+    <li data-id="us" data-at="3,1" data-shape="screen" data-value="--">US display</li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="var" data-to="si"></li>
+    <li data-from="var" data-to="conv"></li>
+    <li data-from="conv" data-to="us"></li>
+    <li data-from="var" data-to="bad" data-hidden=""></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow var si 20 °C; set si 20 °C; ok si">SI presentation: the tank temperature appears as 20 °C.</li>
+    <li data-act="flow var conv 20 °C; flow conv us 68 °F; set us 68 °F; ok us">US Customary presentation: multiply by 1.8, then add 32. The same temperature appears as 68 °F.</li>
+    <li data-act="link var bad; flow var bad 20; set bad 20 °F; fail bad">Swapping only the unit label shows 20 °F, which is about -7 °C. The operator reads a different temperature.</li>
+    <li data-act="set var 0 °C; flow var si 0 °C; set si 0 °C; flow var conv 0 °C; flow conv us 32 °F; set us 32 °F; flow var bad 0; set bad 0 °F">At 0 °C the correct display shows 32 °F, not 0 °F. Temperature needs an offset; metres to feet only scales.</li>
+  </ol>
+  <figcaption>Equivalent quantities can have different numbers. Check known reference points.</figcaption>
+</figure>
+    <p class="takeaway">Validate numeric conversion and unit display as one behavior.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/measurement-systems.html" target="_blank" rel="noopener">Measurement systems</a></li></ul></details><article class="slide" id="ch31-t08-s01" data-topic-id="ch31-t08" data-topic-title="Localize an Analog Variable" data-kind="practice">
+    <h2>A numeric tag needs declared engineering meaning</h2>
+    <p class="claim">An ordinary controller number does not explain whether it means degrees, liters, or raw counts. Use an Analog Variable with the correct Engineering Unit and link it to the source value. In advanced dynamic-link settings, inspect the unit binding between source and parent. Conversion must happen exactly where intended, not twice through overlapping scaling and localization.</p>
+    <ol><li>Represent the tank temperature with its engineering unit.</li><li>Configure the advanced unit-aware binding to the display.</li><li>Check two known values and a writeback only on a safe test target.</li></ol>
+    <p class="takeaway">Assign meaning before asking the UI to localize a value.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/measurement-systems.html" target="_blank" rel="noopener">Measurement systems</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/dynamic-links/complex-dynamic-link-editor.html" target="_blank" rel="noopener">Complex dynamic link editor: engineering-unit modes</a></li></ul></details><article class="slide" id="ch31-t09-s01" data-topic-id="ch31-t09" data-topic-title="Display the localized engineering-unit symbol" data-kind="practice">
+    <h2>The unit label must follow the displayed value</h2>
+    <p class="claim">Bind the unit label to the Engineering Unit&#x27;s Display Name rather than typing a permanent symbol beside a localized value. Use the appropriate advanced localization setting so the value and unit resolve in the same session context. A correct numeric conversion with a stale symbol is still an incorrect operator display.</p>
+    <ol><li>Link Label Text to the engineering-unit display name.</li><li>Change the session measurement system.</li><li>Verify the number and symbol together, including translated unit descriptions where used.</li></ol>
+    <p class="takeaway">A value and its unit form one piece of information.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/measurement-systems.html" target="_blank" rel="noopener">Measurement systems</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/session-nodes.html" target="_blank" rel="noopener">Session nodes</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/dynamic-links/complex-dynamic-link-editor.html" target="_blank" rel="noopener">Complex dynamic link editor: engineering-unit modes</a></li></ul></details><article class="slide" id="ch31-t10-s01" data-topic-id="ch31-t10" data-topic-title="Select the session measurement system" data-kind="practice">
+    <h2>Unit selection must preserve the intended setpoint</h2>
+    <p class="claim">Expose the available measurement systems through a session-level selection, using the effective measurement-system property. Changing presentation must not silently reinterpret the controller&#x27;s stored value. For editable setpoints, verify conversion in both directions and check that displayed ranges and limits use the same units. A localized display is incomplete if operator entry still assumes another system.</p>
+    <ol><li>Select SI, then the intended alternative system.</li><li>Compare a known temperature and its permitted range.</li><li>Enter an equivalent test setpoint and inspect the stored engineering value.</li></ol>
+    <p class="takeaway">Test round-trip meaning, not just a changed symbol.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/measurement-systems.html" target="_blank" rel="noopener">Measurement systems</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session.html" target="_blank" rel="noopener">UI session</a></li></ul></details><article class="slide" id="ch31-t11-s01" data-topic-id="ch31-t11" data-topic-title="Time zones and multilingual operator context" data-kind="concept">
+    <h2>The same event can have different local clock labels</h2>
+    <p class="claim">UTC identifies a common time reference; runtime-local and session-local settings change its presentation. Alarm grids, Trends, and reports must use an intentional time basis and clear formats. Daylight-saving transitions can repeat or skip local clock times. Do not mistake two differently formatted timestamps for two separate tank events.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="ev" data-at="1,1" data-shape="event" data-value="--">High-level alarm <em>Time in UTC</em></li>
+    <li data-id="rep" data-at="1,2" data-shape="doc" data-value="--">Investigation <em>declared basis</em></li>
+    <li data-id="s1" data-at="3,1" data-shape="screen" data-value="--">Rome session <em>UTC+2 in summer</em></li>
+    <li data-id="s2" data-at="3,2" data-shape="browser" data-value="--">New York session <em>UTC-4</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="ev" data-to="s1">offset +2 h</li>
+    <li data-from="ev" data-to="s2">offset -4 h</li>
+    <li data-from="ev" data-to="rep">UTC</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set ev 12:30 UTC; glow ev">One alarm occurs. The runtime records its Time as a single UTC instant: 12:30.</li>
+    <li data-act="flow ev s1 12:30 UTC; set s1 14:30">The Rome session applies its summer offset, UTC+2, and shows 14:30 in 24-hour format.</li>
+    <li data-act="flow ev s2 12:30 UTC; set s2 8:30 AM">The New York session applies UTC-4 and its regional format: 8:30 AM. A different label for the same instant.</li>
+    <li data-act="flow ev rep 12:30 UTC; set rep 12:30 UTC; ok ev s1 s2">The investigation compares on a declared basis, UTC. Both labels map back to 12:30 UTC: one event, not two.</li>
+  </ol>
+  <figcaption>Illustrative offsets. Around daylight-saving changes, local clock times can repeat or be skipped.</figcaption>
+</figure>
+    <p class="takeaway">Test time changes and missing translations before commissioning.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/time-zones.html" target="_blank" rel="noopener">Time zones</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session.html" target="_blank" rel="noopener">UI session</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/reports/configure-an-event-to-generate-a-pdf.html" target="_blank" rel="noopener">Configure an event to generate a PDF</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch32.html" hidden>Next chapter: 32 Version Control<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">31</span> Locales and Languages</p><ul class="prereq-list"><li><a href="ch06.html" target="_blank" rel="noopener"><span class="chapter-number">06</span> Define communication drivers and tags<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch14.html" target="_blank" rel="noopener"><span class="chapter-number">14</span> UI Session<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

@@ -1,0 +1,177 @@
+<section data-topic="ch06-t01" data-title="Model variables and controller values" data-kind="concept" data-objective="Choose an internal variable, analog variable or structured object for a data need." data-sources="t1-nodes t1-drivers">
+  <article class="slide" id="ch06-t01-s01"><h2>Give every value a clear owner</h2><p class="claim">An internal Model variable belongs to the application; a controller tag represents data exchanged with a PLC. A structured object groups related values, while an analog variable adds engineering meaning to a measurement.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="plc" data-at="1,1" data-shape="device">Controller <em>owns its tags</em></li>
+    <li data-id="level" data-at="2,1" data-shape="node" data-value="--">Level <em>analog variable</em></li>
+    <li data-id="motor" data-at="2,2" data-shape="node" data-value="--">Motor <em>object</em></li>
+    <li data-id="theme" data-at="3,1" data-shape="node" data-value="Light">Theme <em>internal variable</em></li>
+    <li data-id="op" data-at="3,2" data-shape="user">Operator</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="plc" data-to="level">controller tag</li>
+    <li data-from="plc" data-to="motor"></li>
+    <li data-from="op" data-to="theme"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow plc level 42.0; set level 42 %">The controller owns the tank level. A controller tag carries it into the analog variable Level, which adds the unit % and a range.</li>
+    <li data-act="flow plc motor Running; set motor Running, 1480 rpm">The Motor object groups related members: Running, Speed and Fault arrive as one structure.</li>
+    <li data-act="flow op theme Dark; set theme Dark; ok theme">Theme is an internal variable owned by the application. The operator changes it, and nothing is sent to the controller.</li>
+  </ol>
+  <figcaption>Model data can bridge different controller naming schemes.</figcaption>
+</figure><p class="takeaway">Name both the value and the system responsible for it.</p></article>
+</section>
+<section data-topic="ch06-t02" data-title="Driver, station and tag hierarchy" data-kind="concept" data-objective="Explain which configuration belongs to a protocol, a device and an individual tag." data-sources="t1-drivers t1-driver-matrix t1-cheat-plc-import">
+  <article class="slide" id="ch06-t02-s01"><h2>A driver is not a device</h2><p class="claim">A communication driver implements a protocol. A station identifies one controller and its connection settings. Tags under that station describe the values the application exchanges with that controller.</p><figure data-scene="4x2">
+  <ul data-actors>
+    <li data-id="drv" data-at="1,1" data-shape="network">Driver <em>one protocol</em></li>
+    <li data-id="st1" data-at="2,1" data-shape="gear">Station 1 <em>one controller</em></li>
+    <li data-id="t1" data-at="3,1" data-shape="tag">Tags <em>Tank1.Level</em></li>
+    <li data-id="plc1" data-at="4,1" data-shape="device">Controller 1 <em>192.168.1.10</em></li>
+    <li data-id="st2" data-at="2,2" data-shape="gear" data-hidden>Station 2 <em>one controller</em></li>
+    <li data-id="t2" data-at="3,2" data-shape="tag" data-hidden>Tags <em>Pump1.Speed</em></li>
+    <li data-id="plc2" data-at="4,2" data-shape="device" data-hidden>Controller 2 <em>192.168.1.11</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="drv" data-to="st1"></li>
+    <li data-from="drv" data-to="st2"></li>
+    <li data-from="st1" data-to="t1"></li>
+    <li data-from="st2" data-to="t2"></li>
+    <li data-from="t1" data-to="plc1"></li>
+    <li data-from="t2" data-to="plc2"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set drv EtherNet/IP; glow drv">The driver implements one protocol, for example EtherNet/IP. It defines how to communicate, not with which device.</li>
+    <li data-act="flow drv st1; set st1 192.168.1.10">Station 1 identifies one controller: its address and protocol-specific settings.</li>
+    <li data-act="flow plc1 t1 42 %; set t1 42 %; ok t1">Tags under Station 1 describe the values exchanged with that controller, such as Tank1.Level.</li>
+    <li data-act="show st2 t2 plc2; flow drv st2; set st2 192.168.1.11; flow plc2 t2 1480; set t2 1480; ok t2">A second controller with the same protocol gets its own station under the same driver.</li>
+    <li data-act="cut t2 plc2; flow plc2 t2 1490; clear t2; fail st2">Controller 2 becomes unreachable. Look at Station 2's connection; the driver and Station 1 keep working.</li>
+  </ol>
+  <figcaption>Addresses are illustrative; one driver can contain several stations.</figcaption>
+</figure><p class="takeaway">Troubleshoot protocol, connection and tag configuration at the correct level.</p></article>
+</section>
+<section data-topic="ch06-t03" data-title="Import tags online or offline" data-kind="practice" data-objective="Choose an import mode and verify that imported definitions match the controller." data-sources="t1-drivers t1-driver-matrix">
+  <article class="slide" id="ch06-t03-s01"><h2>Import describes the data; runtime reads it</h2><p class="claim">Online import reads supported definitions from a reachable controller. Offline import uses a supported engineering export or project file. Importing a tag does not prove the runtime connection is healthy.</p><ol><li>Choose a driver-supported import mode.</li><li>Select only the tags and structures needed.</li><li>Run the application and verify representative values and status.</li></ol><p class="takeaway">Separate successful import from successful communication.</p></article>
+</section>
+<section data-topic="ch06-t04" data-title="Create address-based tags manually" data-kind="practice" data-objective="Configure a manual tag from a device address map and validate its interpretation." data-sources="t1-driver-matrix t1-drivers">
+  <article class="slide" id="ch06-t04-s01"><h2>An address needs a data interpretation</h2><p class="claim">Protocols such as Modbus commonly use address-based data rather than browsable symbolic names. A manually created variable must specify the correct register area, address and data representation.</p><ol><li>Read the device's register map before creating the tag.</li><li>Configure address, data type and relevant byte/word ordering.</li><li>Compare a known device value before enabling any write.</li></ol><p class="takeaway">A successful read can still decode the wrong number.</p></article>
+</section>
+<section data-topic="ch06-t05" data-title="Rename tags without losing their meaning" data-kind="practice" data-objective="Use Studio refactoring and verify consumers after renaming a variable." data-sources="t1-nodes t1-drivers t1-projects">
+  <article class="slide" id="ch06-t05-s01"><h2>Rename the interface, preserve the connection</h2><p class="claim">Model variables and imported or manually created controller tags can need clearer project names. Use Studio's rename/refactoring tools and then check references, rather than editing serialized text blindly.</p><ol><li>Identify the project name and the controller address separately.</li><li>Rename the selected node and inspect affected references.</li><li>Check text-based script paths and retest after synchronization.</li></ol><p class="takeaway">A clearer label must not silently change the data source.</p></article>
+</section>
+<section data-topic="ch06-t06" data-title="Data types, identity and compatible links" data-kind="concept" data-objective="Distinguish data shape, node identity and access permissions when choosing a variable." data-sources="t1-nodes t1-cheat-model t1-release">
+  <article class="slide" id="ch06-t06-s01"><h2>Type tells you what a value can mean</h2><p class="claim">A scalar holds one value; an array holds indexed values; an enumeration names a set of states. An object groups member variables. These shapes are not interchangeable merely because they look numeric.</p><figure data-scene="4x2">
+  <ul data-actors>
+    <li data-id="run" data-at="1,1" data-shape="node" data-value="true">Running <em>Boolean</em></li>
+    <li data-id="lamp" data-at="1,2" data-shape="screen">Indicator <em>Boolean property</em></li>
+    <li data-id="arr" data-at="2,1" data-shape="node" data-value="40, 55, 61">Level <em>array of 3</em></li>
+    <li data-id="disp" data-at="2,2" data-shape="screen">Label <em>reads Level[1]</em></li>
+    <li data-id="state" data-at="3,1" data-shape="node" data-value="Draining (2)">MachineState <em>enumeration</em></li>
+    <li data-id="cmp" data-at="4,1" data-shape="code" data-hidden>Comparison <em>= Filling</em></li>
+    <li data-id="en" data-at="4,2" data-shape="screen">Enabled <em>Boolean property</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="run" data-to="lamp"></li>
+    <li data-from="arr" data-to="disp"></li>
+    <li data-from="state" data-to="cmp"></li>
+    <li data-from="cmp" data-to="en"></li>
+    <li data-from="state" data-to="en" data-hidden></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow run lamp true; set lamp on; ok lamp">Running is a Boolean scalar: one value, true or false. It fits a Boolean property directly.</li>
+    <li data-act="flow arr disp 55; set disp 55; ok disp">Level is an array: Level[0], Level[1] and Level[2] are separate readings. The label reads one element, Level[1].</li>
+    <li data-act="link state en; flow state en 2; set en 2, not Boolean; warn en">MachineState names Stopped, Filling and Draining. Linked straight to the Boolean Enabled, the value 2 is not a clear true or false.</li>
+    <li data-act="unlink state en; show cmp; flow state cmp Draining; flow cmp en false; set en false; ok en">An explicit comparison, MachineState = Filling, produces a real true or false. Draining gives false, and the intent is visible.</li>
+  </ol>
+  <figcaption>The 1.8 release notes list an anomaly when an integer above 1 is bound to a Boolean property.</figcaption>
+</figure><p class="takeaway">Type-compatible links prevent misleading conversions and invalid writes.</p></article>
+  <article class="slide" id="ch06-t06-s02"><h2>A name, an identity and a permission differ</h2><p class="claim">BrowseName helps locate a node; NodeId identifies it in the address space. A variable's data type, engineering units and access level describe how its value can be interpreted and used.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="a" data-at="1,1" data-shape="node" data-value="25">Level <em>Model/Tank1</em></li>
+    <li data-id="b" data-at="1,2" data-shape="node" data-value="25">Level <em>Station1 tags</em></li>
+    <li data-id="spin" data-at="3,1" data-shape="screen">SpinBox <em>edits Level %</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="a" data-to="spin">link</li>
+    <li data-from="b" data-to="spin" data-hidden>link</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow a b">Two variables share the BrowseName Level, and both show 25. The name helps locate each one in the model.</li>
+    <li data-act="set a NodeId i=1012; set b NodeId i=77">Their NodeIds differ: the address space holds two separate nodes that happen to have the same name.</li>
+    <li data-act="set a 25 %, Float; set b 25 counts, UInt16">Data type and units differ too: one is a Float in percent, the other a raw UInt16 count.</li>
+    <li data-act="set a 25 %, read-only; cut a spin; flow spin a 30; fail spin">Access level: the percent value is read-only, so the SpinBox write is not permitted.</li>
+    <li data-act="unlink a spin; link b spin; flow spin b 30; set b 30 counts; clear spin; warn b spin">Relinking to the writable raw Level accepts 30, but as 30 counts, not 30 %. Same name, different meaning.</li>
+  </ol>
+  <figcaption>NodeIds and types are illustrative. Inspect metadata as well as the current value.</figcaption>
+</figure><p class="takeaway">A matching label does not prove that two variables are compatible.</p></article>
+</section>
+<section data-topic="ch06-t07" data-title="Select the driver for the controller and data" data-kind="practice" data-objective="Use the driver capability matrix rather than assume import features are universal." data-sources="t1-driver-matrix t1-drivers t1-release">
+  <article class="slide" id="ch06-t07-s01"><h2>Choose by exact device and capability</h2><p class="claim">RA EtherNet/IP and the Micro Controller Driver serve different controller families. Other drivers also differ in online import, offline import, custom types and protected connection support.</p><ol><li>Identify controller model, firmware and protocol.</li><li>Check the driver matrix for the required import mode.</li><li>Verify structures, extended properties and security settings on representative tags.</li></ol><p class="takeaway">Protocol compatibility alone is not a complete integration specification.</p></article>
+</section>
+<section data-topic="ch06-t08" data-title="FactoryTalk Design Studio tag integration" data-kind="concept" data-objective="Explain offline Design Studio import and the need to resynchronize after controller changes." data-sources="t1-features t1-drivers t1-release">
+  <article class="slide" id="ch06-t08-s01"><h2>Build against definitions before hardware is ready</h2><p class="claim">Optix 1.8 can import tags offline from a FactoryTalk Design Studio controller project before controller deployment. Later, online communication must still match the deployed controller's actual names and structures.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="fds" data-at="1,1" data-shape="doc">Design Studio <em>PLC project</em></li>
+    <li data-id="tags" data-at="2,1" data-shape="tag">Optix tags <em>imported offline</em></li>
+    <li data-id="hmi" data-at="3,1" data-shape="screen">HMI screens <em>built early</em></li>
+    <li data-id="plc" data-at="2,2" data-shape="device" data-hidden>Controller <em>deployed later</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="fds" data-to="tags">offline import</li>
+    <li data-from="tags" data-to="hmi"></li>
+    <li data-from="fds" data-to="plc">deploy</li>
+    <li data-from="plc" data-to="tags" data-hidden></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow fds tags Tank1.Level; set tags Tank1.Level">Optix 1.8 imports tag definitions offline from the Design Studio controller project, before the controller is deployed.</li>
+    <li data-act="flow tags hmi Tank1.Level; set hmi links ready">HMI engineering builds displays against those planned definitions.</li>
+    <li data-act="set fds Tank1.LevelPV; show plc; flow fds plc deploy; set plc Tank1.LevelPV">Later the controller project changes: the tag is renamed, and the project is deployed to the controller.</li>
+    <li data-act="cut plc tags; flow plc tags 42 %; warn tags hmi">Online communication still uses the planned name, which the deployed controller no longer has. The displays get no valid value.</li>
+    <li data-act="link plc tags; flow plc tags resync; set tags Tank1.LevelPV; flow tags hmi 42 %; set hmi 42 %; ok tags hmi">Resynchronize the imported tags, review the affected links, then verify live values against the deployed controller.</li>
+  </ol>
+  <figcaption>Offline engineering removes a scheduling dependency, not a validation step.</figcaption>
+</figure><p class="takeaway">Reconcile planned data with deployed data.</p></article>
+</section>
+<section data-topic="ch06-t09" data-title="RA Device Driver for PowerFlex" data-kind="concept" data-objective="Describe direct drive communication and its documented compatibility boundaries." data-sources="t1-device-driver t1-release">
+  <article class="slide" id="ch06-t09-s01"><h2>A drive can be the data endpoint</h2><p class="claim">The RA Device Driver communicates directly with supported PowerFlex drives over EtherNet/IP, without a PLC in the data path. Online parameter import helps build the model, but model and firmware compatibility remain essential.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="drive" data-at="1,1" data-shape="motor">PowerFlex 525 <em>EtherNet/IP</em></li>
+    <li data-id="st" data-at="2,1" data-shape="gear">Station <em>RA Device Driver</em></li>
+    <li data-id="disp" data-at="3,1" data-shape="screen">Operator display</li>
+    <li data-id="plc" data-at="2,2" data-shape="device">PLC <em>not in the path</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="drive" data-to="st"></li>
+    <li data-from="st" data-to="disp"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="dim plc; flow drive st; glow st">The RA Device Driver station talks to the drive directly over EtherNet/IP. No PLC sits in the data path.</li>
+    <li data-act="flow drive st parameters; set st params imported">Online import reads the drive's supported parameters to build the model.</li>
+    <li data-act="flow st disp 30.0 Hz; set disp 30.0 Hz, comm OK; ok disp">The display shows parameter values together with an explicit communication status.</li>
+    <li data-act="set drive DPI Port 0 only; warn drive">Model and firmware decide which parameters exist. Validation covers DPI Port 0 only; fault and warning timestamps are not supported.</li>
+  </ol>
+  <figcaption>Values are illustrative; check the documented model list and firmware.</figcaption>
+</figure><p class="takeaway">Direct connectivity does not remove drive-specific limitations.</p></article>
+</section>
+<section data-topic="ch06-t10" data-title="Communication status, polling and recovery" data-kind="concept" data-objective="Explain demand-driven updates and use status evidence to diagnose lost communication." data-sources="t1-drivers t1-release">
+  <article class="slide" id="ch06-t10-s01"><h2>A number without status can mislead</h2><p class="claim">Optix optimizes communication around active consumers. Presentation-engine polling time influences active display updates; station status and read/write operation codes help distinguish healthy data from a failed or stale exchange.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="plc" data-at="1,1" data-shape="device" data-value="42">Controller <em>Tank1.Level</em></li>
+    <li data-id="st" data-at="2,1" data-shape="gear" data-value="connected">Station <em>status</em></li>
+    <li data-id="disp" data-at="3,1" data-shape="screen" data-value="--">Display <em>active screen</em></li>
+    <li data-id="unused" data-at="2,2" data-shape="tag">Tank2.Level <em>no consumer</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="plc" data-to="st"></li>
+    <li data-from="st" data-to="disp"></li>
+    <li data-from="st" data-to="unused"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow plc st 42; flow st disp 42 %; set disp 42 %">An open display consumes Tank1.Level, so the runtime requests updates at the presentation-engine polling time.</li>
+    <li data-act="dim unused">Tank2.Level has no active consumer. Do not assume it refreshes continuously just because it was imported.</li>
+    <li data-act="set plc 47; cut plc st; flow plc st 47; set st not connected; fail st; warn disp">The connection fails while the level rises to 47. The display still shows 42 %; only the station status reveals the stale value.</li>
+    <li data-act="link plc st; flow plc st 47; set st connected; ok st">The connection returns and the station status clears. A cleared status alone does not prove the display is fresh.</li>
+    <li data-act="flow st disp 47 %; set disp 47 %; ok disp">Fresh data confirms recovery: the display changes to 47 %, matching the controller.</li>
+  </ol>
+  <figcaption>A Station Connection Status widget provides visible diagnostic context.</figcaption>
+</figure><p class="takeaway">Prove recovery with data and status together.</p></article>
+</section>

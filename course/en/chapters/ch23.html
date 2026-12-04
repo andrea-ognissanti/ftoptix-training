@@ -1,0 +1,122 @@
+<section data-topic="ch23-t01" data-title="Data loggers versus Event loggers" data-kind="concept" data-objective="Choose a logger based on whether the evidence is a sampled value or an occurrence." data-sources="t2-logger">
+  <article class="slide" id="ch23-t01-s01">
+    <h2>A measurement and an occurrence tell different stories</h2>
+    <p class="claim">A Data logger records variable values as samples. An Event logger records properties of occurrences such as an alarm acknowledgment or user login. Use level samples to study how the tank filled; use events to discover who changed its target. Neither record automatically explains the other, so correlate their timestamps and relevant identifiers.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="tank" data-at="1,1" data-shape="node" data-value="42 %">Tank1 <em>Level</em></li>
+    <li data-id="dl" data-at="2,1" data-shape="db" data-value="--">Data logger <em>samples</em></li>
+    <li data-id="inv" data-at="3,1" data-shape="doc" data-value="--">Investigation <em>batch B12</em></li>
+    <li data-id="op" data-at="1,2" data-shape="user">Operator <em>changes target</em></li>
+    <li data-id="el" data-at="2,2" data-shape="event" data-value="--">Event logger <em>occurrences</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="tank" data-to="dl">sampled</li>
+    <li data-from="op" data-to="el">user operation</li>
+    <li data-from="dl" data-to="inv">level history</li>
+    <li data-from="el" data-to="inv">audit event</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow tank dl 42 %; set dl 10:00 42 %">The Data logger samples Tank1.Level at a set rate. Each row holds a value and a timestamp, for example 42 % at 10:00.</li>
+    <li data-act="flow op el target 80 %; set el 10:01 Ross">An operator changes the fill target. The Event logger records that occurrence: who changed what, and when.</li>
+    <li data-act="flow dl inv levels only; set inv who?; warn inv">The level history shows how the tank filled. No sample records who changed the target.</li>
+    <li data-act="flow el inv user + time; set inv 10:01 match; clear inv; ok inv">The event names the user and the time. Matching timestamps and the batch identity connect it to the level samples.</li>
+  </ol>
+  <figcaption>Illustrative values. A sample answers what the level was; an event answers what happened.</figcaption>
+</figure>
+    <p class="takeaway">Log both process behavior and relevant actions when the question requires both.</p>
+  </article>
+</section>
+<section data-topic="ch23-t02" data-title="Configure Data logger sampling and storage" data-kind="practice" data-objective="Select variables, sampling mode, period, table, and store for a meaningful record." data-sources="t2-data-logger">
+  <article class="slide" id="ch23-t02-s01">
+    <h2>Sampling is a design decision, not a default to accept</h2>
+    <p class="claim">Select the level, temperature, and batch identifier that make each record understandable. Choose periodic sampling for a regular time base, or change-based sampling with a deliberate deadband. Set the period, table name, and store. Include quality and source timestamps where needed, because a numeric value alone cannot reveal a failed controller read.</p>
+    <ol><li>Configure model variables, driver tags, or object properties to log.</li><li>Change a test value slowly, then rapidly; inspect resulting rows.</li><li>Explain what the selected interval or deadband missed.</li></ol>
+    <p class="takeaway">Record enough context to interpret each sample later.</p>
+  </article>
+</section>
+<section data-topic="ch23-t03" data-title="Data logger viewer and export" data-kind="practice" data-objective="Build a readable sample-history grid and verify a filtered export." data-sources="t2-logger-view t2-db-export">
+  <article class="slide" id="ch23-t03-s01">
+    <h2>Make recorded samples usable by another engineer</h2>
+    <p class="claim">A Data grid can turn a logger table into a useful history view. Start from the logger's generated query and columns, then format timestamps and values and choose a clear sort order. An exporter produces a portable snapshot. Its row scope and time range must match the investigation, not merely whatever happens to be visible.</p>
+    <ol><li>Configure the logger as the grid source and inspect the query.</li><li>Sort known samples and check units and timestamp formatting.</li><li>Trigger an exporter from a button and compare the CSV with stored rows.</li></ol>
+    <p class="takeaway">Verify exported content, not just successful file creation.</p>
+  </article>
+</section>
+<section data-topic="ch23-t04" data-title="Event logger source, event type, and fields" data-kind="practice" data-objective="Capture an operator change with enough fields to identify its source and meaning." data-sources="t2-event-logger">
+  <article class="slide" id="ch23-t04-s01">
+    <h2>Choose which occurrences deserve a record</h2>
+    <p class="claim">An Event logger needs both an event type and an event source scope. Select a specific object, a subtree, or the project as appropriate, then record fields that explain the occurrence. For a setpoint change, time, user, source node, and old and new values are more useful than a bare message saying “changed.”</p>
+    <ol><li>Configure event scope, properties, and destination DataStore.</li><li>Perform one authorized change in a test session.</li><li>Inspect whether the row identifies the actor and the affected variable.</li></ol>
+    <p class="takeaway">An event row is only as informative as its configured fields.</p>
+  </article>
+</section>
+<section data-topic="ch23-t05" data-title="Event logger viewer" data-kind="practice" data-objective="Display event history without confusing blank fields with missing events." data-sources="t2-event-logger t2-logger-view">
+  <article class="slide" id="ch23-t05-s01">
+    <h2>Different events do not populate identical fields</h2>
+    <p class="claim">A history grid may combine login events, alarm acknowledgments, and variable writes. These events share some properties but not all. A login has no old setpoint value, so a blank cell can be correct. Choose meaningful columns, filter by event type or source, and use timestamps to reconstruct the sequence rather than assuming row display order.</p>
+    <ol><li>Start with the Event logger's grid configuration.</li><li>Generate two different event types and inspect their fields.</li><li>Apply a query and sort to isolate one operator's actions.</li></ol>
+    <p class="takeaway">Interpret a row using its event type and context.</p>
+  </article>
+</section>
+<section data-topic="ch23-t06" data-title="Logging design, quality, retention, and audit history" data-kind="concept" data-objective="Design evidence that supports an investigation without claiming electronic approval." data-sources="t2-data-logger t2-event-logger t2-audit t2-store-forward">
+  <article class="slide" id="ch23-t06-s01">
+    <h2>History needs quality, context, and a lifetime</h2>
+    <p class="claim">Periodic, change-based, and on-demand sampling answer different questions. Timestamps and operation codes help distinguish fresh measurements from failed reads. Audit events can record operator changes and session activity, but history is not an electronic-signature approval gate. Define event scope, expected volume, retention, and outage behavior before treating the archive as dependable evidence.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="plc" data-at="1,1" data-shape="device" data-value="Level 42.1 %">Controller <em>Tank1</em></li>
+    <li data-id="dl" data-at="2,1" data-shape="timer">Data logger <em>every 1 s</em></li>
+    <li data-id="store" data-at="3,1" data-shape="db" data-value="--">Store <em>history</em></li>
+    <li data-id="op" data-at="1,2" data-shape="user">Operator</li>
+    <li data-id="el" data-at="2,2" data-shape="event" data-value="--">Event logger <em>audit</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="plc" data-to="dl">read</li>
+    <li data-from="dl" data-to="store">sample row</li>
+    <li data-from="op" data-to="plc">writes target</li>
+    <li data-from="op" data-to="el">user operation</li>
+    <li data-from="el" data-to="store">audit row</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow plc dl 42.1 %; flow dl store 42.1 %; set store 42.1 % read OK; ok store">Periodic sampling writes a row every second: value, timestamp and operation code. This read succeeded with 42.1 %.</li>
+    <li data-act="cut plc dl; flow plc dl; flow dl store failed read; set store failed read; clear store; warn store">The controller read fails. The logged operation code marks this row as a failed read, not a fresh measurement.</li>
+    <li data-act="link plc dl; clear store; flow op plc target 80 %; set plc Target 80 %; flow op el changed target; set el 10:01 Ross">An operator changes the fill target. The change reaches the controller, and the Event logger records who made it and when.</li>
+    <li data-act="flow el store audit row; set store audit row; glow op plc">The audit row is written after the change took effect. It is evidence of the action, not an approval step that could stop it.</li>
+    <li data-act="set store kept 90 days; glow store">Retention, backups, store outages and clock accuracy decide whether these rows still exist, and line up, when someone investigates.</li>
+  </ol>
+  <figcaption>Illustrative values. A retained value without quality and context can support the wrong conclusion.</figcaption>
+</figure>
+    <p class="takeaway">An audit trail records evidence; approval workflows control selected actions.</p>
+  </article>
+</section>
+<section data-topic="ch23-t07" data-title="Publish logger data through MQTT" data-kind="concept" data-objective="Explain logger-based publishing and separate broker delivery from local logging." data-sources="t2-mqtt-publisher t2-mqtt-events t2-features">
+  <article class="slide" id="ch23-t07-s01">
+    <h2>The same evidence can feed a supervisory system</h2>
+    <p class="claim">An MQTT publisher can use a DataLogger source; Optix 1.8 adds Event Logger publishing for runtime events. Choose the fields a supervisory consumer needs, such as source, time, and event meaning. Publishing creates another delivery path with its own payload, buffering, and connectivity decisions. A local database row does not prove a subscriber received it.</p>
+    <figure data-scene="4x2">
+  <ul data-actors>
+    <li data-id="logger" data-at="1,1" data-shape="event">Event logger <em>runtime events</em></li>
+    <li data-id="pub" data-at="2,1" data-shape="gear" data-value="--">MQTT publisher</li>
+    <li data-id="broker" data-at="3,1" data-shape="broker" data-value="--">Broker</li>
+    <li data-id="sup" data-at="4,1" data-shape="server" data-value="--">Supervisor <em>subscriber</em></li>
+    <li data-id="db" data-at="1,2" data-shape="db" data-value="--">Local database</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="logger" data-to="db">row</li>
+    <li data-from="logger" data-to="pub">source</li>
+    <li data-from="pub" data-to="broker">topic</li>
+    <li data-from="broker" data-to="sup">subscription</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow logger db login event; set db row 10:01; ok db">A user logs in. The Event logger writes that event as a row in its local database.</li>
+    <li data-act="flow logger pub login event; set pub source,time,event">The MQTT publisher uses the logger as its source (a DataLogger can be one too) and builds a payload from the selected fields.</li>
+    <li data-act="flow pub broker payload; set broker accepted">The publisher sends the payload to its topic. The broker accepting it is one milestone, not delivery to a consumer.</li>
+    <li data-act="cut broker sup; flow broker sup payload; set sup no message; fail sup">The supervisor's subscription is down. The message never arrives, although the local row exists.</li>
+    <li data-act="link broker sup; flow broker sup next payload; set sup received; clear sup; ok sup">Subscription restored: the next payload arrives. Whether the missed one is ever delivered depends on publisher buffering and delivery settings.</li>
+  </ol>
+  <figcaption>Database retention and MQTT delivery are distinct responsibilities.</figcaption>
+</figure>
+    <p class="takeaway">Verify the receiving system, not just the publishing configuration.</p>
+  </article>
+</section>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>37 Appendix: Generating OPCUA certificates | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch37" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1"><b>T1</b> Essentials</a><a href="../index.html#tier-2" aria-current="true"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-2">T2 Developer</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">37</span> Appendix: Generating OPCUA certificates</h1><span class="context-pill"><span>Data context</span>Data security</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch37-t01-s01" data-topic-link="ch37-t01" title="Certificate authorities and OPC UA trust"><span class="topic-index">01</span><span class="topic-title">Certificate authorities and OPC UA trust</span></a></li><li><a href="#ch37-t02-s01" data-topic-link="ch37-t02" title="Create a laboratory certificate in Studio"><span class="topic-index">02</span><span class="topic-title">Create a laboratory certificate in Studio</span></a></li><li><a href="#ch37-t03-s01" data-topic-link="ch37-t03" title="Certificate fields: identity, names, algorithms, and expiry"><span class="topic-index">03</span><span class="topic-title">Certificate fields: identity, names, algorithms, and expiry</span></a></li><li><a href="#ch37-t04-s01" data-topic-link="ch37-t04" title="OpenSSL self-signed workflow and artifact conversion"><span class="topic-index">04</span><span class="topic-title">OpenSSL self-signed workflow and artifact conversion</span></a></li><li><a href="#ch37-t05-s01" data-topic-link="ch37-t05" title="OpenSSL workflow with a certificate authority"><span class="topic-index">05</span><span class="topic-title">OpenSSL workflow with a certificate authority</span></a></li><li><a href="#ch37-t06-s01" data-topic-link="ch37-t06" title="Certificate lifecycle and import verification"><span class="topic-index">06</span><span class="topic-title">Certificate lifecycle and import verification</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch36.html" target="_blank" rel="noopener"><span class="chapter-number">36</span> Appendix: OPCUA Security<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch37-t01-s01" data-topic-id="ch37-t01" data-topic-title="Certificate authorities and OPC UA trust" data-kind="concept">
+    <h2>A CA signs an identity binding; peers decide whether to trust it</h2>
+    <p class="claim">A Certificate Authority signs certificates according to its issuance policy. It may be a public provider or a private plant authority operated by IT. A certificate contains the application&#x27;s public key; its fingerprint identifies that certificate. OPC UA peers still need the appropriate trust chain and application profile. Familiarity with the issuer&#x27;s name is not enough.</p>
+    <figure data-scene="4x1">
+  <ul data-actors="">
+    <li data-id="app" data-at="1,1" data-shape="server" data-value="key pair">Application <em>TankHMI</em></li>
+    <li data-id="ca" data-at="2,1" data-shape="shield">CA <em>public or plant IT</em></li>
+    <li data-id="cert" data-at="3,1" data-shape="cert" data-hidden="">Certificate <em>TankHMI</em></li>
+    <li data-id="peer" data-at="4,1" data-shape="client">OPC UA peer <em>trust store</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="app" data-to="ca">request</li>
+    <li data-from="ca" data-to="cert">signs</li>
+    <li data-from="cert" data-to="peer">presented</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow app ca public key; glow ca">The application owner requests a certificate that binds the TankHMI identity to its public key.</li>
+    <li data-act="show cert; flow ca cert signed; set cert fp 3A:7F:C2">The CA checks the request against its issuance policy and signs the certificate. Its fingerprint identifies this exact certificate.</li>
+    <li data-act="flow cert peer; fail peer; set peer CA not trusted">The peer checks the chain, but this CA is not in its trust store. The certificate is rejected, however familiar the issuer&#x27;s name.</li>
+    <li data-act="clear peer; set peer chain trusted; flow cert peer; ok peer cert">With the CA certificate and its CRL installed on the peer, the chain validates. Identity, usage and dates are still checked.</li>
+  </ol>
+  <figcaption>Each peer decides trust from its own trust store; the fingerprint is illustrative.</figcaption>
+</figure>
+    <p class="takeaway">Choose a CA that can issue the certificate profile the application requires.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opc-ua-communications-security/certificates-and-keys.html" target="_blank" rel="noopener">Certificates and keys: artifacts and trust</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/manage-opc-ua-certificates-and-keys/create-a-certificate.html" target="_blank" rel="noopener">Create a certificate in FactoryTalk Optix Studio</a></li></ul></details><article class="slide" id="ch37-t02-s01" data-topic-id="ch37-t02" data-topic-title="Create a laboratory certificate in Studio" data-kind="practice">
+    <h2>A test identity is useful when its limits are explicit</h2>
+    <p class="claim">Studio&#x27;s Create certificate command produces a self-signed certificate and matching key for a configured identity. Choose a clear filename and controlled output location. Peers must explicitly trust the test certificate; creation does not distribute trust automatically. Current Optix help warns against using these self-signed certificates in production, so use this exercise only in an isolated lab.</p>
+    <ol><li>Open Studio options and Create certificate.</li><li>Enter the intended application identity and secure output location.</li><li>Inspect the generated public certificate and keep the private key private.</li></ol>
+    <p class="takeaway">Generating files is not the same as commissioning trust.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/manage-opc-ua-certificates-and-keys/create-a-certificate.html" target="_blank" rel="noopener">Create a certificate in FactoryTalk Optix Studio</a></li></ul></details><article class="slide" id="ch37-t03-s01" data-topic-id="ch37-t03" data-topic-title="Certificate fields: identity, names, algorithms, and expiry" data-kind="practice">
+    <h2>Certificate names must describe the deployed endpoint</h2>
+    <p class="claim">Common Name and organizational fields identify the responsible application and organization. Application URI and endpoint names bind the certificate to the deployed service. Include the DNS names and required IP addresses clients actually use. A certificate does not become suitable merely because its filename matches the project; validation checks its contents.</p>
+    <ol><li>Enter application and organization details, including the two-letter country code.</li><li>Review application identity, DNS names, and any IP-address entries.</li><li>Compare these values with the planned client endpoint before creation.</li></ol>
+    <p class="takeaway">A changed endpoint name may require a new certificate.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/manage-opc-ua-certificates-and-keys/create-a-certificate.html" target="_blank" rel="noopener">Create a certificate in FactoryTalk Optix Studio</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opc-ua-communications-security/minimum-security-policy.html" target="_blank" rel="noopener">Minimum security policy</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opc-ua-communications-security/certificates-and-keys.html" target="_blank" rel="noopener">Certificates and keys: artifacts and trust</a></li></ul></details><article class="slide" id="ch37-t03-s02" data-topic-id="ch37-t03" data-topic-title="Certificate fields: identity, names, algorithms, and expiry" data-kind="practice">
+    <h2>Validity and key settings are operational choices</h2>
+    <p class="claim">Select RSA key strength and signature algorithm compatible with the intended OPC UA policy. Set an expiry that fits the site&#x27;s renewal process, not an arbitrary distant date. File Name and Location only control where artifacts are saved. Private-key storage, backup, and renewal responsibility must be established before those artifacts are deployed.</p>
+    <ul><li>Check supported key sizes and algorithms in the selected release.</li><li>Record the owner, expiry date, and replacement procedure.</li><li>Keep a protected recovery copy outside the deployed project.</li></ul>
+    <p class="takeaway">Certificate generation is the start of an identity lifecycle.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/manage-opc-ua-certificates-and-keys/create-a-certificate.html" target="_blank" rel="noopener">Create a certificate in FactoryTalk Optix Studio</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opc-ua-communications-security/minimum-security-policy.html" target="_blank" rel="noopener">Minimum security policy</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opc-ua-communications-security/certificates-and-keys.html" target="_blank" rel="noopener">Certificates and keys: artifacts and trust</a></li></ul></details><article class="slide" id="ch37-t04-s01" data-topic-id="ch37-t04" data-topic-title="OpenSSL self-signed workflow and artifact conversion" data-kind="practice">
+    <h2>A certificate is more than an exported public key</h2>
+    <p class="claim">An OpenSSL workflow generates a private key, creates a Certificate Signing Request, and signs a certificate using the required identity extensions. Export the X.509 certificate as DER and provide the private key in the supported PEM form. Exporting only the raw public key as DER does not produce the certificate Optix expects.</p>
+    <ol><li>Identify the key, CSR, and signed certificate as separate artifacts.</li><li>Inspect the certificate&#x27;s identity, extensions, and validity.</li><li>Convert the certificate encoding, not its meaning or trust status.</li></ol>
+    <p class="takeaway">Verify artifact type before importing a .der or .pem file.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://docs.openssl.org/3.0/man1/openssl-genrsa/" target="_blank" rel="noopener">OpenSSL 3.0 genrsa utility: RSA private-key generation</a></li><li><a href="https://docs.openssl.org/3.0/man1/openssl-req/" target="_blank" rel="noopener">OpenSSL 3.0 req utility: certificate signing requests and extensions</a></li><li><a href="https://docs.openssl.org/3.0/man1/openssl-x509/" target="_blank" rel="noopener">OpenSSL 3.0 x509 utility: certificate inspection and encoding</a></li><li><a href="https://docs.openssl.org/3.0/man1/openssl-rsa/" target="_blank" rel="noopener">OpenSSL 3.0 rsa utility: key processing, not certificate creation</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opc-ua-communications-security/certificates-and-keys.html" target="_blank" rel="noopener">Certificates and keys: artifacts and trust</a></li></ul></details><article class="slide" id="ch37-t05-s01" data-topic-id="ch37-t05" data-topic-title="OpenSSL workflow with a certificate authority" data-kind="concept">
+    <h2>Send the request, not the private key</h2>
+    <p class="claim">For CA-issued identity, generate the application key locally and send a CSR to the approved authority. The CA performs its checks and returns a certificate and relevant chain material. Confirm that the issued certificate contains the required OPC UA identity and usage, then prepare the documented DER certificate and PEM private-key artifacts.</p>
+    <figure data-scene="4x1">
+  <ul data-actors="">
+    <li data-id="key" data-at="1,1" data-shape="key">Private key <em>generated locally</em></li>
+    <li data-id="csr" data-at="2,1" data-shape="doc">CSR <em>names + public key</em></li>
+    <li data-id="ca" data-at="3,1" data-shape="shield">Approved CA</li>
+    <li data-id="cert" data-at="4,1" data-shape="cert" data-hidden="">Issued certificate <em>+ chain</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="key" data-to="csr">public part only</li>
+    <li data-from="csr" data-to="ca">submit</li>
+    <li data-from="ca" data-to="cert">returns</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow key csr public key; set csr TankHMI">The owner generates the key pair on the application side and builds a CSR with the intended names, URI and public key.</li>
+    <li data-act="flow csr ca CSR; set key never sent; glow key">Only the CSR travels to the CA. The private key stays with the owner; the CA does not need it to sign.</li>
+    <li data-act="set ca profile OK; ok ca; show cert; flow ca cert signed; set cert received">The CA validates the identity and the requested profile, then returns the signed certificate with its chain.</li>
+    <li data-act="warn cert; set cert inspect fields">Inspect the result: issuance policy may change or omit extensions. Peers validate the issued certificate, not the request.</li>
+    <li data-act="clear cert; set cert DER; set key PEM; ok cert key">With OPC UA identity and usage confirmed, prepare the certificate as DER and the protected private key as PEM.</li>
+  </ol>
+  <figcaption>No peer, and not even the CA, ever needs the application&#x27;s private key.</figcaption>
+</figure>
+    <p class="takeaway">Check the issued certificate; do not assume every CSR field was retained.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/manage-opc-ua-certificates-and-keys/create-a-certificate.html" target="_blank" rel="noopener">Create a certificate in FactoryTalk Optix Studio</a></li><li><a href="https://docs.openssl.org/3.0/man1/openssl-req/" target="_blank" rel="noopener">OpenSSL 3.0 req utility: certificate signing requests and extensions</a></li><li><a href="https://docs.openssl.org/3.0/man1/openssl-x509/" target="_blank" rel="noopener">OpenSSL 3.0 x509 utility: certificate inspection and encoding</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opc-ua-communications-security/certificates-and-keys.html" target="_blank" rel="noopener">Certificates and keys: artifacts and trust</a></li></ul></details><article class="slide" id="ch37-t06-s01" data-topic-id="ch37-t06" data-topic-title="Certificate lifecycle and import verification" data-kind="concept">
+    <h2>Renewal changes evidence that other systems rely on</h2>
+    <p class="claim">Replacing an expired certificate can change its fingerprint and require trust updates. Plan renewal before expiry, protect private keys, and preserve intentional application identity across deployment. Validate certificate chains and client-facing names for each service. A successful file import proves neither a correct X.509 artifact nor successful reconnection by all affected clients.</p>
+    <figure data-scene="3x1">
+  <ul data-actors="">
+    <li data-id="c1" data-at="1,1" data-shape="client">Client A <em>trusts the CA</em></li>
+    <li data-id="srv" data-at="2,1" data-shape="server" data-value="fp 4F:A0">OPC UA server <em>TankHMI</em></li>
+    <li data-id="c2" data-at="3,1" data-shape="client">Client B <em>explicit trust</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="c1" data-to="srv">CA chain</li>
+    <li data-from="srv" data-to="c2">cert in trust list</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set srv 4F:A0, 30 d left; warn srv">The server certificate expires in 30 days. Renewal starts now, with time to test, not after clients fail.</li>
+    <li data-act="clear srv; set srv fp 9C:21 (new); glow srv">A replacement is issued, inspected and deployed together with its key pair. The fingerprint changed from 4F:A0 to 9C:21.</li>
+    <li data-act="flow srv c1 9C:21; ok c1; set c1 reconnected">Client A trusts the issuing CA and the chain did not change, so the new certificate validates and the client reconnects.</li>
+    <li data-act="cut srv c2; flow srv c2 9C:21; fail c2; set c2 expects 4F:A0">Client B explicitly trusted the old certificate and rejects 9C:21. The import on the server succeeded, yet this client is disconnected.</li>
+    <li data-act="link srv c2; clear c2; set c2 trusts 9C:21; flow srv c2 9C:21; ok c2">Add the approved new certificate to Client B, reconnect, then check identity, data quality and access on every affected client.</li>
+  </ol>
+  <figcaption>Before renewing, list every client that trusts the old certificate; fingerprints are illustrative.</figcaption>
+</figure>
+    <p class="takeaway">Treat certificate renewal as a tested operational procedure.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opc-ua-communications-security/certificates-and-keys.html" target="_blank" rel="noopener">Certificates and keys: artifacts and trust</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/manage-opc-ua-certificates-and-keys/create-a-certificate.html" target="_blank" rel="noopener">Create a certificate in FactoryTalk Optix Studio</a></li><li><a href="https://docs.openssl.org/3.0/man1/openssl-x509/" target="_blank" rel="noopener">OpenSSL 3.0 x509 utility: certificate inspection and encoding</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/best_practices/high_availability_best_practices.html" target="_blank" rel="noopener">High Availability best practices</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/configure-a-web-presentation-engine.html" target="_blank" rel="noopener">Configure a Web Presentation Engine and workstation clients</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch38.html" hidden>Next chapter: 38 Appendix: Using OPCUA certificates<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">37</span> Appendix: Generating OPCUA certificates</p><ul class="prereq-list"><li><a href="ch36.html" target="_blank" rel="noopener"><span class="chapter-number">36</span> Appendix: OPCUA Security<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

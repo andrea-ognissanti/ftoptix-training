@@ -1,0 +1,237 @@
+<section data-topic="ch45-t01" data-title="REST as a resource conversation" data-kind="concept" data-objective="Explain HTTP resource requests without confusing REST with a specific product." data-sources="t3-http t3-rest-client">
+<article class="slide" id="ch45-t01-s01"><h2>Ask a service about a resource</h2><p class="claim">A web API lets one application request or change information provided by another. A REST-style interface organizes this conversation around resources and HTTP methods. Optix can act as a client without becoming the owner of that service.</p><figure data-scene="3x1">
+  <ul data-actors>
+    <li data-id="opt" data-at="1,1" data-shape="client" data-value="--">Optix <em>REST client</em></li>
+    <li data-id="svc" data-at="2,1" data-shape="server">Web service <em>owns the data</em></li>
+    <li data-id="rec" data-at="3,1" data-shape="doc" data-value="Batch 17">Batch record <em>resource</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="opt" data-to="svc">HTTPS</li>
+    <li data-from="svc" data-to="rec">stores</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow opt svc GET /batches/17; glow svc">Optix, acting as a client, asks for one resource: the method GET and the address /batches/17.</li>
+    <li data-act="set svc authorized; ok svc; flow svc rec read; glow rec">The service checks that the caller is authorized, then reads the batch record it owns.</li>
+    <li data-act="flow svc opt 200 + JSON; set opt 200 + batch data; ok opt">The response returns a status, 200, and a JSON description of the batch. The record itself stays in the service.</li>
+  </ol>
+  <figcaption>HTTPS protects the transport; the method, address and response format form the contract.</figcaption>
+</figure><p class="takeaway">Start with the resource, operation and expected response.</p></article>
+</section>
+<section data-topic="ch45-t02" data-title="HTTP methods and responses" data-kind="concept" data-objective="Separate operation semantics from status and response content." data-sources="t3-http">
+<article class="slide" id="ch45-t02-s01"><h2>A response has both an outcome and a body</h2><p class="claim">GET reads a representation. POST commonly creates or processes something. PUT creates or replaces the target representation. DELETE requests removal. The server's contract determines the exact effect and successful status codes.</p><figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="cli" data-at="1,1" data-shape="client" data-value="GET /batches/17">Optix client</li>
+    <li data-id="svc" data-at="2,1" data-shape="server">Service <em>/batches</em></li>
+    <li data-id="chk" data-at="3,1" data-shape="shield" data-value="--">Status check <em>before the body</em></li>
+    <li data-id="var" data-at="4,1" data-shape="node" data-value="--">Model variable</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="cli" data-to="svc">request</li>
+    <li data-from="svc" data-to="chk">status + body</li>
+    <li data-from="chk" data-to="var">checked data</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow cli svc GET; glow svc">The request names an operation and a resource: GET reads the representation of /batches/17.</li>
+    <li data-act="flow svc chk 200 + JSON; set chk 200 OK; ok chk">The response carries two things: a status, 200, and a JSON body. The status says the read succeeded.</li>
+    <li data-act="flow chk var Batch 17; set var Batch 17; ok var">Only then is the body validated against the expected JSON structure and copied into the model.</li>
+    <li data-act="set cli GET /batches/99; flow cli svc GET; flow svc chk 404 + text; set chk 404; clear chk; fail chk">Batch 99 does not exist. The response still has a body, an error text, but its status is 404.</li>
+    <li data-act="cut chk var; flow chk var error text; glow var">The status check stops the error text, so nothing is written to the model. A body containing text is not proof of success.</li>
+  </ol>
+  <figcaption>The service's contract defines which status codes mean success for each method.</figcaption>
+</figure><p class="takeaway">Check status before interpreting a response as useful application data.</p></article>
+</section>
+<section data-topic="ch45-t03" data-title="The Optix REST API Client" data-kind="practice" data-objective="Use the library client rather than assuming an embedded API server." data-sources="t3-rest-client">
+<article class="slide" id="ch45-t03-s01"><h2>Import the client behavior you need</h2><p class="claim">The REST API Client from Template Libraries is a NetLogic that exposes Get, Post and Put methods. It sends requests to an external endpoint. Importing it does not publish your Optix model as a REST service.</p><ul><li>Locate REST API Client in Libraries.</li><li>Add it under NetLogic.</li><li>Connect the required method to the intended application event.</li></ul><p class="takeaway">Client calls and server endpoints are separate architectural choices.</p></article>
+</section>
+<section data-topic="ch45-t04" data-title="Timeout and UserAgent" data-kind="practice" data-objective="Configure a bounded request and identify its origin correctly." data-sources="t3-rest-client">
+<article class="slide" id="ch45-t04-s01"><h2>Every network request needs an end</h2><p class="claim">Configure Timeout so an unresponsive service does not leave work waiting indefinitely. The documented library default is ten seconds. UserAgent identifies the calling application; its default is FTOptix, but it is not a credential.</p><ul><li>Choose a timeout appropriate to the operation.</li><li>Present failure or timeout clearly to the operator.</li><li>Protect secrets separately from identification strings.</li></ul><p class="takeaway">A timeout means the client stopped waiting, not necessarily that the server did nothing.</p></article>
+</section>
+<section data-topic="ch45-t05" data-title="Client inputs and output arguments" data-kind="concept" data-objective="Trace endpoint, authentication, request body and response through a library call." data-sources="t3-rest-methods t3-outputs">
+<article class="slide" id="ch45-t05-s01"><h2>Give each argument a clear job</h2><p class="claim">apiUrl selects the endpoint. queryString selects or filters data. bearerToken carries a credential when required. Write operations add requestBody and contentType. The returned status and body must be checked before updating the model.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="url" data-at="1,1" data-shape="tag" data-value="--">apiUrl <em>+ queryString</em></li>
+    <li data-id="call" data-at="2,1" data-shape="code">Get <em>REST API Client</em></li>
+    <li data-id="svc" data-at="3,1" data-shape="server">Service <em>endpoint</em></li>
+    <li data-id="tok" data-at="1,2" data-shape="key" data-value="--">bearerToken</li>
+    <li data-id="out" data-at="2,2" data-shape="table" data-value="--">Outputs <em>code, response</em></li>
+    <li data-id="var" data-at="3,2" data-shape="node" data-value="--">Model variable</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="url" data-to="call">address + filter</li>
+    <li data-from="tok" data-to="call">credential</li>
+    <li data-from="call" data-to="svc">HTTPS</li>
+    <li data-from="call" data-to="out">method container</li>
+    <li data-from="out" data-to="var">after checks</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set url /objects + id=3; flow url call address">apiUrl selects the endpoint, /objects. queryString, here id=3, tells the service which records to return.</li>
+    <li data-act="set tok token; flow tok call credential">bearerToken carries the credential when the service requires one. It authorizes the call; it selects no data.</li>
+    <li data-act="flow call svc GET; flow svc call status + body; glow call">The library performs the GET over HTTPS and receives the service's reply.</li>
+    <li data-act="flow call out code, response; set out 200, JSON">The reply appears in the method container's output arguments: code holds the status, response holds the body.</li>
+    <li data-act="flow out var checked value; set var object 3; ok var">Only after code and body pass their checks does a following action write a value into the model.</li>
+  </ol>
+  <figcaption>Post and Put add requestBody and contentType to the same path.</figcaption>
+</figure><p class="takeaway">Trace the complete input-to-output path before connecting a write to process data.</p></article>
+</section>
+<section data-topic="ch45-t06" data-title="GET a collection" data-kind="practice" data-objective="Inspect a collection response before mapping it into the application." data-sources="t3-rest-methods t3-rest-example">
+<article class="slide" id="ch45-t06-s01"><h2>Read first, inspect second, use third</h2><p class="claim">A collection GET asks the service for its documented set of objects. For the historical demonstration endpoint, request /objects without a filter or bearer credential. Do not assume every real service allows unauthenticated access.</p><pre><code>GET https://api.restful-api.dev/objects
+Expected teaching shape: a JSON collection
+Next decision: status valid AND body matches the contract?</code></pre><p class="takeaway">Use a saved or mocked response in class; the lesson must not depend on a public service staying available.</p></article>
+</section>
+<section data-topic="ch45-t07" data-title="GET selected objects" data-kind="practice" data-objective="Distinguish endpoint selection from query arguments and response assumptions." data-sources="t3-rest-methods t3-rest-example">
+<article class="slide" id="ch45-t07-s01"><h2>Ask for only the data you need</h2><p class="claim">Query arguments refine a request according to the service contract. A repeated id argument may select several objects. It does not guarantee that every requested ID exists or that the response arrives in the requested order.</p><pre><code>Endpoint: https://api.restful-api.dev/objects
+queryString: id=3&amp;id=5&amp;id=10</code></pre><p class="takeaway">Match returned records by their identifiers, not by an assumed array position.</p></article>
+</section>
+<section data-topic="ch45-t08" data-title="POST a new resource" data-kind="concept" data-objective="Describe creation requests and avoid unsafe retry assumptions." data-sources="t3-http t3-rest-methods">
+<article class="slide" id="ch45-t08-s01"><h2>Creation changes the remote system</h2><p class="claim">POST sends a body for the server to process, often creating a resource. Supply the required content type and authentication. Inspect the response for the new identifier and documented success status.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="cli" data-at="1,1" data-shape="client" data-value="--">Optix client <em>Post</em></li>
+    <li data-id="svc" data-at="2,1" data-shape="server">Service <em>/batches</em></li>
+    <li data-id="r1" data-at="3,1" data-shape="doc" data-value="id 101" data-hidden>New record</li>
+    <li data-id="r2" data-at="3,2" data-shape="doc" data-value="id 102" data-hidden>Duplicate record</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="cli" data-to="svc">HTTPS</li>
+    <li data-from="svc" data-to="r1">creates</li>
+    <li data-from="svc" data-to="r2">creates</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set cli JSON validated; glow cli">Prepare: build the new batch record as JSON, validate it against the schema, and supply contentType application/json and any required credential.</li>
+    <li data-act="flow cli svc POST batch; show r1; glow r1">POST: the service processes the body and creates a record. It assigns the identifier 101.</li>
+    <li data-act="cut cli svc; flow svc cli 201, id 101; set cli no response; warn cli">Normally the response returns 201 and id 101. Here it is lost on the way back: the client cannot tell whether anything was created.</li>
+    <li data-act="link cli svc; flow cli svc POST batch; show r2; fail r2">A blind retry sends the same body again. The service creates a second record, 102: a duplicate.</li>
+    <li data-act="set cli check first; clear cli; glow cli; ok r1">Treat a lost response as an uncertain outcome. Check for the record, or use duplicate detection the service supports, before any retry.</li>
+  </ol>
+  <figcaption>A confirmed creation returns the documented success status and the new identifier.</figcaption>
+</figure><p class="takeaway">Creation needs a duplicate-prevention strategy when retries are possible.</p></article>
+<article class="slide" id="ch45-t08-s02"><h2>Describe the new record in JSON</h2><p class="claim">For the demonstration's flexible object schema, name identifies the record and data carries its application fields. Submit through Post, inspect code and response, and retain the assigned ID only after confirming success.</p><pre><code>apiUrl: https://api.restful-api.dev/objects
+contentType: application/json
+requestBody:
+{"name":"Training tank","data":{"targetLevelPercent":70}}</code></pre><figure data-scene="3x1">
+  <ul data-actors>
+    <li data-id="body" data-at="1,1" data-shape="doc">requestBody <em>name + data</em></li>
+    <li data-id="post" data-at="2,1" data-shape="code" data-value="--">Post <em>REST API Client</em></li>
+    <li data-id="svc" data-at="3,1" data-shape="server" data-value="--">Mock service <em>/objects</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="body" data-to="post">application/json</li>
+    <li data-from="post" data-to="svc">POST</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set body Training tank, 70; glow body">name identifies the record, Training tank; data carries its application field, targetLevelPercent 70.</li>
+    <li data-act="flow body post JSON; flow post svc new record; set svc id assigned">Post sends the body to the mock /objects endpoint, which stores the record and assigns an id.</li>
+    <li data-act="flow svc post code + response; set post success + id; ok post">Post returns code and response. Retain the assigned id only after both confirm success.</li>
+  </ol>
+  <figcaption>The assigned id becomes the address for later Put requests.</figcaption>
+</figure>
+    <p class="takeaway">This is an illustrative request for a mock or disposable sandbox, not a live command from the slide.</p></article>
+</section>
+<section data-topic="ch45-t09" data-title="PUT an existing target" data-kind="concept" data-objective="Distinguish replacement semantics from partial updates." data-sources="t3-http t3-rest-methods">
+<article class="slide" id="ch45-t09-s01"><h2>Know whether you are replacing or patching</h2><p class="claim">PUT describes the desired representation at a known resource address. An incomplete body may discard omitted fields if the service implements replacement semantics. Do not assume PUT means "change only these two properties".</p><figure data-scene="3x1">
+  <ul data-actors>
+    <li data-id="cli" data-at="1,1" data-shape="client" data-value="--">Optix client <em>Put</em></li>
+    <li data-id="svc" data-at="2,1" data-shape="server">Service <em>replaces the target</em></li>
+    <li data-id="rec" data-at="3,1" data-shape="doc" data-value="Tank A, 70, auto">Record 101 <em>name, level, mode</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="cli" data-to="svc">PUT /objects/101</li>
+    <li data-from="svc" data-to="rec">replace</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow rec">Record 101 holds three fields: name Tank A, level 70 and mode auto. The goal is to change only the level.</li>
+    <li data-act="set cli level only; flow cli svc level 75; flow svc rec level 75; set rec level 75 only; warn rec">The body contains only level 75. This service applies replacement semantics, so the omitted name and mode are discarded.</li>
+    <li data-act="set cli all 3 fields; flow cli svc full record; flow svc rec full record; set rec Tank A, 75, auto; clear rec; ok rec">A complete representation, with level changed to 75, produces the intended record.</li>
+    <li data-act="flow svc cli success status; set cli verified; ok cli">Verify the result. Where the service offers version checks, they also detect another client's update made in between.</li>
+  </ol>
+  <figcaption>PATCH is a different method; the imported client exposes only Get, Post and Put.</figcaption>
+</figure><p class="takeaway">Use the service's actual update contract, not a convenient interpretation of a verb.</p></article>
+<article class="slide" id="ch45-t09-s02"><h2>Target the record you actually created</h2><p class="claim">Use the returned identifier in the target URL. Send the complete representation required by the service through Put. Check the output status and accepted body before copying a result into an Optix variable.</p><pre><code>apiUrl: https://api.restful-api.dev/objects/&lt;returned-id&gt;
+contentType: application/json
+requestBody:
+{"name":"Training tank","data":{"targetLevelPercent":75}}</code></pre><figure data-scene="3x1">
+  <ul data-actors>
+    <li data-id="var" data-at="1,1" data-shape="node" data-value="70">Optix variable <em>TargetLevel</em></li>
+    <li data-id="put" data-at="2,1" data-shape="code" data-value="apiUrl + id">Put <em>REST API Client</em></li>
+    <li data-id="svc" data-at="3,1" data-shape="server" data-value="level 70">Owned record <em>mock service</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="var" data-to="put">Set after checks</li>
+    <li data-from="put" data-to="svc">PUT</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow put">apiUrl ends with the id returned by the earlier Post, so Put targets the record you created, not a guessed one.</li>
+    <li data-act="flow put svc complete body; set svc level 75">Put sends the complete representation: the same name and data, with targetLevelPercent now 75.</li>
+    <li data-act="flow svc put code + response; set put success; ok put">Put returns code and response. The status reports success and the body shows the accepted record.</li>
+    <li data-act="flow put var 75; set var 75; ok var">Only then does a following Set action copy the accepted value into the Optix variable.</li>
+  </ol>
+  <figcaption>If the record can change between read and update, use the service's concurrency checks.</figcaption>
+</figure>
+    <p class="takeaway">Use a mock response or an owned disposable record; never overwrite an arbitrary public or production ID.</p></article>
+</section>
+<section data-topic="ch45-t10" data-title="API keys and bearer tokens" data-kind="concept" data-objective="Distinguish credential mechanisms without assuming who they identify." data-sources="t3-rest-methods">
+<article class="slide" id="ch45-t10-s01"><h2>A credential's meaning comes from its issuer</h2><p class="claim">An API key often identifies a calling application or project. A bearer token grants access to whoever possesses it and may represent a user or a service. Neither is safe to expose just because it is a string.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="iss" data-at="1,1" data-shape="shield">Issuer <em>defines meaning</em></li>
+    <li data-id="cli" data-at="2,1" data-shape="client" data-value="--">Optix client</li>
+    <li data-id="svc" data-at="3,1" data-shape="server">Service <em>validates</em></li>
+    <li data-id="copy" data-at="2,2" data-shape="user" data-hidden>Anyone with a copy</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="iss" data-to="cli">issues</li>
+    <li data-from="cli" data-to="svc">HTTPS</li>
+    <li data-from="copy" data-to="svc">same token</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow iss cli token; set cli read, 1 h">The issuer decides what a credential means: who it represents, its scope and its lifetime. This bearer token allows reads for one hour.</li>
+    <li data-act="flow cli svc token; ok svc">The client sends it over HTTPS. The service validates it and authorizes only operations inside its scope.</li>
+    <li data-act="show copy; flow copy svc token; fail copy">A bearer token works for whoever presents it. A copy leaked into a log or a shared URL is accepted just the same.</li>
+    <li data-act="set copy expired; cut copy svc; flow copy svc old token; clear copy; warn copy; set cli renewed">A short lifetime limits the damage: after expiry the leaked copy is rejected, while the client renews its token as planned.</li>
+  </ol>
+  <figcaption>An API key often identifies an application or project; a UserAgent string is not a credential.</figcaption>
+</figure><p class="takeaway">Use HTTPS, least privilege and an explicit renewal/rotation plan.</p></article>
+</section>
+<section data-topic="ch45-t11" data-title="Optix as a custom REST service" data-kind="concept" data-objective="Identify the lab-only boundary of the sample server." data-sources="t3-rest-sample">
+<article class="slide" id="ch45-t11-s01"><h2>A server sample is not a production service</h2><p class="claim">The REST/WEB/WebSocket sample demonstrates hosting endpoints in Optix. Its README explicitly warns that it lacks URL sanitization, authentication and TLS. It is intended for lab/development use, not direct production exposure.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="cl" data-at="1,1" data-shape="client">REST API Client <em>outbound</em></li>
+    <li data-id="ext" data-at="3,1" data-shape="cloud">External service</li>
+    <li data-id="lab" data-at="1,2" data-shape="browser">Lab browser</li>
+    <li data-id="srv" data-at="2,2" data-shape="server" data-value="lab only">Sample server <em>inside Optix</em></li>
+    <li data-id="net" data-at="3,2" data-shape="network">Untrusted network</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="cl" data-to="ext">calls out</li>
+    <li data-from="lab" data-to="srv">lab LAN</li>
+    <li data-from="net" data-to="srv" data-hidden>exposed</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow cl ext GET; flow ext cl response; ok cl">The REST API Client library calls another service. Optix is the client; the other system owns the endpoint.</li>
+    <li data-act="flow lab srv GET /status; glow srv">The REST/WEB/WebSocket sample reverses the roles: custom endpoint code inside Optix accepts incoming requests, here from a lab browser.</li>
+    <li data-act="set srv no auth, no TLS; warn srv">Its README lists what is missing: URL sanitization, authentication and TLS. Requests are neither authenticated nor encrypted.</li>
+    <li data-act="set srv new port; link net srv; flow net srv request; fail srv">Changing the listening port adds none of those controls. Reachable from an untrusted network, the sample accepts unauthenticated, unencrypted traffic.</li>
+    <li data-act="cut net srv; flow net srv request; set srv lab only; clear srv; warn srv">Keep the sample off untrusted networks. A production endpoint requires a separately engineered and reviewed design.</li>
+  </ol>
+  <figcaption>Client calls and hosted endpoints carry different security responsibilities.</figcaption>
+</figure><p class="takeaway">Do not expose the sample to an untrusted network.</p></article>
+</section>
+<section data-topic="ch45-t12" data-title="Reliable REST integration boundaries" data-kind="concept" data-objective="Design observable bounded operations and deliberate retry semantics." data-sources="t3-http t3-rest-methods t3-tasks">
+<article class="slide" id="ch45-t12-s01"><h2>Plan the unsuccessful conversation</h2><p class="claim">Network loss, rejected credentials, malformed responses and server errors are normal integration outcomes. Bound the wait, validate both status and content, and decide which operations are safe to retry.</p><figure data-scene="3x1">
+  <ul data-actors>
+    <li data-id="hmi" data-at="1,1" data-shape="screen" data-value="--">HMI status</li>
+    <li data-id="cli" data-at="2,1" data-shape="client" data-value="timeout 10 s">Optix client</li>
+    <li data-id="svc" data-at="3,1" data-shape="server">Service</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="hmi" data-to="cli">outcome</li>
+    <li data-from="cli" data-to="svc">HTTPS</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow cli svc GET; flow svc cli 200 + valid JSON; flow cli hmi success; set hmi confirmed success; ok hmi">Confirmed success: status 200 and a body that matches the expected schema.</li>
+    <li data-act="flow cli svc GET; flow svc cli 401; flow cli hmi failure; set hmi auth rejected; fail hmi">Confirmed failure: 401 means the credential was rejected. Repeating the same request will not fix it.</li>
+    <li data-act="flow cli svc GET; flow svc cli 200 + bad JSON; flow cli hmi failure; set hmi schema error; fail hmi">Server errors such as 500 are failures. So is a 200 response whose body breaks the expected schema.</li>
+    <li data-act="cut cli svc; flow cli svc POST; set cli timed out; warn cli; flow cli hmi unknown; set hmi uncertain; warn hmi">A POST meets a network loss and the timeout ends the wait. The service may already have accepted the write: the outcome is uncertain.</li>
+    <li data-act="link cli svc; set cli verify first; clear cli; glow cli">Recover by operation: retry a read within a bounded limit; verify an uncertain write before any retry.</li>
+  </ol>
+  <figcaption>Cancellation or timeout does not reverse a write the service already accepted.</figcaption>
+</figure><p class="takeaway">The HMI must distinguish confirmed success, confirmed failure and an uncertain remote outcome.</p></article>
+</section>

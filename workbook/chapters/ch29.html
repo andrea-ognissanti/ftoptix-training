@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>29 Recipes | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch29" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1"><b>T1</b> Essentials</a><a href="../index.html#tier-2" aria-current="true"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-2">T2 Developer</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">29</span> Recipes</h1><span class="context-pill"><span>Data context</span>Data storage</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch29-t01-s01" data-topic-link="ch29-t01" title="Current recipes: structure, versions, and metadata"><span class="topic-index">01</span><span class="topic-title">Current recipes: structure, versions, and metadata</span></a></li><li><a href="#ch29-t02-s01" data-topic-link="ch29-t02" title="Current recipe values, archive, and target flow"><span class="topic-index">02</span><span class="topic-title">Current recipe values, archive, and target flow</span></a></li><li><a href="#ch29-t03-s01" data-topic-link="ch29-t03" title="Configure a current recipe schema and metadata"><span class="topic-index">03</span><span class="topic-title">Configure a current recipe schema and metadata</span></a></li><li><a href="#ch29-t04-s01" data-topic-link="ch29-t04" title="Current recipe editor, creation, and refactoring"><span class="topic-index">04</span><span class="topic-title">Current recipe editor, creation, and refactoring</span></a></li><li><a href="#ch29-t05-s01" data-topic-link="ch29-t05" title="Recipe UI rows and metadata editing"><span class="topic-index">05</span><span class="topic-title">Recipe UI rows and metadata editing</span></a></li><li><a href="#ch29-t06-s01" data-topic-link="ch29-t06" title="Recipe lifecycle, concurrency, and design-time automation"><span class="topic-index">06</span><span class="topic-title">Recipe lifecycle, concurrency, and design-time automation</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch09.html" target="_blank" rel="noopener"><span class="chapter-number">09</span> Work with reusable objects<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch11.html" target="_blank" rel="noopener"><span class="chapter-number">11</span> Events<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch22.html" target="_blank" rel="noopener"><span class="chapter-number">22</span> DataStores<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch29-t01-s01" data-topic-id="ch29-t01" data-topic-title="Current recipes: structure, versions, and metadata" data-kind="concept">
+    <h2>Current recipes preserve more of the equipment structure</h2>
+    <p class="claim">Current recipes use a row-based model with objects, structured ingredients, versions, metadata, and concurrent editing support. They avoid the legacy one-column-per-ingredient constraint. “Unlimited parameters” means no equivalent fixed schema cap in the documented feature, not infinite memory or instant transfers. Large recipes still create database work and need performance testing.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="recipe" data-at="1,1" data-shape="doc" data-value="BatchA v3">Recipe <em>name + version</em></li>
+    <li data-id="tank" data-at="2,1" data-shape="folder" data-value="--">Tank1 <em>object</em></li>
+    <li data-id="db" data-at="3,1" data-shape="db" data-value="--">Database <em>archive</em></li>
+    <li data-id="meta" data-at="1,2" data-shape="tag" data-value="Status Draft">Metadata <em>author, status</em></li>
+    <li data-id="pump" data-at="2,2" data-shape="motor" data-value="--">Pump1 <em>object</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="recipe" data-to="tank"></li>
+    <li data-from="recipe" data-to="pump"></li>
+    <li data-from="recipe" data-to="meta"></li>
+    <li data-from="tank" data-to="db"></li>
+    <li data-from="pump" data-to="db"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow recipe tank Fill 75 %; set tank Fill 75 %; flow recipe pump Speed 1450; set pump Speed 1450">Recipe BatchA, version 3, groups its ingredients by equipment: Tank1 and Pump1 keep their own parameters and context.</li>
+    <li data-act="flow tank db rows; flow pump db rows; set db row-based">The archive is row-based instead of one column per ingredient, so the legacy column cap does not apply.</li>
+    <li data-act="set db thousands of rows; warn db">No fixed cap is not free: a recipe with thousands of parameters still means many database operations. Test the latency.</li>
+    <li data-act="set meta Status Approved; flow meta recipe; glow meta">Metadata adds traceability, for example author, version or Status = Approved. The field records a decision; it enforces nothing by itself.</li>
+  </ol>
+  <figcaption>Illustrative values. Structured fields need a compatible schema and target structure.</figcaption>
+</figure>
+    <p class="takeaway">A status called Approved has meaning only when the workflow enforces it.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes.html" target="_blank" rel="noopener">Recipes: current and legacy feature comparison</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes/recipex-schemas/rexipex_metadata.html" target="_blank" rel="noopener">Current recipes guidelines, metadata, and limitations</a></li></ul></details><article class="slide" id="ch29-t02-s01" data-topic-id="ch29-t02" data-topic-title="Current recipe values, archive, and target flow" data-kind="concept">
+    <h2>A stored recipe describes a proposed machine configuration</h2>
+    <p class="claim">The schema defines ingredients; each recipe stores their values and related metadata in a supported embedded or ODBC archive. Values can be entered manually or read from a target. Editing a recipe or its description does not automatically change the controller. Applying it is a distinct operation that needs validation, authorization, and confirmation of the intended target.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="arch" data-at="1,1" data-shape="db" data-value="--">Archive <em>embedded or ODBC</em></li>
+    <li data-id="ed" data-at="2,1" data-shape="doc" data-value="--">Recipe editor <em>BatchA</em></li>
+    <li data-id="plc" data-at="3,1" data-shape="device" data-value="55 °C">Controller <em>temp target</em></li>
+    <li data-id="op" data-at="2,2" data-shape="user">Operator</li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="arch" data-to="ed">save</li>
+    <li data-from="ed" data-to="plc">read / apply</li>
+    <li data-from="op" data-to="ed">enters</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow plc ed read; set ed 55 °C">Reading from the target copies the controller&#x27;s current 55 °C into the editor. A transitional value would be copied too.</li>
+    <li data-act="flow op ed 60 °C, Trial; set ed 60 °C, Trial">The operator enters 60 °C instead and gives the recipe the description Trial.</li>
+    <li data-act="flow ed arch save; set arch BatchA Trial; glow plc">Saving stores the values and metadata in the archive. The controller still runs 55 °C.</li>
+    <li data-act="set ed 60 °C, Released; flow ed arch save; set arch BatchA Released; glow plc">The description changes from Trial to Released and is saved. No controller tag changes.</li>
+    <li data-act="flow ed plc apply; set plc 60 °C; ok plc">Applying is a separate operation. After validation, authorization and confirmation of the target, 60 °C reaches the controller.</li>
+  </ol>
+  <figcaption>Illustrative values. A database save is not a machine transaction.</figcaption>
+</figure>
+    <p class="takeaway">Show both the selected recipe identity and the active machine state.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes/recipex-schemas.html" target="_blank" rel="noopener">Current recipe schemas</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes/recipesx-editor.html" target="_blank" rel="noopener">Current recipes editor</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes.html" target="_blank" rel="noopener">Recipes: current and legacy feature comparison</a></li></ul></details><article class="slide" id="ch29-t03-s01" data-topic-id="ch29-t03" data-topic-title="Configure a current recipe schema and metadata" data-kind="practice">
+    <h2>Group settings by the equipment they describe</h2>
+    <p class="claim">TargetNode defines the subtree available to the schema. Items group equipment or variables; DataItems identify individual parameters or structured fields. Select only the intended configuration, review the schema preview, and Apply the design-time change. Add metadata such as author and review status separately from the controller ingredients.</p>
+    <ol><li>Select Tank as an Item and FillTarget as a DataItem.</li><li>Add a recipe-status field that is not a PLC setpoint.</li><li>Compare preview and applied schema before creating a test recipe.</li></ol>
+    <p class="takeaway">Equipment values and recipe metadata have different destinations.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes/recipex-schemas.html" target="_blank" rel="noopener">Current recipe schemas</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes/recipex-schemas/rexipex_metadata.html" target="_blank" rel="noopener">Current recipes guidelines, metadata, and limitations</a></li></ul></details><article class="slide" id="ch29-t04-s01" data-topic-id="ch29-t04" data-topic-title="Current recipe editor, creation, and refactoring" data-kind="practice">
+    <h2>Create from target captures settings, not approval</h2>
+    <p class="claim">The supplied Recipes Editor lists recipes and opens their parameters for review. Create a new recipe from intended defaults or create one from current target values. Neither source guarantees a good production recipe. When the schema changes, refactoring and import/export must preserve the intended mapping, so back up data and test old and new recipe versions.</p>
+    <ol><li>Assign the current schema to the matching library widget.</li><li>Create from target and compare every selected parameter.</li><li>Change a copied schema, review the refactor result, and test file interchange.</li></ol>
+    <p class="takeaway">Never treat a successful import or refactor as an approval decision.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes/recipesx-editor.html" target="_blank" rel="noopener">Current recipes editor</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes/recipex-schemas/rexipex_metadata.html" target="_blank" rel="noopener">Current recipes guidelines, metadata, and limitations</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes.html" target="_blank" rel="noopener">Recipes: current and legacy feature comparison</a></li></ul></details><article class="slide" id="ch29-t05-s01" data-topic-id="ch29-t05" data-topic-title="Recipe UI rows and metadata editing" data-kind="concept">
+    <h2>Choose controls that understand the recipe data</h2>
+    <p class="claim">ListView can present recipe Items with suitable row templates, including custom ListViewRow layouts. Structured recipes need more than a generic numeric field. Current guidance says recipe parameters represented in ListView are read-only. Use the supported editor or recipe operations for changes, and bind ordinary metadata controls to the correct recipe context rather than an unrelated global variable.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="arch" data-at="1,1" data-shape="db" data-value="Status Draft">Recipe archive <em>Tank1 Item</em></li>
+    <li data-id="row" data-at="2,1" data-shape="screen">ListViewRow <em>template</em></li>
+    <li data-id="lv" data-at="3,1" data-shape="screen" data-value="--">ListView</li>
+    <li data-id="ed" data-at="1,2" data-shape="gear">Recipe editor <em>save operation</em></li>
+    <li data-id="btn" data-at="2,2" data-shape="code">SetVariableValue <em>button</em></li>
+    <li data-id="var" data-at="3,2" data-shape="node" data-value="--">Screen variable <em>unrelated</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="arch" data-to="row">Item</li>
+    <li data-from="row" data-to="lv">row</li>
+    <li data-from="ed" data-to="arch">save</li>
+    <li data-from="btn" data-to="var"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow arch row Tank1 Item; flow row lv Fill, Temp; set lv Fill 75, Temp 60">A ListView shows each recipe Item through a ListViewRow template, so Tank1&#x27;s fill and temperature stay together in context.</li>
+    <li data-act="set lv read-only; warn lv">Recipe parameters shown in the ListView are read-only. A displayed cell is not the editing path.</li>
+    <li data-act="flow btn var Approved; set var Approved; warn var; glow arch">A button runs SetVariableValue on an unrelated screen variable. Only that variable changes; the archive still says Draft.</li>
+    <li data-act="flow ed arch Approved; set arch Status Approved; ok arch">The supported recipe editor or recipe operations change the recipe and save it. Reload to confirm what was stored.</li>
+  </ol>
+  <figcaption>A display binding and a persistence operation are not the same thing.</figcaption>
+</figure>
+    <p class="takeaway">Verify what an edit changes and when that change is saved.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes/recipex-schemas/rexipex_metadata.html" target="_blank" rel="noopener">Current recipes guidelines, metadata, and limitations</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes/recipex-schemas.html" target="_blank" rel="noopener">Current recipe schemas</a></li></ul></details><article class="slide" id="ch29-t06-s01" data-topic-id="ch29-t06" data-topic-title="Recipe lifecycle, concurrency, and design-time automation" data-kind="concept">
+    <h2>Concurrent editing still needs a release policy</h2>
+    <p class="claim">Current recipes support multiple editing sessions, but the application still needs rules for versions, review status, and applying values. Expanded recipe methods support lifecycle operations, and Optix 1.8 adds design-time schema APIs. Automated schema creation is engineering work, not runtime permission to change equipment. Test concurrency, database refactoring, and target validation before release.</p>
+    <figure data-scene="4x2">
+  <ul data-actors="">
+    <li data-id="a" data-at="1,1" data-shape="user">Editor A <em>session 1</em></li>
+    <li data-id="rec" data-at="2,1" data-shape="doc" data-value="v3 Released">Recipe BatchA</li>
+    <li data-id="gate" data-at="3,1" data-shape="shield" data-value="--">Release rules <em>your application</em></li>
+    <li data-id="plc" data-at="4,1" data-shape="device" data-value="v3">Controller <em>Tank line</em></li>
+    <li data-id="b" data-at="1,2" data-shape="user">Editor B <em>session 2</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="a" data-to="rec"></li>
+    <li data-from="b" data-to="rec"></li>
+    <li data-from="rec" data-to="gate"></li>
+    <li data-from="gate" data-to="plc">apply</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow a rec edit; flow b rec edit; set rec v4: two drafts; warn rec">Editors A and B change BatchA in separate sessions. The module supports this; your rules decide which change becomes version 4.</li>
+    <li data-act="set rec v4 Review; clear rec">Following the site policy, one change becomes version 4 with the status Review.</li>
+    <li data-act="flow rec gate v4 Review; set gate blocked; fail gate">The release rules check status and user. Version 4 is still in review, so it cannot be selected for use.</li>
+    <li data-act="set rec v4 Approved; flow rec gate v4 Approved; set gate passed; clear gate; ok gate">An authorized user approves version 4, and the rules let it through.</li>
+    <li data-act="flow gate plc v4; set plc v4 applied; ok plc">Before applying, check ranges, units, target structure and machine permissives. Afterwards, read back the result.</li>
+  </ol>
+  <figcaption>Illustrative workflow. Concurrency support does not replace process governance.</figcaption>
+</figure>
+    <p class="takeaway">Validate the recipe and the receiving machine before applying.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes.html" target="_blank" rel="noopener">Recipes: current and legacy feature comparison</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes/recipex-schemas/rexipex_metadata.html" target="_blank" rel="noopener">Current recipes guidelines, metadata, and limitations</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/system-features.html" target="_blank" rel="noopener">FactoryTalk Optix system features</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch30.html" hidden>Next chapter: 30 Reports<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">29</span> Recipes</p><ul class="prereq-list"><li><a href="ch09.html" target="_blank" rel="noopener"><span class="chapter-number">09</span> Work with reusable objects<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch11.html" target="_blank" rel="noopener"><span class="chapter-number">11</span> Events<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch22.html" target="_blank" rel="noopener"><span class="chapter-number">22</span> DataStores<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

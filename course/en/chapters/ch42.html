@@ -1,0 +1,511 @@
+<section data-topic="ch42-t01" data-title=".NET, C# and the target framework" data-kind="concept" data-objective="Separate the programming language, runtime and compatibility contract." data-sources="t3-netlogic t3-overview">
+<article class="slide" id="ch42-t01-s01"><h2>C# is the language; .NET runs the program</h2><p class="claim">Think of C# as the instructions and .NET as the machinery that executes them. A library must fit the framework used by your Optix release, not merely compile on your engineering laptop.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="src" data-at="1,1" data-shape="code">C# source <em>NetLogic class</em></li>
+    <li data-id="build" data-at="2,1" data-shape="gear">Build <em>NetSolution project</em></li>
+    <li data-id="target" data-at="3,1" data-shape="device">Runtime target <em>e.g. Ubuntu</em></li>
+    <li data-id="pkg" data-at="2,2" data-shape="package">NuGet package <em>AnyCPU</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="src" data-to="build">compile</li>
+    <li data-from="pkg" data-to="build">package reference</li>
+    <li data-from="build" data-to="target">deploy</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow src">C# source describes data and behaviour, for example a tank level check. The language says nothing about where the result can run.</li>
+    <li data-act="flow src build; set build TargetFramework">The generated NetSolution project compiles the source for one specific framework, recorded as its TargetFramework.</li>
+    <li data-act="flow pkg build; set build build succeeded; ok build">An AnyCPU NuGet package is added. It compiles on the engineering laptop, and the build succeeds.</li>
+    <li data-act="flow build target; set target cannot run it; fail target">The package also contains a Windows-only native component. AnyCPU does not change that, so the Ubuntu target cannot run it.</li>
+  </ol>
+  <figcaption>Illustrative package and target; the same check applies to every dependency.</figcaption>
+</figure><p class="takeaway">Check the generated project and installation requirements before adding a package.</p></article>
+<article class="slide" id="ch42-t01-s02"><h2>Read a small piece of C# before reading a NetLogic</h2><p class="claim">A variable holds a typed value. A method is a named action that can receive arguments. A class groups data and methods into a behavior. Read the expression on the right of an assignment before updating the value on its left.</p><pre><code>double level = 42.5;
+bool needsFill = level &lt; 50;</code></pre><figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="plc" data-at="1,1" data-shape="device" data-value="42.5">Controller <em>Tank1.Level</em></li>
+    <li data-id="lvl" data-at="2,1" data-shape="tag" data-value="42.5">level <em>double</em></li>
+    <li data-id="cmp" data-at="3,1" data-shape="gear">level &lt; 50 <em>comparison</em></li>
+    <li data-id="nf" data-at="4,1" data-shape="tag">needsFill <em>bool</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="plc" data-to="lvl" data-hidden></li>
+    <li data-from="lvl" data-to="cmp"></li>
+    <li data-from="cmp" data-to="nf"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow lvl">double level = 42.5 stores a number with a fractional part in a local C# variable.</li>
+    <li data-act="flow lvl cmp 42.5; flow cmp nf true; set nf true; ok nf">The right side is evaluated first: 42.5 &lt; 50 is true, and the assignment stores true in needsFill.</li>
+    <li data-act="set lvl 80; warn nf">A later statement assigns 80 to level. The comparison is not evaluated again, so needsFill still holds true.</li>
+    <li data-act="cut lvl plc; flow lvl plc 80; glow plc">level is a plain C# value, not an Optix variable node. The 80 never reaches the controller.</li>
+  </ol>
+  <figcaption>Illustrative values. Each statement runs once, when execution reaches it.</figcaption>
+</figure>
+    <p class="takeaway">This plain C# value is not an Optix variable node. Changing it does not automatically write to a controller.</p></article>
+</section>
+<section data-topic="ch42-t02" data-title="What a NetLogic adds" data-kind="concept" data-objective="Choose design-time or runtime code for the problem being solved." data-sources="t3-netlogic">
+<article class="slide" id="ch42-t02-s01"><h2>Extend Optix where configuration stops</h2><p class="claim">NetLogic attaches C# behavior to an Optix node. Design-time logic helps the engineer build a project. Runtime logic becomes part of the running application. Start with native configuration; add code for a clear gap.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="csv" data-at="1,1" data-shape="table">Alarm list <em>spreadsheet</em></li>
+    <li data-id="dt" data-at="2,1" data-shape="code">Design-time NetLogic <em>Studio</em></li>
+    <li data-id="alarms" data-at="3,1" data-shape="alarm">Alarms <em>in the project</em></li>
+    <li data-id="batch" data-at="1,2" data-shape="event">Batch result <em>from the line</em></li>
+    <li data-id="rt" data-at="2,2" data-shape="code">Runtime NetLogic <em>running app</em></li>
+    <li data-id="report" data-at="3,2" data-shape="doc">Batch report</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="csv" data-to="dt">import</li>
+    <li data-from="dt" data-to="alarms">creates</li>
+    <li data-from="batch" data-to="rt">event</li>
+    <li data-from="rt" data-to="report">writes</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow dt rt">Both are C# classes behind a NetLogic node. What differs is when they run: in Studio, or in the running application.</li>
+    <li data-act="flow csv dt 120 rows; flow dt alarms 120 alarms; set alarms 120 created; ok alarms">Design time: the engineer invokes the generator once in Studio. It reads 120 rows and creates 120 consistent alarms in the project.</li>
+    <li data-act="dim csv dt">Its work is done: the alarms are now part of the project. Opening a screen at runtime does not run the generator again.</li>
+    <li data-act="flow batch rt batch 17; flow rt report; set report saved; ok report">Runtime: when a batch completes, the Runtime NetLogic processes its result while the application is operating.</li>
+  </ol>
+  <figcaption>Illustrative counts. Same language, two lifetimes: once in Studio, or whenever Runtime needs it.</figcaption>
+</figure><p class="takeaway">Choose the execution context before opening the code editor.</p></article>
+</section>
+<section data-topic="ch42-t03" data-title="Calling a design-time method" data-kind="practice" data-objective="Explain how an exported method becomes a Studio action." data-sources="t3-overview">
+<article class="slide" id="ch42-t03-s01"><h2>An exported method is an explicit action</h2><p class="claim">A design-time NetLogic does not run simply because its source exists. An engineer invokes an exported method in Studio. The method changes the engineering project, so review its effects before deployment.</p><pre><code>[ExportMethod]
+public void Multiply(double a, double b, out double result)
+{
+    result = a * b;
+}</code></pre><p class="takeaway">Use public void methods; return callable results through out parameters.</p></article>
+</section>
+<section data-topic="ch42-t04" data-title="Creating variables without rebuilding the project" data-kind="concept" data-objective="Describe safe model construction with Optix factories." data-sources="t3-create t3-variables">
+<article class="slide" id="ch42-t04-s01"><h2>Build a small subtree, then attach it</h2><p class="claim">An Optix variable is a node in an information model, not just a C# number. Use the model factories to create nodes. Assemble related children in a container before adding that container to the project.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="fac" data-at="1,1" data-shape="gear">InformationModel <em>factories</em></li>
+    <li data-id="box" data-at="2,1" data-shape="folder" data-hidden>Motors <em>new folder</em></li>
+    <li data-id="dest" data-at="3,1" data-shape="folder">Model <em>project folder</em></li>
+    <li data-id="spd" data-at="2,2" data-shape="tag" data-hidden>Speed <em>UInt16 variable</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="fac" data-to="box">Make&lt;Folder&gt;</li>
+    <li data-from="fac" data-to="spd">MakeVariable</li>
+    <li data-from="spd" data-to="box" data-hidden>Add</li>
+    <li data-from="box" data-to="dest" data-hidden>Add</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set dest exists; ok dest">Find the destination first: Project.Current.Get&lt;Folder&gt; returns the existing Model folder, or null if it is missing.</li>
+    <li data-act="show box; flow fac box; set box detached">InformationModel.Make&lt;Folder&gt; creates the Motors folder. It exists, but it is not attached to the project yet.</li>
+    <li data-act="show spd; flow fac spd; set spd detached">MakeVariable creates Speed, a typed UInt16 node of the information model. It is detached too.</li>
+    <li data-act="link spd box; flow spd box Add; set spd in Motors; set box 1 child">Add attaches Speed to Motors. The subtree is assembled before it touches the project.</li>
+    <li data-act="link box dest; flow box dest Motors; set box in Model; set dest Motors added; ok box spd">A final Add attaches the finished Motors folder to Model. Inspect the project tree to confirm the result.</li>
+  </ol>
+  <figcaption>Illustrative names. Until the final Add, nothing new appears in the project tree.</figcaption>
+</figure><p class="takeaway">Never instantiate IUAVariable with a normal C# constructor.</p></article>
+</section>
+<section data-topic="ch42-t05" data-title="Reading the variable-creation APIs" data-kind="practice" data-objective="Relate each creation API to its effect on the model." data-sources="t3-create t3-variables t3-nodes">
+<article class="slide" id="ch42-t05-s01"><h2>Read the code as changes to a tree</h2><p class="claim">Get locates an existing node. Make creates a new node. Add attaches a child. Delete removes a node. These are different operations: creating a variable does not automatically put it in the Model folder.</p><table><thead><tr><th>Intent</th><th>Optix operation</th></tr></thead><tbody><tr><td>Find a folder</td><td>Get&lt;Folder&gt;</td></tr><tr><td>Create a container/value</td><td>Make&lt;Folder&gt; / MakeVariable</td></tr><tr><td>Attach a child</td><td>Add</td></tr><tr><td>Remove an existing node</td><td>Delete, only when deliberately required</td></tr></tbody></table><p class="takeaway">Before running a generator, predict which nodes will exist afterward.</p></article>
+</section>
+<section data-topic="ch42-t06" data-title="Creating a MotorType and instances" data-kind="concept" data-objective="Distinguish creating a type definition from instantiating it." data-sources="t3-create">
+<article class="slide" id="ch42-t06-s01"><h2>One definition, several independent motors</h2><p class="claim">A type describes the structure: for example Speed and Running. Each instance gets that structure with its own values. Creating instances from the type's NodeId preserves the relationship; copying arbitrary folders does not express the same design.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="type" data-at="2,1" data-shape="type">MotorType <em>Speed, Running</em></li>
+    <li data-id="copy" data-at="3,1" data-shape="folder" data-hidden>Copied folder <em>plain Folder</em></li>
+    <li data-id="m1" data-at="1,2" data-shape="motor" data-hidden>Motor1 <em>instance</em></li>
+    <li data-id="m2" data-at="3,2" data-shape="motor" data-hidden>Motor2 <em>instance</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="type" data-to="m1">NodeId</li>
+    <li data-from="type" data-to="m2">NodeId</li>
+    <li data-from="type" data-to="copy" data-hidden></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow type">MakeObjectType defines MotorType once: a numeric Speed and a Boolean Running, both created with MakeVariable.</li>
+    <li data-act="show m1; flow type m1 NodeId; set m1 Speed 500">MakeObject with motorType.NodeId creates Motor1. It receives Speed and Running; its speed is 500.</li>
+    <li data-act="show m2; flow type m2 NodeId; set m2 Speed 800">A second MakeObject creates Motor2 with the same structure and its own value, 800.</li>
+    <li data-act="set m1 Speed 650; glow m1 m2; ok m1 m2">Motor1 changes to 650 and Motor2 stays at 800: the type shares structure, not live values.</li>
+    <li data-act="show copy; cut type copy; warn copy">A plain folder holding copied Speed and Running variables looks similar, but it has no relationship to MotorType.</li>
+  </ol>
+  <figcaption>Illustrative speeds. The instance relationship comes from the type's NodeId, not from matching names.</figcaption>
+</figure><p class="takeaway">Model the repeating concept before generating its instances.</p></article>
+</section>
+<section data-topic="ch42-t07" data-title="Creating widget instances" data-kind="concept" data-objective="Connect generated graphics to specific model instances." data-sources="t3-create t3-nodes">
+<article class="slide" id="ch42-t07-s01"><h2>A generated widget still needs a data context</h2><p class="claim">Creating a faceplate gives you a graphic. Assigning its alias tells it which motor to display. Placement sets where it appears. Keep these three decisions separate so every generated widget shows the intended instance.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="wt" data-at="1,1" data-shape="type">MotorWidget <em>graphic type</em></li>
+    <li data-id="w1" data-at="2,1" data-shape="screen" data-hidden>Widget 1 <em>generated</em></li>
+    <li data-id="w2" data-at="2,2" data-shape="screen" data-hidden>Widget 2 <em>generated</em></li>
+    <li data-id="m1" data-at="3,1" data-shape="motor">Motor1 <em>model instance</em></li>
+    <li data-id="m2" data-at="3,2" data-shape="motor">Motor2 <em>model instance</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="wt" data-to="w1">NodeId</li>
+    <li data-from="wt" data-to="w2">NodeId</li>
+    <li data-from="w1" data-to="m1" data-hidden>alias</li>
+    <li data-from="w2" data-to="m1" data-hidden>alias</li>
+    <li data-from="w2" data-to="m2" data-hidden>alias</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="show w1 w2; flow wt w1 MakeObject; flow wt w2 MakeObject; set w1 no alias; set w2 no alias">MakeObject creates two widgets from the graphic type's NodeId. Each is only a graphic until its alias names a motor.</li>
+    <li data-act="link w1 m1; set w1 Motor1; link w2 m1; set w2 Motor1">SetAlias binds each widget's motor alias. A copied line binds both widgets to Motor1.</li>
+    <li data-act="glow w1 w2">Placement sets LeftMargin or layout and attaches both widgets to the panel. They appear side by side, at different positions.</li>
+    <li data-act="flow m1 w1 1480 rpm; flow m1 w2 1480 rpm; warn w2">Both widgets display Motor1's data. Counting widgets on screen does not reveal this; checking each alias does.</li>
+    <li data-act="unlink w2 m1; link w2 m2; set w2 Motor2; flow m2 w2 900 rpm; ok w1 w2">Pointing the alias of Widget 2 to Motor2 fixes its data context. Each widget now shows its intended instance.</li>
+  </ol>
+  <figcaption>Illustrative names and speeds. Screen position says nothing about which motor a widget shows.</figcaption>
+</figure><p class="takeaway">Verify the alias, not only the number of widgets on the screen.</p></article>
+</section>
+<section data-topic="ch42-t08" data-title="Parameters on the NetLogic node" data-kind="concept" data-objective="Make script inputs visible and configurable in the model." data-sources="t3-overview t3-log">
+<article class="slide" id="ch42-t08-s01"><h2>Put configuration beside the behavior</h2><p class="claim">Variables beneath the NetLogic node act as configurable inputs. The engineer can adjust a sampling interval or destination without editing the algorithm. LogicObject identifies that NetLogic node; its variables are not ordinary C# fields.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="param" data-at="1,1" data-shape="tag">Interval <em>NetLogic variable</em></li>
+    <li data-id="logic" data-at="2,1" data-shape="code">NetLogic <em>LogicObject</em></li>
+    <li data-id="task" data-at="3,1" data-shape="timer">Sampling <em>behaviour</em></li>
+    <li data-id="user" data-at="1,2" data-shape="user">Engineer <em>in Studio</em></li>
+    <li data-id="log" data-at="2,2" data-shape="doc" data-hidden>Log <em>runtime output</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="user" data-to="param">edits</li>
+    <li data-from="param" data-to="logic">GetVariable</li>
+    <li data-from="logic" data-to="task">uses</li>
+    <li data-from="logic" data-to="log" data-hidden>Log.Error</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow user param 1000 ms; set param 1000 ms">The engineer sets Interval, a variable beneath the NetLogic node, to 1000 ms in Studio. The algorithm is not edited.</li>
+    <li data-act="flow param logic 1000 ms; glow logic">The code reads it through LogicObject.GetVariable and its Value, then checks type and range before using it.</li>
+    <li data-act="flow logic task 1000 ms; set task every 1000 ms; ok task">The value is valid, so the behaviour samples every 1000 ms.</li>
+    <li data-act="flow user param 0 ms; set param 0 ms; flow param logic 0 ms; fail param; set task not started; dim task">The engineer enters 0 ms by mistake. Validation rejects it, and the code does not start sampling with a guessed interval.</li>
+    <li data-act="show log; link logic log; flow logic log Interval = 0; set log Error; fail log">Log.Error, with a category, names the parameter, its value and the failed operation. A recoverable condition would use Log.Warning.</li>
+  </ol>
+  <figcaption>Illustrative values. Never log the value of a credential parameter.</figcaption>
+</figure><p class="takeaway">Report invalid configuration clearly rather than silently guessing a value.</p></article>
+</section>
+<section data-topic="ch42-t09" data-title="Finding and logging a node path" data-kind="practice" data-objective="Use node paths as diagnostic evidence rather than assumptions." data-sources="t3-nodes t3-log">
+<article class="slide" id="ch42-t09-s01"><h2>Check what you found before using it</h2><p class="claim">A path identifies a location in the model. A successful build does not prove that this location exists at runtime. Resolve the node, check the result, and log its actual path when investigating an unexpected object.</p><ul><li>Project.Current anchors navigation at the project.</li><li>Log.Node describes the path of an existing node.</li><li>A missing node needs a diagnostic, not another unchecked dereference.</li></ul><p class="takeaway">A useful log says which node and which operation failed.</p></article>
+</section>
+<section data-topic="ch42-t10" data-title="Rename and remove NetLogic in Studio" data-kind="practice" data-objective="Preserve the relationship between model node and C# class." data-sources="t3-netlogic t3-overview">
+<article class="slide" id="ch42-t10-s01"><h2>Studio owns the node-to-class relationship</h2><p class="claim">The NetLogic node and its generated C# class must agree on their name. Renaming only the source class or deleting only its file can leave the model pointing to code that no longer matches.</p><ul><li>Rename the NetLogic object in Studio.</li><li>Remove it from the project through Studio.</li><li>Use NetSolution to edit implementation, not to bypass model maintenance.</li></ul><p class="takeaway">Change the project structure through the tool that manages that structure.</p></article>
+</section>
+<section data-topic="ch42-t11" data-title="Generic lookup versus explicit cast" data-kind="concept" data-objective="Predict missing-node and wrong-type behavior." data-sources="t3-nodes">
+<article class="slide" id="ch42-t11-s01"><h2>Asking for a type is not proving it exists</h2><p class="claim">A typed lookup can return null when the node is absent or incompatible. An explicit cast can throw when the node exists but has the wrong type. Neither removes the need to handle an invalid path.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="node" data-at="1,1" data-shape="node">Recipes <em>an Object node</em></li>
+    <li data-id="get" data-at="2,1" data-shape="code">Get&lt;Folder&gt; <em>typed lookup</em></li>
+    <li data-id="chk" data-at="3,1" data-shape="shield" data-hidden>Null check <em>logs path, type</em></li>
+    <li data-id="cast" data-at="2,2" data-shape="code">Explicit cast <em>(Folder)</em></li>
+    <li data-id="exc" data-at="3,2" data-shape="alarm" data-hidden>Exception <em>InvalidCast</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="node" data-to="get">Model/Recipes</li>
+    <li data-from="node" data-to="cast">Model/Recipes</li>
+    <li data-from="get" data-to="chk">null</li>
+    <li data-from="cast" data-to="exc">throws</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set node Object; glow node">The path Model/Recipes is spelled correctly and the node exists. It is an Object, not the Folder the code expects.</li>
+    <li data-act="flow node get; set get null; warn get">Get&lt;Folder&gt; asks for a compatible folder. This node is incompatible, so it returns null; a missing node would also return null.</li>
+    <li data-act="show chk; flow get chk null; set chk logged; ok chk">A null check stops before any member access and logs the expected path and type. The failure is clear and contained.</li>
+    <li data-act="flow node cast; set cast throws; fail cast">An explicit cast asserts that the node is a Folder. The node exists with the wrong type, so the cast throws.</li>
+    <li data-act="show exc; flow cast exc InvalidCast; fail exc">Unless it is caught, InvalidCastException ends the operation. Neither approach repairs the model or creates the missing folder.</li>
+  </ol>
+  <figcaption>Illustrative path. Casting a null reference does not create a node either.</figcaption>
+</figure><p class="takeaway">Prefer clear typed lookup and a useful error message over a blind cast.</p></article>
+</section>
+<section data-topic="ch42-t12" data-title="Copy path to node" data-kind="practice" data-objective="Adapt a Studio path to the selected navigation root." data-sources="t3-nodes">
+<article class="slide" id="ch42-t12-s01"><h2>The root changes the meaning of a path</h2><p class="claim">Copy path to node is a good starting point, not a guarantee that the pasted string fits every API. Project.Current already represents the project root, so remove the project-name prefix from the copied path.</p><pre><code>Copied from Studio: MySkid/Model/Tank/Level
+Relative to Project.Current: Model/Tank/Level</code></pre><p class="takeaway">Choose the navigation root first, then write the path relative to it.</p></article>
+</section>
+<section data-topic="ch42-t13" data-title="Libraries and design-time boundaries" data-kind="concept" data-objective="Reject unsupported UI dependencies and distinguish current APIs from old limitations." data-sources="t3-netlogic t3-overview t3-features">
+<article class="slide" id="ch42-t13-s01"><h2>A compatible package is more than a successful install</h2><p class="claim">A NuGet package must fit the target framework, operating system and deployment architecture. Windows desktop UI technologies do not become portable Optix controls. Design-time code also cannot assume that Runtime services are already connected.</p><figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="pkg" data-at="1,1" data-shape="package">NuGet package <em>installed</em></li>
+    <li data-id="fw" data-at="2,1" data-shape="gear">Framework <em>project target</em></li>
+    <li data-id="plat" data-at="3,1" data-shape="device">Platform <em>OS, CPU, native</em></li>
+    <li data-id="phase" data-at="4,1" data-shape="timer">Phase <em>Studio or Runtime</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="pkg" data-to="fw"></li>
+    <li data-from="fw" data-to="plat"></li>
+    <li data-from="plat" data-to="phase"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set pkg installed; glow pkg">A package installs into the NetSolution project and the code compiles. Three checks still decide whether it can work.</li>
+    <li data-act="flow pkg fw; set fw matches; ok fw">Framework: the package must support the target framework of the generated project, not only the .NET installed on the laptop.</li>
+    <li data-act="flow fw plat; set plat matches; ok plat">Platform: native components and CPU architecture must suit the deployed target. Windows desktop UI such as WPF never becomes an Optix control.</li>
+    <li data-act="flow plat phase; set phase design time; warn phase">Phase: code called at design time cannot assume that PLC acquisition or Runtime database connections are active.</li>
+  </ol>
+  <figcaption>Illustrative package; all three checks apply to every dependency.</figcaption>
+</figure><p class="takeaway">Old blanket limitations must be checked against the selected release.</p></article>
+</section>
+<section data-topic="ch42-t14" data-title="Runtime placement and lifetime" data-kind="concept" data-objective="Predict when runtime NetLogic starts and stops from its owner." data-sources="t3-netlogic t3-lifecycle">
+<article class="slide" id="ch42-t14-s01"><h2>The owner gives your behavior its lifetime</h2><p class="claim">A global logic and a page-owned logic do not live for the same period. Runtime creates and removes the behavior with its owning node. Start prepares it; Stop releases what it owns; exported methods respond to explicit calls.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="glob" data-at="1,1" data-shape="code">Global logic <em>NetLogic folder</em></li>
+    <li data-id="rt" data-at="2,1" data-shape="server">Runtime <em>calls Start, Stop</em></li>
+    <li data-id="page" data-at="1,2" data-shape="screen" data-value="closed">Page A <em>owner node</em></li>
+    <li data-id="logic" data-at="2,2" data-shape="code" data-hidden>Page logic <em>NetLogic in Page A</em></li>
+    <li data-id="btn" data-at="3,2" data-shape="event">Button click <em>event</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="rt" data-to="glob">Start</li>
+    <li data-from="rt" data-to="logic">Start / Stop</li>
+    <li data-from="page" data-to="logic">owns</li>
+    <li data-from="btn" data-to="logic">exported method</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow rt glob Start; set glob running; ok glob">Runtime starts and calls Start on the global logic. Its owner is the NetLogic folder, so it lives as long as the application.</li>
+    <li data-act="set page open; show logic; flow rt logic Start; set logic started">The operator opens Page A. Runtime creates its NetLogic and calls Start, which prepares a task and a subscription.</li>
+    <li data-act="flow btn logic call; set logic method ran">While Page A is open, a button event calls an exported method. The method runs only when it is called.</li>
+    <li data-act="set page closed; flow rt logic Stop; set logic stopped; dim page logic btn">The operator leaves Page A. Runtime calls Stop, which disposes the task and removes the subscription; the logic is removed with its owner.</li>
+    <li data-act="clear page logic btn; set page open; flow rt logic Start; set logic new instance">Reopening Page A creates a new instance, and Runtime calls Start again. Code never calls Start itself to restart work.</li>
+  </ol>
+  <figcaption>Illustrative pages. The global logic keeps running through every page change.</figcaption>
+</figure><p class="takeaway">Place behavior near the object whose lifetime it should follow.</p></article>
+</section>
+<section data-topic="ch42-t15" data-title="Global and session scope" data-kind="concept" data-objective="Distinguish UI type definitions from live session instances." data-sources="t3-netlogic t3-nodes">
+<article class="slide" id="ch42-t15-s01"><h2>Two operators do not share one screen instance</h2><p class="claim">The UI tree in the project defines what to create. Each presentation session gets its own live interface. Global model data can be shared, while an operator's selected motor belongs to that session.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="sa" data-at="1,1" data-shape="screen" data-hidden>Session A <em>Alice</em></li>
+    <li data-id="ui" data-at="2,1" data-shape="type">UI tree <em>definition</em></li>
+    <li data-id="sb" data-at="3,1" data-shape="screen" data-hidden>Session B <em>Bob</em></li>
+    <li data-id="model" data-at="2,2" data-shape="node" data-value="1480 rpm">Global model <em>Motor1.Speed</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="ui" data-to="sa">creates</li>
+    <li data-from="ui" data-to="sb">creates</li>
+    <li data-from="model" data-to="sa">shared</li>
+    <li data-from="model" data-to="sb">shared</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow ui">The UI tree in the project is a definition. It describes what to create; no operator looks at it directly.</li>
+    <li data-act="show sa sb; flow ui sa; flow ui sb">Alice and Bob each open a presentation session. Each session creates its own live interface from the same definition.</li>
+    <li data-act="flow model sa 1480 rpm; flow model sb 1480 rpm; ok model">Both interfaces read Motor1.Speed from the global model. Shared process data shows the same 1480 rpm on both screens.</li>
+    <li data-act="set sa Motor1 selected; set sb Motor2 selected; glow sa sb">Alice selects Motor1 and Bob selects Motor2. Each selection belongs to its own session and does not change the other screen.</li>
+  </ol>
+  <figcaption>Illustrative values. A global link cannot unambiguously mean one session's selected widget.</figcaption>
+</figure><p class="takeaway">Store shared process state globally and operator context in the session.</p></article>
+</section>
+<section data-topic="ch42-t16" data-title="Owner versus Project.Current" data-kind="concept" data-objective="Select the correct navigation root for live UI objects." data-sources="t3-nodes t3-netlogic">
+<article class="slide" id="ch42-t16-s01"><h2>Navigate from the object you mean</h2><p class="claim">For a live label beside a page-owned NetLogic, navigate from Owner. For a shared Model variable, navigate from Project.Current. A path into a UI type is not a shortcut to every operator's runtime label.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="proj" data-at="2,1" data-shape="folder">Project.Current <em>project root</em></li>
+    <li data-id="model" data-at="3,1" data-shape="node">Tank1.Level <em>Model variable</em></li>
+    <li data-id="logic" data-at="1,2" data-shape="code">NetLogic <em>inside Panel1</em></li>
+    <li data-id="owner" data-at="2,2" data-shape="screen">Owner <em>live Panel1</em></li>
+    <li data-id="label" data-at="3,2" data-shape="screen">Label <em>this session</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="logic" data-to="proj"></li>
+    <li data-from="proj" data-to="model">Model/Tank1/Level</li>
+    <li data-from="logic" data-to="owner">Owner</li>
+    <li data-from="owner" data-to="label">Get&lt;Label&gt;</li>
+    <li data-from="proj" data-to="label" data-hidden>UI path</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow logic owner; glow owner">Owner is the node that contains this NetLogic: the live Panel1 instance in this operator's session.</li>
+    <li data-act="flow owner label 42 %; set label 42 %; ok label">Owner.Get&lt;Label&gt; finds the label beside it, so the write changes the screen this operator is looking at.</li>
+    <li data-act="flow logic proj; flow proj model read; ok model">For shared data, Project.Current starts at the project root and reaches Model/Tank1/Level, the same node for every session.</li>
+    <li data-act="cut proj label; flow proj label UI/Panel1; warn proj">A path from Project.Current into the UI reaches the Panel1 definition, not this operator's live label. It compiles, yet targets the wrong object.</li>
+  </ol>
+  <figcaption>Illustrative names. Correct names in the wrong scope still select the wrong object.</figcaption>
+</figure><p class="takeaway">When the wrong operator's interface changes, inspect scope before spelling.</p></article>
+</section>
+<section data-topic="ch42-t17" data-title="Reading and writing values" data-kind="practice" data-objective="Separate node references from their typed values." data-sources="t3-nodes t3-variables">
+<article class="slide" id="ch42-t17-s01"><h2>A variable node contains a value</h2><p class="claim">GetVariable finds the node; Value reads or writes its data. To add two model values, resolve both inputs and the destination, validate them, convert compatible numeric types, then write the result.</p><ul><li>Missing nodes and incompatible types are different failures.</li><li>A computed sum is a snapshot, not automatically a continuous binding.</li><li>Use a converter instead when configuration already expresses the calculation.</li></ul><p class="takeaway">Do not confuse holding a node reference with subscribing to its changes.</p></article>
+</section>
+<section data-topic="ch42-t18" data-title="Subscribing to VariableChange" data-kind="concept" data-objective="Pair event registration with cleanup and use the event value." data-sources="t3-variables t3-lifecycle">
+<article class="slide" id="ch42-t18-s01"><h2>Every subscription needs an owner and an end</h2><p class="claim">A value-change event lets logic react when data changes instead of repeatedly checking it. Register the handler while the owner is active, use the new value supplied by the event, and unregister the same handler during cleanup.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="var" data-at="1,1" data-shape="node" data-value="42">Tank1.Level <em>Model variable</em></li>
+    <li data-id="h1" data-at="2,1" data-shape="code">Handler <em>page visit 1</em></li>
+    <li data-id="log" data-at="3,1" data-shape="doc" data-value="0 entries">Log</li>
+    <li data-id="h2" data-at="2,2" data-shape="code" data-hidden>Handler <em>page visit 2</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="var" data-to="h1" data-hidden>VariableChange</li>
+    <li data-from="var" data-to="h2" data-hidden>VariableChange</li>
+    <li data-from="h1" data-to="log"></li>
+    <li data-from="h2" data-to="log"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="link var h1; glow h1">Page visit 1: Start subscribes the handler to the VariableChange event of Tank1.Level, once.</li>
+    <li data-act="set var 47; flow var h1 NewValue 47; flow h1 log; set log 1 entry">Level changes to 47. The event delivers VariableChangeEventArgs, and the handler uses its NewValue instead of polling.</li>
+    <li data-act="show h2; link var h2; warn h1">Visit 1 ends, but Stop never unsubscribed, so the old handler stays registered. Visit 2's Start adds a second one.</li>
+    <li data-act="set var 48; flow var h1 48; flow var h2 48; flow h1 log; flow h2 log; set log 3 entries; fail log">One change to 48 now writes two more entries. Filtering duplicate messages would hide the leak, not fix it.</li>
+    <li data-act="unlink var h1; unlink h1 log; dim h1; clear log; ok h2">Fix: Stop removes the same handler from the same variable. After every visit, exactly one handler remains registered.</li>
+  </ol>
+  <figcaption>Illustrative values. Without removal, an old handler keeps firing after its NetLogic stops.</figcaption>
+</figure><p class="takeaway">An event subscription is a resource, not just a line of initialization.</p></article>
+</section>
+<section data-topic="ch42-t19" data-title="Keeping a controller variable in use" data-kind="concept" data-objective="Explain why an unobserved PLC tag may need explicit synchronization." data-sources="t3-tags t3-netlogic">
+<article class="slide" id="ch42-t19-s01"><h2>Do not depend on a visible page to refresh your data</h2><p class="claim">Drivers can optimize updates around active consumers. Background logic may need a PLC value even when no screen displays it. An explicit synchronizer makes that demand intentional rather than accidental.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="plc" data-at="1,1" data-shape="device" data-value="42">Controller <em>Modbus register</em></li>
+    <li data-id="tag" data-at="2,1" data-shape="tag" data-value="42">Level <em>driver tag</em></li>
+    <li data-id="page" data-at="3,1" data-shape="screen">Page <em>displays Level</em></li>
+    <li data-id="sync" data-at="2,2" data-shape="gear" data-hidden>Synchronizer <em>Add(Level)</em></li>
+    <li data-id="logic" data-at="3,2" data-shape="code">Background logic <em>global</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="plc" data-to="tag">driver</li>
+    <li data-from="tag" data-to="page">displayed</li>
+    <li data-from="tag" data-to="logic">reads</li>
+    <li data-from="sync" data-to="tag" data-hidden>Add</li>
+    <li data-from="logic" data-to="sync" data-hidden>creates</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow plc tag 42; flow tag page 42; ok page">While a page displays Level, it is an active consumer, so the driver keeps the tag updated from the controller.</li>
+    <li data-act="dim page; set plc 57; warn tag; flow tag logic 42; warn logic">The page closes. With no other consumer, the driver stops updating Level: the controller holds 57, but the background logic still reads 42.</li>
+    <li data-act="show sync; link logic sync; link sync tag; flow logic sync create; flow sync tag Add">The background logic creates one RemoteVariableSynchronizer and adds Level. This registers demand for the tag without any page.</li>
+    <li data-act="flow plc tag 57; set tag 57; flow tag logic 57; ok tag logic">The driver updates Level again. The background logic reads 57, although no screen displays it.</li>
+    <li data-act="flow logic sync Dispose; unlink sync tag; dim sync logic; clear tag">When the background logic stops, its Stop disposes the synchronizer, and the extra demand on the controller ends.</li>
+  </ol>
+  <figcaption>Illustrative values. Create the synchronizer once, not every time a value is needed.</figcaption>
+</figure><p class="takeaway">Synchronize only the variables the background operation actually needs.</p></article>
+</section>
+<section data-topic="ch42-t20" data-title="Optix asynchronous tasks" data-kind="concept" data-objective="Choose a task type without accessing nodes from unmanaged execution contexts." data-sources="t3-tasks t3-lifecycle">
+<article class="slide" id="ch42-t20-s01"><h2>Choose the task by when the work should happen</h2><p class="claim">PeriodicTask repeats work. DelayedTask defers one action. LongRunningTask handles lengthy work. These Optix-owned tasks support model access; native async/await is for work that does not touch project nodes.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="per" data-at="1,1" data-shape="timer">PeriodicTask <em>repeats</em></li>
+    <li data-id="del" data-at="2,1" data-shape="timer">DelayedTask <em>runs once, later</em></li>
+    <li data-id="long" data-at="3,1" data-shape="gear">LongRunningTask <em>own thread</em></li>
+    <li data-id="native" data-at="1,2" data-shape="code">async / await <em>native .NET</em></li>
+    <li data-id="model" data-at="2,2" data-shape="node">Model nodes <em>project</em></li>
+    <li data-id="file" data-at="3,2" data-shape="doc">Batch file <em>large</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="per" data-to="model">sample</li>
+    <li data-from="del" data-to="model">clear</li>
+    <li data-from="long" data-to="model">results</li>
+    <li data-from="native" data-to="model" data-hidden></li>
+    <li data-from="file" data-to="long">read</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow per model sample; set per every 1000 ms; ok per">PeriodicTask repeats a callback: here it samples a diagnostic into the model about every 1000 ms.</li>
+    <li data-act="flow del model clear; set del after 5 s; ok del">DelayedTask runs one action once, after a delay: here it clears a transient message after 5 s.</li>
+    <li data-act="flow file long; flow long model results; set long done; ok long">LongRunningTask processes a large file on its own thread, so Start returns quickly and initialization is not blocked.</li>
+    <li data-act="cut native model; flow native model; warn native">The three Optix tasks may access project nodes. Native async/await must not; keep it for isolated I/O or computation.</li>
+  </ol>
+  <figcaption>Illustrative intervals. A task interval is not a hard real-time guarantee.</figcaption>
+</figure><p class="takeaway">Every task you create must have a deliberate cancellation and disposal path.</p></article>
+<article class="slide" id="ch42-t20-s02"><h2>Pair creation with cleanup</h2><p class="claim">A periodic task belongs to the NetLogic that created it. Stopping the page must stop its recurring work too. The callback must remain short and must not assume a perfectly regular controller scan.</p><pre><code>private PeriodicTask sampleTask;
+
+public override void Start()
+{
+    sampleTask = new PeriodicTask(Sample, 1000, LogicObject);
+    sampleTask.Start();
+}
+
+public override void Stop()
+{
+    sampleTask?.Dispose();
+}</code></pre><figure data-scene="2x2">
+  <ul data-actors>
+    <li data-id="page" data-at="1,1" data-shape="screen">Page <em>owner</em></li>
+    <li data-id="logic" data-at="2,1" data-shape="code">NetLogic <em>Start / Stop</em></li>
+    <li data-id="task" data-at="2,2" data-shape="timer">sampleTask <em>PeriodicTask</em></li>
+    <li data-id="sample" data-at="1,2" data-shape="gear">Sample <em>short callback</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="page" data-to="logic"></li>
+    <li data-from="logic" data-to="task"></li>
+    <li data-from="task" data-to="sample">1000 ms</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set page open; flow page logic Start; flow logic task new, Start; set task running">Opening the page calls Start: it creates sampleTask with a 1000 ms interval and LogicObject as owner, then starts it.</li>
+    <li data-act="flow task sample; set sample run 1; flow task sample; set sample run 2">About every 1000 ms the task calls Sample. The callback stays short and does not assume a regular controller scan.</li>
+    <li data-act="set page closed; flow page logic Stop; flow logic task Dispose; set task disposed; dim task sample">Leaving the page calls Stop. sampleTask?.Dispose() ends the recurring work together with the NetLogic that created it.</li>
+  </ol>
+  <figcaption>The field keeps the task reachable, so Stop can dispose what Start created.</figcaption>
+</figure>
+    <p class="takeaway">Illustrative lifecycle fragment: provide a short Sample method in the generated NetLogic template.</p></article>
+</section>
+<section data-topic="ch42-t21" data-title="Database operations from NetLogic" data-kind="concept" data-objective="Choose Store/Table operations and interpret query results safely." data-sources="t3-database">
+<article class="slide" id="ch42-t21-s01"><h2>A query returns a result, not a guaranteed row</h2><p class="claim">Use a Store to query the configured database and a Table to insert compatible values. A query provides column information and a result set. Check the shape and types before reading a cell; an empty result can be valid.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="store" data-at="1,1" data-shape="db">Store <em>configured database</em></li>
+    <li data-id="logic" data-at="2,1" data-shape="code">NetLogic <em>Store.Query</em></li>
+    <li data-id="model" data-at="3,1" data-shape="node">BatchTotal <em>Model variable</em></li>
+    <li data-id="log" data-at="2,2" data-shape="doc">Log <em>diagnostics</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="store" data-to="logic"></li>
+    <li data-from="logic" data-to="model"></li>
+    <li data-from="logic" data-to="log"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow logic store SELECT; glow store">The NetLogic calls Store.Query with a SELECT that asks only for the needed columns and time range.</li>
+    <li data-act="flow store logic header + 3 rows; set logic 3 rows">The store returns a header with column names and a result set, here three rows.</li>
+    <li data-act="flow logic model 1240; set model 1240; ok model">The columns and types match and a row exists, so the code reads the cell and updates the intended model variable.</li>
+    <li data-act="flow logic store SELECT; flow store logic 0 rows; set logic 0 rows; clear model; flow logic log no data; set log no data">The next range returns zero rows. That is a valid answer: the code reports no data instead of reading a row that does not exist.</li>
+    <li data-act="cut store logic; flow logic store SELECT; fail store; set logic exception; flow logic log query failed; set log query failed; fail log">A lost connection is a different outcome: the query throws instead of returning rows, and the code reports an unavailable database.</li>
+  </ol>
+  <figcaption>Illustrative query and values. Keep slow queries out of page-start methods.</figcaption>
+</figure><p class="takeaway">Treat connection failures and empty results as different outcomes.</p></article>
+</section>
+<section data-topic="ch42-t22" data-title="Learning from library scripts" data-kind="practice" data-objective="Adapt examples after understanding their assumptions and lifetime." data-sources="t3-netlogic t3-overview">
+<article class="slide" id="ch42-t22-s01"><h2>Read the assumptions before reusing the script</h2><p class="claim">A library script is a worked example, not a promise that every project has the same nodes, packages or credentials. Trace inputs, outputs, side effects and cleanup before adapting it.</p><ul><li>ClockLogic illustrates runtime behavior.</li><li>Alarm and translation import/export illustrate engineering automation.</li><li>MQTT push and FTP examples introduce external dependencies.</li></ul><p class="takeaway">Moving a design-time script to runtime requires a lifecycle review, not just a new folder.</p></article>
+</section>
+<section data-topic="ch42-t23" data-title="Reliable lifecycle and shared state" data-kind="concept" data-objective="Avoid blocking initialization and unsafe handoffs between pages." data-sources="t3-lifecycle t3-tasks">
+<article class="slide" id="ch42-t23-s01"><h2>The next page can start before the previous one finishes stopping</h2><p class="claim">Keep Start short and make cleanup explicit. Do not assume that navigating away has already released every shared resource. Two page lifetimes can overlap during a transition.</p><figure data-scene="3x1">
+  <ul data-actors>
+    <li data-id="a" data-at="1,1" data-shape="code">Page A logic <em>NetLogic</em></li>
+    <li data-id="list" data-at="2,1" data-shape="table">Shared list <em>C# state</em></li>
+    <li data-id="b" data-at="3,1" data-shape="code" data-hidden>Page B logic <em>NetLogic</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="a" data-to="list">writes</li>
+    <li data-from="b" data-to="list" data-hidden>writes</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set a running; flow a list add; set list owner: A">Page A's NetLogic runs a task that adds samples to a shared C# list. Page A owns the list.</li>
+    <li data-act="show b; link b list; set b started; set a stopping; flow b list add; warn list">The operator opens Page B. B's Start can run before A's Stop has finished, so both pages write to the list.</li>
+    <li data-act="flow a list add; flow b list add; set list 2 writers; fail list">Optix tasks are safe for model access, but that does not make a C# List safe for two concurrent writers.</li>
+    <li data-act="set a stopped; dim a; unlink a list; set list owner: B; ok list b">Coordinate the handoff: A's Stop disposes its task and releases the list; B writes only after A signals release, or under a lock.</li>
+  </ol>
+  <figcaption>Illustrative pages. Keep Start short: Runtime logs a warning when Start takes longer than 2000 ms.</figcaption>
+</figure><p class="takeaway">Lifecycle ownership is more reliable than assumptions about callback timing.</p></article>
+</section>
+<section data-topic="ch42-t24" data-title="Design-time APIs in 1.8" data-kind="practice" data-objective="Identify engineering APIs without assuming runtime services are available." data-sources="t3-features t3-netlogic">
+<article class="slide" id="ch42-t24-s01"><h2>Automate engineering with release-supported APIs</h2><p class="claim">Optix 1.8 adds design-time capabilities such as browsing/importing RA EtherNet/IP tags and creating or changing recipe schemas. This does not mean every driver or Runtime service is available to every design-time script.</p><ul><li>Confirm driver, importer and API support for the installed release.</li><li>Inspect generated nodes before using them.</li><li>Review the project diff and test before deployment.</li></ul><p class="takeaway">A generator earns trust through predictable, reviewable project changes.</p></article>
+</section>
+<section data-topic="ch42-t25" data-title="External libraries and file exchange" data-kind="concept" data-objective="Design file and network operations for portability, failure and cleanup." data-sources="t3-netlogic t3-tasks">
+<article class="slide" id="ch42-t25-s01"><h2>The file exists on a device, not in the idea of a project</h2><p class="claim">A path valid on the engineering PC may be wrong on the deployed target. Distinguish project resources, application storage and removable media. External packages and transfer services also bring platform, credential and transport requirements.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="logic" data-at="1,1" data-shape="code">Export logic <em>Runtime NetLogic</em></li>
+    <li data-id="store" data-at="2,1" data-shape="folder">App storage <em>on the target</em></li>
+    <li data-id="server" data-at="3,1" data-shape="server">FTP server <em>remote site</em></li>
+    <li data-id="pc" data-at="1,2" data-shape="folder">C:\Exports <em>engineering PC</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="logic" data-to="pc" data-hidden></li>
+    <li data-from="logic" data-to="store">write</li>
+    <li data-from="store" data-to="server">upload</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="cut logic pc; flow logic pc batch.csv; fail pc">The code uses C:\Exports, a path copied from the engineering PC. That folder does not exist on the deployed target, so the write fails.</li>
+    <li data-act="flow logic store batch.csv; set store batch.csv; ok store">Locate: write to a storage location that exists on the target, such as the application's own storage, chosen deliberately.</li>
+    <li data-act="cut store server; flow store server batch.csv; set server timeout; warn server">Transfer: the network drops during the upload. A bounded timeout ends the attempt and reports it, instead of blocking forever.</li>
+    <li data-act="link store server; flow store server batch.csv; set server received; ok server">A retry under a defined policy succeeds. Finish: check the result, then release the file, the connection and the task.</li>
+  </ol>
+  <figcaption>Illustrative paths. Plain FTP does not encrypt data or credentials in transit.</figcaption>
+</figure><p class="takeaway">Plan the failure path before scheduling periodic file exchange.</p></article>
+</section>
+<section data-topic="ch42-t26" data-title="Edge App Broker boundaries" data-kind="concept" data-objective="Distinguish an installed application integration from scripting and messaging." data-sources="t3-edge t3-netlogic">
+<article class="slide" id="ch42-t26-s01"><h2>Expose the model an application needs, not the whole plant</h2><p class="claim">An Edge application integration is a different extension point from a NetLogic method, MQTT publisher or custom REST endpoint. Define the selected model and confirm that the required application, connector and entitlement are available.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="model" data-at="1,1" data-shape="node">Optix model <em>Line1 equipment</em></li>
+    <li data-id="broker" data-at="2,1" data-shape="broker">Edge App Broker <em>boundary</em></li>
+    <li data-id="app" data-at="3,1" data-shape="package">Edge app <em>e.g. OEE</em></li>
+    <li data-id="rest" data-at="1,2" data-shape="folder">Other plant data <em>not selected</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="model" data-to="broker">selected data</li>
+    <li data-from="broker" data-to="app">agreed interface</li>
+    <li data-from="rest" data-to="broker" data-hidden></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set model selected; glow model">Select the equipment data the application needs, for example Line1 counts and states, instead of the whole plant model.</li>
+    <li data-act="flow model broker Line1 data; glow broker">The Edge App Broker exposes that selection through the agreed interface.</li>
+    <li data-act="cut rest broker; flow rest broker; dim rest">Data that was not selected stays outside the boundary.</li>
+    <li data-act="set app to confirm; warn app">Before relying on the integration, confirm that the application, its connector and the entitlement exist on this installation.</li>
+    <li data-act="set app confirmed; ok app; flow broker app Line1 data">Once confirmed, the installed application uses the selected data for its supported analysis or workflow.</li>
+  </ol>
+  <figcaption>Illustrative names. A NetLogic method, MQTT publisher or REST endpoint is a separate extension point.</figcaption>
+</figure><p class="takeaway">An integration's name is not evidence that its application is installed or licensed.</p></article>
+</section>

@@ -1,0 +1,144 @@
+<section data-topic="ch34-t01" data-title="Domain authentication and project authorization" data-kind="concept" data-objective="Explain external identity validation, user/group mapping, and its authorization boundary." data-sources="t2-auth t2-auth-properties t2-auth-mode t2-app-notes t2-group-sample">
+  <article class="slide" id="ch34-t01-s01">
+    <h2>The directory knows the person; the project defines access</h2>
+    <p class="claim">Active Directory or LDAP can validate an operator's identity outside the project. Optix creates or maps a corresponding model user and maps relevant group membership. The project still determines what that identity may do through its access design. A domain login is not a blanket permission to change every tank setting or sign every batch release.</p>
+    <figure data-scene="4x2">
+  <ul data-actors>
+    <li data-id="user" data-at="1,1" data-shape="user" data-value="--">Operator <em>domain account</em></li>
+    <li data-id="dir" data-at="2,1" data-shape="server">Directory <em>AD or LDAP</em></li>
+    <li data-id="muser" data-at="3,1" data-shape="node" data-value="--">Model user <em>Optix</em></li>
+    <li data-id="view" data-at="4,1" data-shape="screen">Tank1 screen</li>
+    <li data-id="rel" data-at="4,2" data-shape="doc">Batch release</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="user" data-to="dir">login</li>
+    <li data-from="dir" data-to="muser">mapping</li>
+    <li data-from="muser" data-to="view"></li>
+    <li data-from="muser" data-to="rel"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow user dir login; ok dir; set user signed in">The operator signs in. The directory validates the identity under its own authentication policy.</li>
+    <li data-act="flow dir muser Operators; set muser Operators; glow muser">Optix creates or maps a corresponding model user and maps the configured matching group, here Operators.</li>
+    <li data-act="flow muser view open; ok view">The project's access design allows the Operators group to open the Tank1 screen.</li>
+    <li data-act="flow muser rel sign; fail rel">The same identity tries to sign a batch release. The project denies it: that operation is not in the role mapped to Operators.</li>
+  </ol>
+  <figcaption>Illustrative group and screens. Authentication supplies identity; authorization uses it.</figcaption>
+</figure>
+    <p class="takeaway">Test group mapping and denied operations after a successful login.</p>
+  </article>
+  <article class="slide" id="ch34-t01-s02">
+    <h2>Directory outages need a tested access policy</h2>
+    <p class="claim">Do not assume external authentication always works offline, or that a local model user means its domain password is cached. Current 1.8 application notes describe a specific offline AD exception for the domain user who started runtime, while group retrieval is unavailable. Design and test outage behavior for the actual platform and authentication mode.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="ad" data-at="1,1" data-shape="server" data-value="online">Active Directory</li>
+    <li data-id="rt" data-at="2,1" data-shape="lock">Optix login <em>runtime</em></li>
+    <li data-id="a" data-at="3,1" data-shape="user" data-value="--">User A <em>started runtime</em></li>
+    <li data-id="b" data-at="3,2" data-shape="user" data-value="--">User B <em>domain user</em></li>
+    <li data-id="proc" data-at="1,2" data-shape="doc" data-hidden>Recovery procedure <em>approved</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="ad" data-to="rt">groups</li>
+    <li data-from="rt" data-to="a"></li>
+    <li data-from="rt" data-to="b"></li>
+    <li data-from="proc" data-to="rt" data-hidden></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow b rt login; flow rt ad check; flow ad rt Operators; ok b; set b Operators">Normal operation: Optix login passes the credentials to Active Directory, which validates the user and returns group membership.</li>
+    <li data-act="cut ad rt; set ad offline; fail ad; clear b; set b --">The directory becomes unreachable. Test three cases separately: a new login, an existing session, and group-dependent access.</li>
+    <li data-act="flow b rt login; flow rt ad check; fail b; set b refused">User B attempts a new login. A local model user does not mean the domain password is cached, and the login is refused.</li>
+    <li data-act="flow a rt login; set a no groups; warn a">User A started runtime and can log on under the documented 1.8 exception. Group retrieval is unavailable, so group-dependent access is missing.</li>
+    <li data-act="show proc; link proc rt; flow proc rt procedure; glow proc">Recovery follows an approved, tested procedure. It must not weaken normal authentication for the time when the directory returns.</li>
+  </ol>
+  <figcaption>The 1.8 notes describe this exception for AD only; verify outage behavior for your platform and mode.</figcaption>
+</figure>
+    <p class="takeaway">A documented exception is not a general offline-login guarantee.</p>
+  </article>
+</section>
+<section data-topic="ch34-t02" data-title="Current external authentication: platform, TLS, and OAuth" data-kind="concept" data-objective="Select a supported external-authentication mode and validate protected identity exchange." data-sources="t2-auth t2-auth-mode t2-auth-properties t2-auth-ad t2-auth-oauth">
+  <article class="slide" id="ch34-t02-s01">
+    <h2>Match the authentication method to the deployed platform</h2>
+    <p class="claim">Authentication support differs across Windows, Ubuntu, and embedded devices. Current help supports LDAP and explicitly describes LDAPS using an <code>ldaps://</code> server address, correcting older “no LDAPS” guidance. Configure the full server name and CA trust, and verify DNS and time synchronization. Do not resolve certificate failures by turning protected authentication into an unvalidated connection.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="rt" data-at="1,1" data-shape="device" data-value="--">Optix runtime <em>Ubuntu 22</em></li>
+    <li data-id="dir" data-at="3,1" data-shape="server">LDAP server <em>ldaps:// address</em></li>
+    <li data-id="ca" data-at="1,2" data-shape="cert" data-value="--">CA certificate <em>trust file</em></li>
+    <li data-id="dns" data-at="2,2" data-shape="network">DNS <em>full server name</em></li>
+    <li data-id="clk" data-at="3,2" data-shape="timer">Clock <em>time sync</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="rt" data-to="dir">LDAPS</li>
+    <li data-from="rt" data-to="dns"></li>
+    <li data-from="ca" data-to="rt"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set rt LDAP supported; glow rt">Start from the release's platform matrix. On Ubuntu 22 the runtime supports Model, LDAP and OAuth authentication, not AD.</li>
+    <li data-act="flow rt dns full name; flow dns rt address; ok dns">The server address uses the full server name, and DNS must resolve it to the intended directory server.</li>
+    <li data-act="flow rt dir ldaps://; flow dir rt certificate; flow ca rt CA; set ca correct CA; ok ca clk">The runtime validates the server's certificate chain against the configured CA. The synchronized clock decides whether the certificate is currently valid.</li>
+    <li data-act="set ca wrong CA file; fail ca; cut rt dir; warn rt">With the wrong CA file the chain fails and the connection stops. Fix the trust; do not switch to an unvalidated connection.</li>
+    <li data-act="set ca correct CA; clear ca rt; ok ca; link rt dir; flow rt dir login; ok dir; set rt login ok">With the correct CA the LDAPS login succeeds. Then verify the user identity and the mapped permissions.</li>
+  </ol>
+  <figcaption>Protocol support does not remove the DNS, trust and time prerequisites.</figcaption>
+</figure>
+    <p class="takeaway">Use current LDAP/LDAPS guidance, not a historical limitation.</p>
+  </article>
+  <article class="slide" id="ch34-t02-s02">
+    <h2>OAuth login validates a token, then applies project access</h2>
+    <p class="claim">Optix documents OAuth 2.0 Authorization Code flow with PKCE and a JWKS endpoint. PKCE binds the login exchange; JWKS supplies public keys used to validate signed tokens. Configure issuer, audience, endpoints, and user/group claims deliberately. Web UI login and logout use popups, so browser behavior is part of commissioning.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="br" data-at="1,1" data-shape="browser">Login popup <em>Web UI</em></li>
+    <li data-id="idp" data-at="2,1" data-shape="cloud">Identity provider</li>
+    <li data-id="jwks" data-at="3,1" data-shape="key">JWKS endpoint <em>public keys</em></li>
+    <li data-id="rt" data-at="2,2" data-shape="server" data-value="--">Optix runtime <em>token check</em></li>
+    <li data-id="acc" data-at="3,2" data-shape="lock" data-value="--">Project access</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="br" data-to="idp"></li>
+    <li data-from="br" data-to="rt"></li>
+    <li data-from="idp" data-to="rt"></li>
+    <li data-from="jwks" data-to="rt"></li>
+    <li data-from="rt" data-to="acc"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow br idp sign-in; glow idp">The Web UI opens a popup. The user signs in at the identity provider under its password policy, not the Optix Model-user policy.</li>
+    <li data-act="flow idp br code; flow br rt code; set rt code">The identity provider returns a one-time authorization code, which reaches the Optix runtime through the browser.</li>
+    <li data-act="flow rt idp code + verifier; flow idp rt signed token; set rt signed token">The runtime exchanges the code plus its PKCE verifier for a signed token. PKCE binds this exchange to the login that started it.</li>
+    <li data-act="flow jwks rt public key; ok jwks rt; set rt token valid">A public key from the JWKS endpoint validates the token signature. The runtime also checks the configured issuer and audience.</li>
+    <li data-act="flow rt acc Operators; set acc Operators; glow acc">The configured user and group claims map the identity to Optix groups. The project's access design then decides what the user may do.</li>
+  </ol>
+  <figcaption>Login and logout use popups, so browser behavior is part of commissioning.</figcaption>
+</figure>
+    <p class="takeaway">A valid token must still map to appropriate application permissions.</p>
+  </article>
+</section>
+<section data-topic="ch34-t03" data-title="ThinManager authentication pass-through boundary" data-kind="concept" data-objective="Explain identity pass-through without assuming automatic authorization or universal version support." data-sources="t2-features t2-auth t2-curriculum-overview">
+  <article class="slide" id="ch34-t03-s01">
+    <h2>Pass-through avoids another prompt, not another access decision</h2>
+    <p class="claim">Optix 1.8 introduces ThinManager authentication pass-through for Optix running in a ThinManager container. The operator's authenticated identity can reach the application without repeated sign-in prompts. The project still needs an intentional access mapping. Verify the required ThinManager extension and supported versions before relying on this behavior in a deployment.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="user" data-at="1,1" data-shape="user" data-value="--">Operator</li>
+    <li data-id="tm" data-at="2,1" data-shape="server">ThinManager <em>authenticates</em></li>
+    <li data-id="optix" data-at="3,1" data-shape="screen" data-value="--">Optix runtime <em>in TM container</em></li>
+    <li data-id="ops" data-at="2,2" data-shape="screen">Tank1 screen</li>
+    <li data-id="rel" data-at="3,2" data-shape="doc">Batch release</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="user" data-to="tm">sign-in</li>
+    <li data-from="tm" data-to="optix">pass-through</li>
+    <li data-from="optix" data-to="ops"></li>
+    <li data-from="optix" data-to="rel"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow user tm sign-in; ok tm; set user signed in">The operator signs in once on the ThinManager-managed terminal. ThinManager authenticates the identity.</li>
+    <li data-act="flow tm optix identity; set optix Operator; glow optix">Pass-through transfers that identity to Optix running in the ThinManager container. No second login prompt appears.</li>
+    <li data-act="flow optix ops open; ok ops">The project maps the user through its access design. This operator may open the Tank1 screen.</li>
+    <li data-act="flow optix rel sign; fail rel">Signing a batch release is not in this operator's mapping, so it is denied. Fewer prompts did not widen permissions.</li>
+  </ol>
+  <figcaption>Needs Optix 1.8, the ThinManager extension and supported versions; verify them first.</figcaption>
+</figure>
+    <p class="takeaway">Validate identity and authorization independently of container entitlement.</p>
+  </article>
+</section>

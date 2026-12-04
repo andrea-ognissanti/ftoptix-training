@@ -1,0 +1,70 @@
+<section data-slide="ch27-t01-s01">
+  <h3>Demonstrate</h3><p>Select Emulator and use only safe test data. Explain the typical %localappdata%\Rockwell Automation\FactoryTalk Optix\Emulator location and its runtime project copy. Inspect output and license/token consumption diagnostics without treating them as purchasing approval. Manage target devices documents the emulator's two-hour stop and that it does not require the update service.</p>
+  <h3>Ask</h3><p>Does a valid development-machine license remove the emulator timeout? Current help says no. Exporting for a real test target is a separate workflow.</p>
+  <h3>Watch for</h3><p>Hardware interfaces, OS permissions, fonts, network latency, and target performance still require target tests. No emulator execution was performed in preparing these notes.</p>
+</section>
+<section data-slide="ch27-t02-s01">
+  <h3>Teach</h3><p>Describe Runtime Tools, UpdateServer/application update service, runtime execution, and entitlement management separately. OptixPanel supplies a managed appliance environment; an iPC requires the supported installation and startup configuration. Current deployment FAQ says the runtime updates during deployment and upgraded applications cannot be downgraded.</p>
+  <h3>Ask</h3><p>Does installing an older UpdateServer on a Windows iPC downgrade an upgraded project? No. Tool installation flexibility is not backward project compatibility.</p>
+  <h3>Watch for</h3><p>The CSV's automatic UpdateServer upgrade and iPC downgrade statements are target/version-dependent historical guidance. Verify firmware and Runtime Tools compatibility before changing either; do not promise the same maintenance path on panels and PCs. Retain the original project and an approved recovery package.</p>
+</section>
+<section data-slide="ch27-t03-s01">
+  <h3>Teach</h3><p>The Windows service starts at device startup without a desktop user login. NativePresentationEngine is not supported in this mode. WebPresentationEngine is appropriate for remote UI, but is unnecessary for a headless data gateway. The cited source recommends Studio/Runtime Tools deployment to establish privileges correctly.</p>
+  <h3>Ask</h3><p>Why might PDF output work interactively but fail in service mode? The service identity, permissions, and path context may differ. Test the actual execution identity.</p>
+  <h3>Technical detail</h3><p>The documented service deployment directory is C:\ProgramData\Rockwell Automation\FactoryTalk Optix\FTOptixRuntimeService. Changing between normal application and service modes requires reinstalling Runtime Tools with the appropriate option, not adding a UI checkbox at runtime.</p>
+</section>
+<section data-slide="ch27-t04-s01">
+  <h3>Demonstrate</h3><p>Inspect Name, IP address, username, and destination path in the target configuration. On an appliance, use the authorized System Manager credentials; on a Windows target, use an account with the documented required folder rights. Confirm the active target/path immediately before the Play/Run action.</p>
+  <h3>Ask</h3><p>What if the named “Training Panel” points to a production IP? The friendly label does not protect the machine. Verify address and device identity through the site record before transfer.</p>
+  <h3>Watch for</h3><p>The deployment source warns that deploying another application stops and removes the existing one. Preserve data and get operational authorization; do not use a live skid for a convenience demonstration.</p>
+</section>
+<section data-slide="ch27-t05-s01">
+  <h3>Demonstrate</h3><p>Walk through the Hub organization and FactoryTalk Remote Access domain to the approved device. Check the remote-access runtime/client configuration and establish the supported VPN connection. Distinguish transferring a project from screen mirroring or opening a remote desktop.</p>
+  <h3>Ask</h3><p>Does remote desktop visibility authorize a download? No. Remote reachability, deployment credentials, and the site's change approval are independent prerequisites.</p>
+  <h3>Watch for</h3><p>Current deployment help is the operational source. Network quality can interrupt transfers, and the engineer must have a safe recovery/contact plan before affecting an unmanned device.</p>
+</section>
+<section data-slide="ch27-t06-s01">
+  <h3>Teach</h3><p>Supported target/update-service workflows launch the application after download. A manually transferred application needs explicit launch or startup configuration. On Windows, a shell:startup shortcut belongs to an interactive user's startup workflow and is not equivalent to a service running without login.</p>
+  <h3>Ask</h3><p>Why test a restart when the HMI already runs after deployment? Startup dependencies, account context, retained state, and controller readiness can differ from a warm download.</p>
+  <h3>Watch for</h3><p>Do not leave both service and interactive startup methods configured accidentally. Verify the intended application, its startup user, and its safe initial equipment state on the actual target.</p>
+</section>
+<section data-slide="ch27-t07-s01">
+  <h3>Teach</h3><p>Use a test runtime containing a batch record, a retentive counter, and a runtime-created user. Explain Update versus Replace using the documented application-file boundary. Different project names can be treated as different applications, so renaming a project for an “update” can unexpectedly cause replacement.</p>
+  <h3>Ask</h3><p>Does Update eliminate the need for a backup? No. Schema changes, application logic, and mistakes can still affect retained data. Retaining files is not proof that an upgraded application interprets them correctly.</p>
+  <h3>Watch for</h3><p>Replacement can destroy unrecoverable application files. Test migrations on copies and preserve a restorable archive before deployment to the same or a replacement device.</p>
+</section>
+<section data-slide="ch27-t07-s02">
+  <h3>Teach</h3><p>Explain the historical hardware-based protection of deployed YAML as a device-binding concept, not general encryption of all project content. The current Project obfuscation page governs supported packaging behavior. Source inclusion, resources, and NetSolution determine what an authorized upload can recover for engineering.</p>
+  <h3>Ask</h3><p>Can copying protected application files to another panel be assumed to work? No. Device-bound protection and entitlement identity require a supported deployment/recovery route.</p>
+  <h3>Watch for</h3><p>Keep source backups and keys under appropriate access control. Do not equate downloadable source, project-secrets encryption, UI protection, and runtime packaging; they address different assets and threats.</p>
+</section>
+<section data-slide="ch27-t07-s03">
+  <h3>Teach</h3><p>Historical training discusses a binary repository and improved startup or memory. Current Add a target device help gives the precise transfer-option boundary: tags reside in an external repository, nodes load on demand, and the option cannot be used when an OPC UA server exposes the entire model or at least one tag. Low-performance devices may load screens more slowly. Separately, project Runtime optimization has tags enabled by default and dynamic links disabled by default.</p>
+  <h3>Ask</h3><p>Is faster screen opening enough to accept an optimization? No. Dynamic bindings, remote published nodes, methods, startup, and memory behavior must remain correct.</p>
+  <h3>Technical detail</h3><p>Disable dynamic-link optimization for links manipulated at runtime as documented. Transfer optimization, runtime binding optimization, and obfuscation are different options. Record which one changed and compare the same workload before and after.</p>
+</section>
+<section data-slide="ch27-t08-s01">
+  <h3>Demonstrate</h3><p>Review a Windows target's destination path and explain which identity needs write access. Compare an interactive user's folder with a service-accessible application directory. Show the Additional startup arguments field empty in the ordinary workflow; if a documented debugging procedure needs an argument, record it and remove it when no longer needed.</p>
+  <h3>Ask</h3><p>Should arguments always be blank under every circumstance? No. They should be blank by default and changed only for a documented supported reason. The historical absolute wording is too broad.</p>
+  <h3>Watch for</h3><p>A developer's local path or mapped drive is not necessarily present on the target. Current Add a target device help explicitly says the custom Destination Path option is not supported for runtime-as-a-service deployment. Use the documented service location and confirm behavior after restart under the real runtime identity.</p>
+</section>
+<section data-slide="ch27-t09-s01">
+  <h3>Teach</h3><p>Use Export FactoryTalk Optix Application, select the platform, and inspect the output without executing it on production equipment. Current help lists Windows x86 64-bit, Ubuntu 22.04 x86 64-bit, OptixPanel/Embedded Edge Compute, and ThinManager-specific export paths. OptixPanel Standard/Compact support must be checked against actual device firmware and supported import procedure.</p>
+  <h3>Ask</h3><p>Is every exported archive protected by default? No. Options differ, and the help warns about unsecured export locations. Conversely, the CSV's blanket “No encryption” is not accurate for every current panel-package option.</p>
+  <h3>Watch for</h3><p>The current panel workflow offers password, packaging, and source-inclusion choices. Do not confuse export success with a validated target application or entitlement.</p>
+</section>
+<section data-slide="ch27-t10-s01">
+  <h3>Teach</h3><p>Describe the workstation client as the installed browser-based application experience introduced in 1.8. It launches from the desktop but still communicates with WebPresentationEngine. Configure maximum web connections and maximum workstation connections separately, then size the entitlement for the planned concurrent use.</p>
+  <h3>Ask</h3><p>Does installation mean the plant keeps running locally if the server disappears? It does not create an independent runtime. Test connection loss and reconnection.</p>
+  <h3>Technical detail</h3><p>The Web Presentation configuration page explicitly requires HTTPS for network workstation clients and allows HTTP only for local development. Check the client-facing hostname, certificate trust, and server reachability during commissioning.</p>
+</section>
+<section data-slide="ch27-t11-s01">
+  <h3>Teach</h3><p>A controlled CLI workflow records the tool release, approved source revision, build/export result, and target. The consulted CheatSheet CLI page demonstrates export packaging, not blanket proof of every build/deploy flag; use the installed release's supported CLI documentation before scripting. No executable deployment command is supplied here.</p>
+  <h3>Ask</h3><p>What must a recovery exercise restore beyond source? Required application data, credentials/certificates, target settings, and entitlement state through supported procedures.</p>
+  <h3>Watch for</h3><p>FactoryTalk AssetCentre disaster-recovery integration and its product compatibility need release-specific confirmation; the supplied overview is retained only as a curriculum reference. An older source revision is not an in-place downgrade of an already upgraded application. Preserve compatible backups and validate restore/rollback offline first.</p>
+</section>
+<section data-slide="ch27-t12-s01">
+  <h3>Demonstrate</h3><p>Compare the supported desktop-editor local/remote routes with the web-editor remote-only route documented in current help. Check Hub organization rights, FactoryTalk Remote Access device/domain permissions, VPN status, and target account separately. Ask the site contact to confirm device identity before transfer.</p>
+  <h3>Ask</h3><p>If remote desktop opens but deployment fails, where might the boundary be? The update service, target credentials, required ports, or the selected deployment route. Viewing access does not prove deployment access.</p>
+  <h3>Watch for</h3><p>Plan a safe interruption window, verify the resulting application independently, and close unneeded remote sessions. This is a procedure to execute under authorization, not a claim that remote deployment was tested during authoring.</p>
+</section>

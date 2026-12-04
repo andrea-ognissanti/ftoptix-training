@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>48 OPCUA Custom Behavior | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch48" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1"><b>T1</b> Essentials</a><a href="../index.html#tier-2"><b>T2</b> Developer</a><a href="../index.html#tier-3" aria-current="true"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-3">T3 Expert</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">48</span> OPCUA Custom Behavior</h1><span class="context-pill"><span>Data context</span>Data exchange</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch48-t01-s01" data-topic-link="ch48-t01" title="Behavior belongs to an object type"><span class="topic-index">01</span><span class="topic-title">Behavior belongs to an object type</span></a></li><li><a href="#ch48-t02-s01" data-topic-link="ch48-t02" title="Create a custom behavior"><span class="topic-index">02</span><span class="topic-title">Create a custom behavior</span></a></li><li><a href="#ch48-t03-s01" data-topic-link="ch48-t03" title="Calling behavior from UI and OPC UA"><span class="topic-index">03</span><span class="topic-title">Calling behavior from UI and OPC UA</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch42.html" target="_blank" rel="noopener"><span class="chapter-number">42</span> NetLogic<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch47.html" target="_blank" rel="noopener"><span class="chapter-number">47</span> OPCUA NodeSet<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch48-t01-s01" data-topic-id="ch48-t01" data-topic-title="Behavior belongs to an object type" data-kind="concept"><h2>Give a reusable object a meaningful action</h2><p class="claim">An object type can describe both data and callable behavior. Its instances inherit the exposed methods, while each call operates on a particular instance. This keeps a batch operation close to the data it uses.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="type" data-at="2,1" data-shape="type">BatchType <em>masses + CalcYield</em></li>
+    <li data-id="a" data-at="1,2" data-shape="node" data-value="in 100, out 92">Batch A</li>
+    <li data-id="ui" data-at="2,2" data-shape="event">Caller <em>button or client</em></li>
+    <li data-id="b" data-at="3,2" data-shape="node" data-value="in 50, out 45">Batch B</li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="type" data-to="a">instance</li>
+    <li data-from="type" data-to="b">instance</li>
+    <li data-from="ui" data-to="a">call</li>
+    <li data-from="ui" data-to="b">call</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="glow type">BatchType defines data, an input and an output mass, and one exposed method, CalcYield.</li>
+    <li data-act="flow type a CalcYield; flow type b CalcYield; glow a b">Batch A and Batch B are instances. Both inherit CalcYield; each keeps its own property values.</li>
+    <li data-act="flow ui a CalcYield; set a yield 92 %; ok a">A call on Batch A runs the shared code with Node referring to A, so it reads A&#x27;s masses: 92 %.</li>
+    <li data-act="flow ui b CalcYield; set b yield 90 %; ok b">The same call on Batch B reads B&#x27;s masses and gives 90 %. One implementation, two separate instance states.</li>
+  </ol>
+  <figcaption>Shared implementation does not mean shared instance state.</figcaption>
+</figure><p class="takeaway">Expose domain actions, not unrestricted access to implementation details.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet/blob/main/pages/creating-objects.md" target="_blank" rel="noopener">NetLogic CheatSheet: creating objects and custom behaviors</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua.html" target="_blank" rel="noopener">OPC UA components, model exchange and callable methods</a></li></ul></details><article class="slide" id="ch48-t02-s01" data-topic-id="ch48-t02" data-topic-title="Create a custom behavior" data-kind="practice"><h2>Define the model before writing its behavior</h2><p class="claim">Create the object and its properties, convert it to an object type, then add Custom Behavior through Studio. Use the generated class structure to implement methods against the instance represented by Node.</p><ul><li>Keep generated regions intact.</li><li>Use supported exported void methods and out arguments.</li><li>Validate inputs and instance state before applying a change.</li></ul><p class="takeaway">The generated Node context identifies the instance receiving the call.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet/blob/main/pages/creating-objects.md" target="_blank" rel="noopener">NetLogic CheatSheet: creating objects and custom behaviors</a></li></ul></details><article class="slide" id="ch48-t03-s01" data-topic-id="ch48-t03" data-topic-title="Calling behavior from UI and OPC UA" data-kind="concept"><h2>The same method may have more than one caller</h2><p class="claim">A UI event and an authorized OPC UA client can invoke an exposed method. Hiding a button does not remove the method&#x27;s other entry points. The behavior must check its own inputs and enforce the required model/application rules.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="btn" data-at="1,1" data-shape="screen" data-value="visible">Button <em>Events: SetTarget</em></li>
+    <li data-id="m" data-at="2,1" data-shape="code" data-value="--">SetTarget <em>exposed method</em></li>
+    <li data-id="obj" data-at="3,1" data-shape="node" data-value="50 kg">Batch1 <em>Target</em></li>
+    <li data-id="ua" data-at="1,2" data-shape="client">OPC UA client <em>authorized</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="btn" data-to="m">UI event</li>
+    <li data-from="ua" data-to="m">OPC UA call</li>
+    <li data-from="m" data-to="obj">applies</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow btn m 60 kg; flow m obj 60 kg; set obj 60 kg">An operator presses the button. Its event calls SetTarget with 60 kg, and the method updates Batch1.</li>
+    <li data-act="set btn hidden; dim btn">The button is hidden for this user. The method is still exposed, and other callers can still reach it.</li>
+    <li data-act="flow ua m -5 kg; flow m obj -5 kg; set obj -5 kg; fail obj">An OPC UA client calls SetTarget directly with -5 kg. The range check lived only in the button, so the bad value gets through.</li>
+    <li data-act="set obj 60 kg; clear obj; set m checks inputs; glow m">Fix: restore the target and move the checks into the method itself: caller identity, permissions, input range and instance state.</li>
+    <li data-act="flow ua m -5 kg; set m rejected -5 kg; warn ua; ok obj">The same call is now rejected for every caller, with a meaningful status, and Batch1 keeps its valid target.</li>
+  </ol>
+  <figcaption>Different entry points must not create different safety assumptions.</figcaption>
+</figure><p class="takeaway">Interface visibility is not an authorization boundary.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet/blob/main/pages/creating-objects.md" target="_blank" rel="noopener">NetLogic CheatSheet: creating objects and custom behaviors</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua.html" target="_blank" rel="noopener">OPC UA components, model exchange and callable methods</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch49.html" hidden>Next chapter: 49 Appendix: Return Parameters from NetLogic<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">48</span> OPCUA Custom Behavior</p><ul class="prereq-list"><li><a href="ch42.html" target="_blank" rel="noopener"><span class="chapter-number">42</span> NetLogic<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch47.html" target="_blank" rel="noopener"><span class="chapter-number">47</span> OPCUA NodeSet<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

@@ -20,9 +20,9 @@ The platform started as the FactoryTalk Optix training delivered in Prague in Ma
 
 | Capability | Today | Direction |
 | --- | --- | --- |
-| Workbook | Static HTML: index, 20 modules (M00-M19), exercises, component reference | Remains the single source of knowledge |
+| Workbook | Static HTML slide course generated from the curriculum CSV: 3 tiers, 50 chapters, 305 topics, plus a separate trainer companion, exercises and component reference; the 20 former modules (M00-M19) remain as migration pages | Remains the single source of knowledge |
 | Quiz | Four hand-authored daily banks, live leaderboard, in-memory scores | Generated from workbook content (section 4) |
-| Analytics | None | Per-module and per-question insight (section 6) |
+| Analytics | None | Per-chapter and per-question insight (section 6) |
 | Final Exam | None | Generated exams with pass/fail rules (section 7) |
 | Certificates | None | Issued from final-exam results (section 7) |
 | AI-assisted question generation | None | Reviewable, workbook-grounded generation (section 4, Phase 3) |
@@ -37,7 +37,9 @@ Layout (see [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) for details):
 
 ```text
 ftoptix-training
-|-- workbook/   source of knowledge (modules, assets, exercises, component-reference)
+|-- workbook/   published course (chapters, assets, exercises, component-reference, legacy modules)
+|-- course/     curriculum CSV snapshot, authored chapter fragments, notes and sources
+|-- trainer/    generated speaker-notes companion (not published)
 |-- quiz/       server, runtime (browser files), question-banks, tests
 |-- docs/       contributor documentation
 |-- roadmap/    this vision
@@ -53,7 +55,7 @@ Today questions are authored by hand: Day 1 to Day 4 each map to one predefined 
 
 ### Phase 1: Semi-automatic generation
 
-The trainer selects completed modules, for example Module 1, Module 2 and Module 5. The system generates:
+The trainer selects completed chapters, for example Chapter 1, Chapter 2 and Chapter 5. The system generates:
 
 - questions
 - correct answers
@@ -64,21 +66,21 @@ Output: a generated quiz JSON (for example `day1.json`) in the existing question
 
 ### Phase 2: Dynamic generation
 
-The trainer selects the modules **actually completed on that training day**.
+The trainer selects the chapters **actually completed on that training day**.
 
-- Example: completed Module 1 and Module 2; skipped Module 3.
-- **Skipped modules must not generate questions.** The quiz contains only topics covered in class.
+- Example: completed Chapter 1 and Chapter 2; skipped Chapter 3.
+- **Skipped chapters must not generate questions.** The quiz contains only topics covered in class.
 
 ### Phase 3: AI-assisted generation
 
 The system:
 
-- parses workbook modules
+- parses workbook chapters
 - extracts concepts and learning objectives
 - generates questions, distractors and explanations
 - generates recap material
 
-**Generated content must always be reviewable before publication.** Nothing generated reaches participants without human approval, and every generated item should record which workbook module and version it came from.
+**Generated content must always be reviewable before publication.** Nothing generated reaches participants without human approval, and every generated item should record which workbook chapter and version it came from.
 
 ## 5. Question Categories and Bonus Questions
 
@@ -101,9 +103,9 @@ Bonus questions should improve engagement **without dominating the technical ran
 
 Future versions should collect:
 
-- average score per module (and per topic)
+- average score per chapter (and per topic)
 - most missed questions
-- most difficult topics and modules
+- most difficult topics and chapters
 - daily ranking
 - final ranking
 - areas requiring repetition, so the trainer can reinforce them on the next day

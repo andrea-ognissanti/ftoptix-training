@@ -1,0 +1,25 @@
+<section data-slide="ch28-t01-s01">
+  <h3>Teach</h3><p>Explain a column per ingredient with a table containing FillTarget and TemperatureTarget. The historical “2000 ingredients” ceiling relates to the column-oriented design and the embedded SQLite table-column limit documented as 2000; do not promise exactly 2000 usable ingredients independent of reserved columns or database type. Legacy has one table per schema, no native metadata, no object support, and no concurrent runtime editing.</p>
+  <h3>Ask</h3><p>Can two operators safely assume separate legacy EditModels because they use separate web sessions? No. The legacy model does not provide current-recipe concurrent editing semantics.</p>
+  <h3>Watch for</h3><p>Manual/generated UI setup, scalar data limits, and shared editing are engineering concerns. 21 CFR compliance also needs access controls, audit/signature design, procedures, and validated use; no recipe module automatically supplies it.</p>
+</section>
+<section data-slide="ch28-t02-s01">
+  <h3>Teach</h3><p>The CSV's “no new features will be added” is historical roadmap language, not a commitment this course can make. Current official help says legacy recipes are fully supported. Evaluate actual tag count, simple scalar requirements, structured types, metadata, and session concurrency to choose whether migration is worthwhile.</p>
+  <h3>Ask</h3><p>Must a stable two-setpoint application be rewritten immediately? Not solely because the module is called legacy. Evaluate support, risk, and requirements, then plan a validated change if needed.</p>
+  <h3>Technical detail</h3><p>The current recipe guidelines allow legacy and new schemas in one project but warn that manual adjustments may be needed. Coexistence is not automatic database or UI conversion.</p>
+</section>
+<section data-slide="ch28-t03-s01">
+  <h3>Teach</h3><p>Use the same two values throughout: manually enter 75% fill and 60 degrees, save them as a named recipe, then change the EditModel and reload. Separately demonstrate reading values from the target into the edit representation and applying reviewed values back. The embedded or ODBC archive persists recipes; the controller holds the active process settings.</p>
+  <h3>Ask</h3><p>Does pressing Save start a new batch? No. It stores values; process sequencing and controller acceptance are separate.</p>
+  <h3>Watch for</h3><p>A recipe transfer is not a guaranteed atomic PLC transaction. Validate ranges, machine state, operator authorization, and readback before use. The legacy schema/editor sources establish the data flow, not process-safety guarantees.</p>
+</section>
+<section data-slide="ch28-t04-s01">
+  <h3>Demonstrate</h3><p>Choose the DataStore, Target Node, and ingredient variables in the legacy schema configurator. Model tags or communication-driver tags can be candidates, but choose only writable configuration values intended for a recipe. Use Apply to save the schema's intermediate configuration.</p>
+  <h3>Ask</h3><p>Why exclude measured level? A measured signal is process feedback, not an ingredient to overwrite when loading a batch. Expected reasoning distinguishes commands/setpoints from observations.</p>
+  <h3>Watch for</h3><p>Revisit editor setup and stored recipe compatibility after schema changes. The two uses of “Apply”—design-time schema commit and runtime target transfer—must be spoken explicitly during teaching.</p>
+</section>
+<section data-slide="ch28-t05-s01">
+  <h3>Demonstrate</h3><p>Import Legacy Recipes Editor, select LegacyRecipeSchema, and Execute Setup. Historical widgets expose RecipeEditorUISetup as the setup NetLogic; current help specifies the widget-level Execute Setup action. Explain Save as archive update, Delete as archive removal, Load as retrieval, and Apply as transfer to the target.</p>
+  <h3>Ask</h3><p>Why inspect an imported CSV recipe before applying it? Units, schema, names, ranges, and intended equipment may differ even when parsing succeeds.</p>
+  <h3>Technical detail</h3><p>The legacy editor documentation links RecipeImportExport for file interchange. Use the supplied reviewed widget behavior rather than writing custom C# here. Regenerate and retest the UI after changing ingredients; a generated screen is a starting point, not proof of correct authorization.</p>
+</section>

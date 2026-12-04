@@ -1,0 +1,94 @@
+<section data-topic="ch24-t01" data-title="Real-time Trend: temporary display history" data-kind="concept" data-objective="Explain a live pen binding and why visible samples are not durable history." data-sources="t2-trend">
+  <article class="slide" id="ch24-t01-s01">
+    <h2>A live trace is a window, not an archive</h2>
+    <p class="claim">A real-time Trend samples variables for its current display. Bind a pen to tank level and choose a suitable Y-axis range and unit. That trace helps an operator see recent behavior while the control exists. Leaving the screen or ending its lifetime can discard its temporary data; durable history requires a configured logger and store.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="lvl" data-at="1,1" data-shape="node" data-value="42 %">Tank1 <em>Level</em></li>
+    <li data-id="trend" data-at="3,1" data-shape="chart" data-value="--">Trend <em>on the screen</em></li>
+    <li data-id="log" data-at="2,2" data-shape="timer" data-hidden>Data logger</li>
+    <li data-id="db" data-at="3,2" data-shape="db" data-value="--" data-hidden>Store <em>database</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="lvl" data-to="trend">pen</li>
+    <li data-from="lvl" data-to="log">sampled</li>
+    <li data-from="log" data-to="db">rows</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow lvl trend 42 %; set trend last 10 min">A pen bound to Tank1.Level, Y axis 0-100 %, samples while the screen is open. Recent points fill the Trend window.</li>
+    <li data-act="unlink lvl trend; set trend --; dim trend">The operator leaves the screen. The Trend's lifetime ends, and its temporary samples can be discarded with it.</li>
+    <li data-act="clear trend; link lvl trend; set lvl 55 %; flow lvl trend 55 %; set trend from now; warn trend">A new Trend starts from the current value. Yesterday's batch is not in it.</li>
+    <li data-act="show log db; flow lvl log 55 %; flow log db row; set db batch B12 kept; ok db">A Data logger writes the level to a store. That record outlives the screen and can feed a historical Trend.</li>
+  </ol>
+  <figcaption>Screen lifetime and database retention are different clocks.</figcaption>
+</figure>
+    <p class="takeaway">Do not use a live Trend as the only evidence of a completed batch.</p>
+  </article>
+</section>
+<section data-topic="ch24-t02" data-title="Historical Trend: query logged samples" data-kind="practice" data-objective="Bind a historical Trend to a DataLogger and retrieve a known time interval." data-sources="t2-trend t2-data-logger">
+  <article class="slide" id="ch24-t02-s01">
+    <h2>Historical plotting starts with stored records</h2>
+    <p class="claim">A historical Trend reads logged data rather than reconstructing the past from the current tag. Configure its DataLogger model, query, time interval, and pens. The logger's Variables to Log and Last Value properties provide the documented binding context. First verify a few known records in a table, then compare the same interval on the chart.</p>
+    <ol><li>Record a recognizable level ramp and note its timestamps.</li><li>Query the stored interval and configure the matching pen.</li><li>Reopen the view and explain why those stored samples remain available.</li></ol>
+    <p class="takeaway">A correct historical chart must agree with its underlying records.</p>
+  </article>
+</section>
+<section data-topic="ch24-t03" data-title="Trend analysis, chart choice, and missing samples" data-kind="concept" data-objective="Interpret trend controls and statistics without hiding time or quality limitations." data-sources="t2-trend t2-data-controls t2-timezones">
+  <article class="slide" id="ch24-t03-s01">
+    <h2>A chart should answer one operational question</h2>
+    <p class="claim">Zoom and pan select the interval under examination; thresholds and a time trace help compare values at a meaningful instant. Give pens clear titles and correctly placed axes. Minimum, maximum, and average describe the available samples, not necessarily every process excursion. A gap may indicate missing acquisition, not a steady process.</p>
+    <figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="proc" data-at="1,1" data-shape="device" data-value="42 %">Tank1 <em>process</em></li>
+    <li data-id="log" data-at="2,1" data-shape="timer">Data logger <em>every 10 s</em></li>
+    <li data-id="db" data-at="3,1" data-shape="db" data-value="--">Store</li>
+    <li data-id="trend" data-at="4,1" data-shape="chart" data-value="--">Trend <em>zoomed view</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="proc" data-to="log">sample</li>
+    <li data-from="log" data-to="db">row</li>
+    <li data-from="db" data-to="trend">query</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow proc log 42 %; flow log db 42 %; set db 42 % at 10:00; flow db trend; set trend Max 42 %">The logger stores one sample every 10 s. Zoomed to this interval, the Trend computes Max 42 % from those samples.</li>
+    <li data-act="set proc peak 51 %; warn proc; glow trend">Between two samples the level briefly peaks at 51 %. No sample captures it, so Max still reads 42 %.</li>
+    <li data-act="set proc 43 %; clear proc; cut proc log; flow proc log; set db gap 7 min; warn db">Communication fails for seven minutes. The store now has a gap: missing samples, not a steady level.</li>
+    <li data-act="flow db trend; set trend line over gap; warn trend">The Trend can draw a straight line across the gap. That line connects stored points; nothing was measured in between.</li>
+    <li data-act="link proc log; glow db trend">Report the interval, units, time zone and sample coverage together with any Max, Min or Average.</li>
+  </ol>
+  <figcaption>Illustrative values. A statistic describes the stored samples, not the process between them.</figcaption>
+</figure>
+    <p class="takeaway">Interpret statistics together with sample coverage.</p>
+  </article>
+  <article class="slide" id="ch24-t03-s02">
+    <h2>Match the graphic to the relationship</h2>
+    <p class="claim">Use a Sparkline for a compact single-variable pattern, a histogram for comparing categories, and a pie chart for meaningful parts of a whole. An XY chart compares two variables rather than automatically using time as its horizontal axis. For time-based charts, align time zones before comparing a tank event with its logged response.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="trend" data-at="1,1" data-shape="chart">Trend <em>value over time</em></li>
+    <li data-id="q" data-at="2,1" data-shape="user" data-value="--">Question</li>
+    <li data-id="xy" data-at="3,1" data-shape="chart">XY chart <em>two variables</em></li>
+    <li data-id="spark" data-at="1,2" data-shape="chart">Sparkline <em>compact</em></li>
+    <li data-id="hist" data-at="2,2" data-shape="chart">Histogram <em>categories</em></li>
+    <li data-id="pie" data-at="3,2" data-shape="chart">Pie chart <em>parts of a total</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="q" data-to="trend"></li>
+    <li data-from="q" data-to="xy"></li>
+    <li data-from="q" data-to="spark"></li>
+    <li data-from="q" data-to="hist"></li>
+    <li data-from="q" data-to="pie"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set q level vs time; flow q trend level; ok trend">Level versus time: a Trend plots the value along a time axis.</li>
+    <li data-act="set q speed vs flow; flow q xy speed, flow; ok xy">Pump speed versus flow: an XY chart puts one variable on each axis, so time is not the horizontal axis.</li>
+    <li data-act="set q rejects/batch; flow q hist rejects; ok hist">Rejects per batch: a histogram compares the categories as bars.</li>
+    <li data-act="set q composition; flow q pie; ok pie">A pie chart fits only when the slices are parts of one actual total, such as a composition.</li>
+    <li data-act="set q compact view; flow q spark level; ok spark">A Sparkline shows one variable's pattern in a small space, trading detail for compactness.</li>
+    <li data-act="set q align time zones; glow trend">Before comparing a tank event with its logged response, align time zones. A local versus UTC setting can shift one record by an hour.</li>
+  </ol>
+  <figcaption>Example questions from the tank line. Label live and stored values clearly on every chart.</figcaption>
+</figure>
+    <p class="takeaway">Choose the chart that exposes the relationship, not the most decorative one.</p>
+  </article>
+</section>

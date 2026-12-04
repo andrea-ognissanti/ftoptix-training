@@ -1,0 +1,30 @@
+<section data-slide="ch32-t01-s01">
+  <h3>Teach</h3><p>Git is the distributed version-control mechanism; GitHub is one remote hosting provider. A local repository retains committed history while offline. Remote sharing adds collaboration and another copy, but neither should be confused with a tested plant backup covering runtime data.</p>
+  <h3>Ask</h3><p>Can a colleague see a new local commit immediately? No. It must be shared through the agreed remote workflow. Can the repository restore last night's runtime database? Only if that data was separately preserved through an intentional backup process.</p>
+  <h3>Watch for</h3><p>The current Version control page documents supported providers and external tools. Keep source and runtime-data retention policies distinct.</p>
+</section>
+<section data-slide="ch32-t02-s01">
+  <h3>Demonstrate</h3><p>Make a small visible change, save it, and show that saving is different from committing. Save and Commit records local history. Inspect the diff, author, message, and timestamp. In a disposable copy, restore an earlier version and show the effect on project content.</p>
+  <h3>Ask</h3><p>Why make a checkpoint before a library import? It provides a known comparison and recovery point if dependencies or names change unexpectedly.</p>
+  <h3>Watch for</h3><p>Restore can discard work not represented by the selected revision. Confirm the working state and preserve needed edits first. Commit user name/email identify authorship, not permission to access a remote server.</p>
+</section>
+<section data-slide="ch32-t03-s01">
+  <h3>Teach</h3><p>Map the Studio controls to Git concepts without requiring command-line expertise. Save changes files, commit records local history, push shares commits, and pull retrieves/integrates remote changes. Studio hides much of the syntax but not the need to reconcile conflicting intent.</p>
+  <h3>Ask</h3><p>If one engineer changes a motor limit and another changes its unit binding, why might accepting both be wrong? The combined meaning may no longer match the controller, even if no text conflict is reported.</p>
+  <h3>Technical detail</h3><p>The Push changes page documents prompts to pull and resolve when local and remote history diverge. Do not recommend force-pushing as a routine way to make the status indicator green.</p>
+</section>
+<section data-slide="ch32-t04-s01">
+  <h3>Demonstrate</h3><p>Open Studio options for version control, configure user identity, and inspect the remote URL and repository owner. Show private/public visibility without publishing anything. Explain why proprietary code, credentials, and private keys must not be sent to an unauthorized repository.</p>
+  <h3>Ask</h3><p>Is a repository called TankProject necessarily the right one? No. Owner, provider, URL, and access matter. Commit metadata is separate from the authentication credential used for push/pull.</p>
+  <h3>Watch for</h3><p>The CSV's “repository name MUST match project” and non-alphanumeric naming advice describe historical workflow constraints, not universal Git rules. Keep names aligned where the selected Studio workflow requires it, and verify current project details and provider naming rules rather than inventing a global restriction.</p>
+</section>
+<section data-slide="ch32-t05-s01">
+  <h3>Teach</h3><p>Compare a custom library's repository with the tank application's repository. A shared library distributes graphics, widgets, and required components, while consuming projects preserve their own reviewed copies. Reference management supports replacement of same-named object types but is not a guarantee of backward compatibility.</p>
+  <h3>Ask</h3><p>Why coordinate the team's IDE upgrade before editing the shared library? A newer saved library may no longer be usable by colleagues on older releases.</p>
+  <h3>Watch for</h3><p>Do not force an immediate update into every machine. Test imported dependencies and behavior and retain the previous approved revision for supported recovery.</p>
+</section>
+<section data-slide="ch32-t06-s01">
+  <h3>Demonstrate</h3><p>Use two small branches or equivalent controlled copies to represent independent changes, then inspect the integrated project. Resolve conflicts in types, aliases, and resources based on intended behavior. Supported external Git tools may be needed for workflow operations not exposed in Studio; do not assume every provider feature appears in its UI.</p>
+  <h3>Ask</h3><p>Why commit before AI-assisted editing even if the prompt is precise? Generated changes can affect more than intended; a checkpoint gives an exact diff and recovery point.</p>
+  <h3>Watch for</h3><p>Review before push and protect access credentials. The CheatSheet's version-control recommendation motivates recoverability, but does not validate any generated API usage or imported script.</p>
+</section>

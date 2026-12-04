@@ -1,0 +1,40 @@
+<section data-slide="ch30-t01-s01">
+  <h3>Teach</h3><p>The Reports object gathers data from FTOptixApplication and databases and lays it out as PDF. Distinguish live values at generation time from values logged during the batch. A report that combines yesterday's batch samples with today's current target must label that distinction or avoid the mix.</p>
+  <h3>Ask</h3><p>Does PDF format prove the record is complete or tamper-evident? No. Data selection, integrity controls, retention, and validation remain separate. File signing appears later in Chapter 41.</p>
+  <h3>Technical detail</h3><p>The Reports and Reports object pages establish the source/layout model and Header, Sections, Footer, and StyleSheet roles.</p>
+</section>
+<section data-slide="ch30-t02-s01">
+  <h3>Demonstrate</h3><p>Choose page size, page orientation, stylesheet, and margins before positioning content. Compare a wide history table in portrait and landscape, using readable text rather than shrinking it to fit. Include enough rows to span several pages and inspect the actual generated PDF.</p>
+  <h3>Ask</h3><p>Why can a correct-looking preview still produce a poor report? Real data lengths, page margins, font availability, and pagination may differ from the small design sample.</p>
+  <h3>Watch for</h3><p>Global page properties affect every page. Verify the intended paper size and target font rendering; styling is not a substitute for selecting the right records.</p>
+</section>
+<section data-slide="ch30-t03-s01">
+  <h3>Demonstrate</h3><p>Set Header/Footer Visible and Height deliberately. Add the batch identifier, report title, and page context rather than relying only on a logo. Check that the region height accommodates translated text and does not waste the body area.</p>
+  <h3>Ask</h3><p>What would a reader need if page three became separated from the others? Batch/report identity and page context. Expected reasoning focuses on traceability, not decoration.</p>
+  <h3>Watch for</h3><p>Generation time is not necessarily batch end time. Label both when needed. The Reports object documentation describes the header/footer roles; use supported report properties for page count and generation context.</p>
+</section>
+<section data-slide="ch30-t04-s01">
+  <h3>Teach</h3><p>A Panel section hosts Label, Rectangle, Panel, Image, and supported dynamic graphical content. A DataGrid section renders rows obtained from a database, including DataLogger or alarm/event history. Page breaks occur between sections, so use them to establish a meaningful new page rather than as a workaround for untested text lengths.</p>
+  <h3>Ask</h3><p>Why not create one label per sample? The row count varies and manual positioning does not express repetition. A DataGrid handles the table-shaped content.</p>
+  <h3>Watch for</h3><p>Do not assume every interactive UI object or effect is supported identically in PDF. Check report-specific objects and generated output on the target.</p>
+</section>
+<section data-slide="ch30-t05-s01">
+  <h3>Demonstrate</h3><p>Assemble the CSV's Header, Panel Section 1, DataGrid Section 1, Panel Section 2, Page Break 1, and Footer sequence. Give each a teaching purpose: identity, settings, evidence, interpretation, separation, and page context. Add the next section after the break so its effect is visible.</p>
+  <h3>Ask</h3><p>Why is a page break at the end not useful merely because it is available? It may create unnecessary whitespace or an unintended extra page; its purpose is to separate subsequent content.</p>
+  <h3>Watch for</h3><p>Filter the table by the same batch identity used in the header. The worked arrangement is original instructional content based on the documented section model, not a reproduced manual image.</p>
+</section>
+<section data-slide="ch30-t06-s01">
+  <h3>Demonstrate</h3><p>Configure a Button MouseClick event to invoke the Report's Generate PDF method. Set OutputPath and LocaleId explicitly for the test. The official generation page states that an omitted LocaleId uses the project's locale, not necessarily the current operator's preferred language.</p>
+  <h3>Ask</h3><p>Why did a web operator not see a browser download when generation completed? The method writes on the runtime target. Retrieval requires a separate supported download/view workflow.</p>
+  <h3>Watch for</h3><p>Check completion and file contents before displaying success. Protect the trigger against inappropriate duplicate generation and ensure the selected batch data is stable enough for the intended report.</p>
+</section>
+<section data-slide="ch30-t07-s01">
+  <h3>Teach</h3><p>The official example %APPLICATIONDIR%/Report.pdf resolves to ApplicationFiles. Contrast this with a client-side path. Discuss naming by batch and generation identity, collisions, available disk space, retention, and write permissions under the actual service or runtime account.</p>
+  <h3>Ask</h3><p>Does allowing all file types through the web engine solve retrieval safely? No. Use an intentional supported download route and narrow exposure; current WebPresentationEngine guidance restricts sensitive folders.</p>
+  <h3>Watch for</h3><p>Do not assume an arbitrary ApplicationFiles path is automatically web-served. A working path on Windows can differ on an embedded target, and a file existing is not proof that the intended operator can retrieve it.</p>
+</section>
+<section data-slide="ch30-t08-s01">
+  <h3>Teach</h3><p>Use a long operator note, full timestamp, multi-page batch table, and representative trend/chart as test content. Word wrap in report DataGrid is explicitly listed in the 1.8 System features page. Inspect wrapping, row height, pagination, and whether charts show the intended historical interval rather than live values.</p>
+  <h3>Ask</h3><p>Why must a headless edge target be tested separately? Firmware, graphics/report support, filesystem permissions, and runtime resources differ from the engineering workstation.</p>
+  <h3>Technical detail</h3><p>The supplied curriculum mentions headless generation on supported OptixEdge and Embedded Edge Compute firmware. Exact firmware eligibility was not established by the consulted generic report pages; confirm the target's compatibility documentation before promising this deployment. This is a verification boundary, not a claim that report generation was executed here.</p>
+</section>

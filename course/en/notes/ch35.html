@@ -1,0 +1,10 @@
+<section data-slide="ch35-t01-s01">
+  <h3>Teach</h3><p>Contrast the supplied/default keyboard, historically described as Qt-based for Native UI, with a custom Keyboard object. Configure the Presentation Engine's Virtual keyboard to Custom, select the suitable keyboard type, and link Preedit control to a TextBox-like editing display. Text buttons supply characters; symbol buttons supply actions such as Enter or Change sign.</p>
+  <h3>Ask</h3><p>Does a regular expression proving “this is a number” prove the setpoint is safe? No. Length and RegEx validate syntax; engineering limits, authorization, and controller permissives validate different constraints.</p>
+  <h3>Watch for</h3><p>Custom layouts and the input's attached Keyboard selection should match numeric versus alphanumeric needs. Check both Native and Web presentation behavior; do not assume their built-in keyboards or locale handling are identical.</p>
+</section>
+<section data-slide="ch35-t02-s01">
+  <h3>Demonstrate</h3><p>Use the documented target details: EngineeringUnit pointer, EURange pointer, and their presence flags. Show a range label only when the target supplies that information. Current help says a target range and Spin box range are intersected: target 10–20 and control 11–25 yield 11–20. Explain sign change without assuming negative values are valid for every data type.</p>
+  <h3>Ask</h3><p>Why test Cancel as carefully as Enter? Cancellation should not leak partially edited text into the target. Also verify that opening from a non-input button addresses the intended variable.</p>
+  <h3>Technical detail</h3><p>Associate the documented OpenKeyboard method with an event and configure its arguments through Studio. No custom C# is required. Test decimal separators, units, focus, range edges, and signed/unsigned behavior separately in Native and Web sessions.</p>
+</section>

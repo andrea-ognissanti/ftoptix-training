@@ -1,0 +1,48 @@
+<section data-topic="ch16-t01" data-title="GitHub examples and the NetLogic CheatSheet" data-kind="practice" data-objective="Evaluate a public example before adapting it to a project." data-sources="t1-github t1-cheat-readme t1-portal">
+  <article class="slide" id="ch16-t01-s01"><h2>A sample teaches a pattern, not a production guarantee</h2><p class="claim">The FactoryTalk-Optix GitHub organization contains example projects and the NetLogic CheatSheet. Start from a small relevant example, inspect its assumptions and adapt it only after checking supported APIs and release compatibility.</p><ol><li>Read the repository purpose, license and version notes.</li><li>Identify the behavior that solves your specific problem.</li><li>Build and test a copy without production credentials or devices.</li></ol><p class="takeaway">Working example code still needs engineering review.</p></article>
+</section>
+<section data-topic="ch16-t02" data-title="Official portfolio documentation landing page" data-kind="practice" data-objective="Find the authoritative document category for a product question." data-sources="t1-portfolio t1-help t1-install t1-release">
+  <article class="slide" id="ch16-t02-s01"><h2>Choose the document that owns the answer</h2><p class="claim">The official portfolio page connects help, installation guidance, release notes and product resources. A feature procedure, a supported operating system and a known anomaly may live in different documents.</p><ol><li>Use Help for feature behavior and configuration.</li><li>Use the Installation Guide for setup and target requirements.</li><li>Use release notes for version-specific changes and limitations.</li></ol><p class="takeaway">Always record which release the answer applies to.</p></article>
+</section>
+<section data-topic="ch16-t03" data-title="Video playlists as guided demonstrations" data-kind="practice" data-objective="Use a video actively and verify version-sensitive steps." data-sources="t1-youtube t1-portfolio t1-portal">
+  <article class="slide" id="ch16-t03-s01"><h2>Pause the video and predict the next result</h2><p class="claim">A first-project video is useful when you recreate and explain each result, not when you merely repeat mouse movements. Older recordings may use different names, defaults or licensing examples.</p><ol><li>Choose a relevant Rockwell Automation playlist.</li><li>Pause before a configuration change and predict its effect.</li><li>Compare the result with current documentation and your installed release.</li></ol><p class="takeaway">Learn the mechanism so a changed interface does not stop you.</p></article>
+</section>
+<section data-topic="ch16-t04" data-title="Community questions with useful evidence" data-kind="practice" data-objective="Prepare a clear, non-sensitive community question with reproducible context." data-sources="t1-forum t1-portal">
+  <article class="slide" id="ch16-t04-s01"><h2>Ask a question someone else can reproduce</h2><p class="claim">The Engage community helps users exchange experience. A useful question states the release, target, expected result, actual result and smallest reproducible configuration without exposing confidential project data.</p><ol><li>Search for an existing discussion first.</li><li>Share a sanitized example and relevant error text.</li><li>Verify advice against official support boundaries before applying it.</li></ol><p class="takeaway">Community experience is evidence to evaluate, not a product guarantee.</p></article>
+</section>
+<section data-topic="ch16-t05" data-title="FactoryTalk Hub resources and sizing tools" data-kind="practice" data-objective="Locate engineering, entitlement and sizing resources without confusing their purposes." data-sources="t1-hub-optix t1-install t1-sizing">
+  <article class="slide" id="ch16-t05-s01"><h2>Use Hub as a service catalog</h2><p class="claim">FactoryTalk Hub provides access to releases, Runtime Tools, entitled web engineering, demos and entitlement management. Runtime sizing and device sizing answer different questions even when both appear in the same portal.</p><ol><li>Choose the required release and matching tools.</li><li>Inspect the correct organization's available entitlements.</li><li>Compare licensed feature demand with hardware resource demand.</li></ol><p class="takeaway">A shared portal does not make its services interchangeable.</p></article>
+</section>
+<section data-topic="ch16-t06" data-title="A reliable learning and troubleshooting resource path" data-kind="practice" data-objective="Rank learning resources by authority and recognize access and version limits." data-sources="t1-portal t1-help t1-install t1-release">
+  <article class="slide" id="ch16-t06-s01"><h2>Start broad, verify narrowly</h2><p class="claim">A resource portal helps discover tutorials, courses, videos and examples. For an engineering decision, finish with version-matched official documentation, release notes and an isolated test of the relevant behavior.</p><ol><li>Use LearningFTOptix to find the appropriate learning resource.</li><li>Use F1/help and requirements for the precise feature.</li><li>Check anomalies, support access and the difference between released features and roadmap material.</li></ol><p class="takeaway">Convenient discovery and authoritative verification have different roles.</p></article>
+</section>
+<section data-topic="ch16-t07" data-title="Studio AI Assistant: focused questions and boundaries" data-kind="practice" data-objective="Use Studio AI Assistant with verified sources and realistic expectations." data-sources="t1-ai t1-ai-use">
+  <article class="slide" id="ch16-t07-s01"><h2>Ask for a mechanism and its source</h2><p class="claim">Studio 1.8 AI Assistant provides design-time guidance through cloud services. Use desktop Studio signed into FactoryTalk Hub with a Pro entitlement, ask a focused question and verify the linked evidence.</p><ol><li>Open the AI Assistant pane from the toolbar.</li><li>Specify release, feature and the result you need.</li><li>Follow up in the same chat; clear history when changing subject.</li></ol><p class="takeaway">A confident AI answer still requires documentation review.</p></article>
+  <article class="slide" id="ch16-t07-s02"><h2>Guidance is not autonomous runtime control</h2><p class="claim">The built-in Assistant does not automatically edit the project, write controllers or control runtime systems. It also has request and chat limits, so focused questions work better than dumping an entire project.</p><ul><li>Consulted limits: 5 KB user message; 100 requests per chat.</li><li>Chat messages total 1 MB; responses have a 50 KB limit.</li><li>Never submit credentials or confidential material without authorization.</li></ul><p class="takeaway">Use AI to support an accountable engineering decision.</p></article>
+</section>
+<section data-topic="ch16-t08" data-title="AI-assisted NetLogic with approved retrieval tools" data-kind="concept" data-objective="Distinguish documentation retrieval and custom coding agents from Studio AI Assistant." data-sources="t1-cheat-readme t1-expert-agent t1-cheat-threading t1-cheat-log">
+  <article class="slide" id="ch16-t08-s01"><h2>Retrieval improves evidence, not responsibility</h2><p class="claim">An MCP connection can help an approved AI tool retrieve NetLogic references. The third-party GitMCP service and a custom FTOptix Expert Agent are separate from Studio's built-in Assistant and can have different permissions.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="refs" data-at="1,1" data-shape="git">CheatSheet <em>NetLogic refs</em></li>
+    <li data-id="mcp" data-at="2,1" data-shape="network">MCP server <em>GitMCP</em></li>
+    <li data-id="ai" data-at="3,1" data-shape="code" data-value="--">AI coding agent <em>approved tool</em></li>
+    <li data-id="studio" data-at="1,2" data-shape="client" data-hidden>Studio AI Assistant <em>built-in</em></li>
+    <li data-id="test" data-at="2,2" data-shape="gear" data-value="--">Isolated project <em>build, test</em></li>
+    <li data-id="eng" data-at="3,2" data-shape="user">Engineer <em>review</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="refs" data-to="mcp"></li>
+    <li data-from="mcp" data-to="ai">MCP</li>
+    <li data-from="ai" data-to="eng">draft</li>
+    <li data-from="eng" data-to="test"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow ai mcp query; flow mcp refs query; glow refs">An approved AI coding agent asks an MCP server for NetLogic references. GitMCP is a third-party service, not affiliated with Rockwell Automation.</li>
+    <li data-act="flow refs mcp references; flow mcp ai references; set ai draft code">CheatSheet references come back and the agent drafts NetLogic code. The CheatSheet is a secondary reference, not the supported API documentation.</li>
+    <li data-act="flow ai eng draft; warn ai; glow eng">An engineer reviews the draft: supported APIs, release, lifecycle and disposal, model access, side effects and logging.</li>
+    <li data-act="flow eng test reviewed code; set test tested; ok test">The reviewed code is built and tested in an isolated project before anyone adapts it to a real application.</li>
+    <li data-act="show studio; glow studio">Studio's built-in AI Assistant is a separate tool. Each tool's permissions depend on its host and configuration, so approve each one deliberately.</li>
+  </ol>
+  <figcaption>MCP means Model Context Protocol. A custom FTOptix Expert Agent is also separate from Studio's Assistant.</figcaption>
+</figure><p class="takeaway">Approve the tool and data boundary before approving its output.</p></article>
+</section>

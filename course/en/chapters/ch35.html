@@ -1,0 +1,38 @@
+<section data-topic="ch35-t01" data-title="Custom keyboards and preedit validation" data-kind="concept" data-objective="Explain how a custom keyboard stages text before applying it to an input field." data-sources="t2-keyboard t2-keyboard-details">
+  <article class="slide" id="ch35-t01-s01">
+    <h2>Preedit separates typing from committing a value</h2>
+    <p class="claim">A custom keyboard can present a numeric or alphanumeric layout and stage text in a preedit control before it reaches the target field. Text keys insert characters; symbol keys perform actions such as Enter or changing sign. Length and pattern checks help with input form, but equipment limits and authorization remain separate validation responsibilities.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="kb" data-at="1,1" data-shape="device">Custom keyboard <em>numeric</em></li>
+    <li data-id="pre" data-at="2,1" data-shape="code" data-value="--">Preedit <em>staged text</em></li>
+    <li data-id="tgt" data-at="3,1" data-shape="node" data-value="60">Setpoint <em>Tank1, °C</em></li>
+    <li data-id="form" data-at="2,2" data-shape="gear">Length, RegEx <em>form check</em></li>
+    <li data-id="lim" data-at="3,2" data-shape="shield" data-value="--">Limits, access <em>own checks</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="kb" data-to="pre">keys</li>
+    <li data-from="pre" data-to="form"></li>
+    <li data-from="pre" data-to="lim"></li>
+    <li data-from="pre" data-to="tgt">commit</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow kb pre 7; flow kb pre 5; set pre 75">Text keys insert characters into the preedit control: 7, then 5. The setpoint still holds 60.</li>
+    <li data-act="flow kb pre Change sign; set pre -75">A symbol key performs an action instead of inserting text. Change sign turns the staged text into -75.</li>
+    <li data-act="flow kb pre Enter; flow pre form -75; fail form">Enter requests a commit. This field's illustrative pattern allows digits only, so the form check fails and nothing reaches the setpoint.</li>
+    <li data-act="flow kb pre Change sign; set pre 75; flow pre form 75; clear form; ok form">Change sign again gives 75, and Enter retries. Length and pattern now pass: the text has an acceptable form.</li>
+    <li data-act="flow pre lim 75; set lim 0-90 °C, allowed; ok lim; flow pre tgt 75; set tgt 75; ok tgt">Form says nothing about the tank. Engineering limits and authorization are separate checks; once they pass, the binding commits 75.</li>
+  </ol>
+  <figcaption>Illustrative pattern and 0-90 °C range. Staged text reaches the setpoint only on commit.</figcaption>
+</figure>
+    <p class="takeaway">Custom input behavior should make valid entry clearer, not bypass process checks.</p>
+  </article>
+</section>
+<section data-topic="ch35-t02" data-title="Virtual keyboard units, ranges, and explicit opening" data-kind="practice" data-objective="Present meaningful numeric-entry context and test keyboard behavior in Native and Web sessions." data-sources="t2-keyboard t2-keyboard-details t2-keyboard-open">
+  <article class="slide" id="ch35-t02-s01">
+    <h2>Tell the operator which quantity they are entering</h2>
+    <p class="claim">Display the target's engineering unit and permitted range beside numeric entry, and support signed values only where meaningful. A keyboard can be opened from a non-input control through the documented OpenKeyboard method. Built-in keyboard improvements do not automatically implement custom preedit rules. Test acceptance, cancellation, and localized numeric behavior in both Native and Web sessions.</p>
+    <ol><li>Configure units and range display for a temperature setpoint.</li><li>Try a negative, boundary, and out-of-range value.</li><li>Open from a button and verify the intended target receives the accepted entry.</li></ol>
+    <p class="takeaway">Input context and validation must agree with the target variable.</p>
+  </article>
+</section>

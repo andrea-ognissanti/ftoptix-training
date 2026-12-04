@@ -1,0 +1,253 @@
+<section data-topic="ch08-t01" data-title="Dynamic links: value flow and paths" data-kind="concept" data-objective="Trace a value through a dynamic link and choose an intentional direction and path." data-sources="t1-links t1-link-edit">
+  <article class="slide" id="ch08-t01-s01">
+    <h2>A link carries a value, not a screenshot</h2>
+    <p class="claim">A dynamic link connects a property to a source node. For a level display, the source is the tank variable and the receiving property is the display value.</p>
+    <figure data-scene="3x1" data-demo="link-mode">
+  <ul data-actors>
+    <li data-id="plc" data-at="1,1" data-shape="device" data-value="40">Controller <em>Tank1.Setpoint</em></li>
+    <li data-id="var" data-at="2,1" data-shape="node" data-value="40">Model variable <em>Setpoint</em></li>
+    <li data-id="ui" data-at="3,1" data-shape="screen" data-value="40">SpinBox <em>Value property</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="plc" data-to="var">driver tag</li>
+    <li data-from="var" data-to="ui">dynamic link</li>
+  </ul>
+  <ol data-steps>
+    <li>Read: a source change travels from the variable to the property; an operator edit stays in the SpinBox.</li>
+    <li>Write: an operator edit travels from the property to the variable; source changes do not update the property.</li>
+    <li>Read/write: display updates and permitted edits travel both ways.</li>
+  </ol>
+  <figcaption>Teaching simulation. Direction is defined relative to the property containing the link.</figcaption>
+</figure>
+    <p class="takeaway">Choose direction deliberately; a display should not accidentally become a command.</p>
+  </article>
+  <article class="slide" id="ch08-t01-s02">
+    <h2>A path answers “which variable?”</h2>
+    <p class="claim">An absolute link selects a particular project node. A relative link finds a node from the linked property's location, allowing a copied widget to use its own nearby variables.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="t1" data-at="1,1" data-shape="node" data-value="40">Tank1 <em>Level</em></li>
+    <li data-id="t2" data-at="1,2" data-shape="node" data-value="75">Tank2 <em>Level</em></li>
+    <li data-id="w1" data-at="3,1" data-shape="screen">Label <em>in Tank1 widget</em></li>
+    <li data-id="w2" data-at="3,2" data-shape="screen">Copied label <em>in Tank2 widget</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="t1" data-to="w1">absolute</li>
+    <li data-from="t1" data-to="w2">absolute</li>
+    <li data-from="t2" data-to="w2" data-hidden>relative</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow t1 w1 40; set w1 40; flow t1 w2 40; set w2 40">Absolute paths: both labels read Model/Tank1/Level, wherever they sit in the project.</li>
+    <li data-act="warn w2">The copy sits in the Tank2 widget, yet its absolute path still selects Tank1. Same appearance, wrong source.</li>
+    <li data-act="unlink t1 w2; link t2 w2; flow t2 w2 75; set w2 75; ok w2">A relative path starts from the label's own location, so the copy finds the Level of its containing widget.</li>
+    <li data-act="glow w1 w2">After every copy, check that each link still selects the intended source.</li>
+  </ol>
+  <figcaption>The same appearance does not imply the same source.</figcaption>
+</figure>
+    <p class="takeaway">Reuse depends on where a path starts, not just where it ends.</p>
+  </article>
+</section>
+<section data-topic="ch08-t02" data-title="Link indicators: design time versus runtime" data-kind="concept" data-objective="Distinguish broken links from links that require runtime context." data-sources="t1-link-edit">
+  <article class="slide" id="ch08-t02-s01">
+    <h2>Unresolved is a question, not a verdict</h2>
+    <p class="claim">Studio can validate a source that already exists. A link through a panel loader or runtime-selected alias may need a live instance before its destination can be resolved.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="tank" data-at="1,1" data-shape="node" data-value="42">Tank2 <em>Level</em></li>
+    <li data-id="alias" data-at="2,1" data-shape="tag" data-value="no target">Alias <em>in the panel</em></li>
+    <li data-id="label" data-at="3,1" data-shape="screen" data-value="--">Label</li>
+    <li data-id="loader" data-at="2,2" data-shape="folder">Panel loader <em>runtime</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="tank" data-to="alias" data-hidden>resolved path</li>
+    <li data-from="alias" data-to="label">link</li>
+    <li data-from="loader" data-to="alias">passes Tank2</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="warn alias label">Design time: the panel is not loaded and its alias has no target, so Studio cannot resolve the link yet.</li>
+    <li data-act="flow loader alias Tank2; set alias Tank2; clear alias; link tank alias">Runtime: the panel loader opens the panel and supplies Tank2 as the alias target.</li>
+    <li data-act="flow tank alias 42; flow alias label 42; set label 42; ok label">The link resolves and the label shows a valid value.</li>
+    <li data-act="fail label; set label error">If no valid value ever appears at runtime, the path itself is broken: investigate it.</li>
+  </ol>
+  <figcaption>A broken path and a deferred path require different diagnoses.</figcaption>
+</figure>
+    <p class="takeaway">Interpret the indicator together with the link's expected lifetime.</p>
+  </article>
+</section>
+<section data-topic="ch08-t03" data-title="Indexed links: selecting one source" data-kind="concept" data-objective="Explain how a placeholder changes a link destination and test its valid range." data-sources="t1-link-edit t1-links">
+  <article class="slide" id="ch08-t03-s01">
+    <h2>An index changes the address</h2>
+    <p class="claim">A placeholder such as <code>{0}</code> lets another value select part of a link. Selecting tank 2 changes which level is read; it does not copy all tank values into the display.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="e0" data-at="1,1" data-shape="node" data-value="31">Level[0]</li>
+    <li data-id="e1" data-at="1,2" data-shape="node" data-value="58">Level[1]</li>
+    <li data-id="link" data-at="2,1" data-shape="tag" data-value="Level[0]">Link <em>Level[{0}]</em></li>
+    <li data-id="sel" data-at="2,2" data-shape="user" data-value="0">Selection</li>
+    <li data-id="disp" data-at="3,1" data-shape="screen" data-value="--">Display</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="e0" data-to="link">reads</li>
+    <li data-from="e1" data-to="link" data-hidden>reads</li>
+    <li data-from="sel" data-to="link">{0}</li>
+    <li data-from="link" data-to="disp"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow sel link 0; flow e0 link 31; flow link disp 31; set disp 31">Selection = 0: the placeholder resolves to Level[0] and the display reads its value.</li>
+    <li data-act="set sel 1; flow sel link 1; set link Level[1]; unlink e0 link; link e1 link; flow e1 link 58; flow link disp 58; set disp 58">Selection = 1: the same link now addresses Level[1]. Nothing is copied; only the address changed.</li>
+    <li data-act="set sel 5; flow sel link 5; set link Level[5]; unlink e1 link; fail link; set disp --; warn disp">Selection = 5: no such element exists. Prevent or diagnose selections outside the valid range.</li>
+  </ol>
+  <figcaption>Example: Level[{0}] with the placeholder linked to a selection variable.</figcaption>
+</figure>
+    <p class="takeaway">Validate the selected address as carefully as the displayed value.</p>
+  </article>
+</section>
+<section data-topic="ch08-t04" data-title="Converters: scale, decide and format" data-kind="concept" data-objective="Select a converter by the transformation needed and verify representative inputs." data-sources="t1-converters t1-formatter">
+  <article class="slide" id="ch08-t04-s01">
+    <h2>Give a raw number engineering meaning</h2>
+    <p class="claim">An engineering unit converter maps a raw range to a scaled range. A linear converter expresses the relationship directly as <code>y = m x + q</code>, with slope and offset.</p>
+    <figure data-scene="3x1" data-demo="binding">
+  <ul data-actors>
+    <li data-id="tx" data-at="1,1" data-shape="device">Transmitter <em>raw counts</em></li>
+    <li data-id="conv" data-at="2,1" data-shape="gear">Converter <em>0-10000 to 0-100</em></li>
+    <li data-id="disp" data-at="3,1" data-shape="screen">Display <em>percent</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="tx" data-to="conv">source</li>
+    <li data-from="conv" data-to="disp">y = 0.01 x + 0</li>
+  </ul>
+  <ol data-steps>
+    <li>Source: the simulated transmitter supplies a raw value, for example 5000 counts.</li>
+    <li>Converter: 0-10000 to 0-100 applies y = 0.01 x + 0 to scale counts into percent.</li>
+    <li>Display: the linked property receives the converted value, 50 percent.</li>
+  </ol>
+  <figcaption>Read direction: source, converter, display. The endpoints are 0 and 100 percent.</figcaption>
+</figure>
+    <p class="takeaway">Test both endpoints and a midpoint before trusting a scaled display.</p>
+  </article>
+  <article class="slide" id="ch08-t04-s02">
+    <h2>Use the smallest rule that explains the result</h2>
+    <p class="claim">Converters can translate states or calculate display values without a C# script. Choose a table for discrete mappings, a conditional for two alternatives, or an expression for a calculation.</p>
+    <figure data-scene="3x3">
+  <ul data-actors>
+    <li data-id="src" data-at="1,2" data-shape="motor" data-value="state 2">Motor and tank</li>
+    <li data-id="kv" data-at="2,1" data-shape="table">Key-value</li>
+    <li data-id="cond" data-at="2,2" data-shape="gear">Conditional</li>
+    <li data-id="expr" data-at="2,3" data-shape="code">Expression</li>
+    <li data-id="o1" data-at="3,1" data-shape="screen">Status text</li>
+    <li data-id="o2" data-at="3,2" data-shape="screen">Fill colour</li>
+    <li data-id="o3" data-at="3,3" data-shape="alarm">Warning icon</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="src" data-to="kv"></li>
+    <li data-from="src" data-to="cond"></li>
+    <li data-from="src" data-to="expr"></li>
+    <li data-from="kv" data-to="o1"></li>
+    <li data-from="cond" data-to="o2"></li>
+    <li data-from="expr" data-to="o3"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow src kv 2; set kv 2 = Fault; flow kv o1 Fault; set o1 Fault">Key-value: a table maps discrete states. 0 is Stopped, 1 is Running, 2 is Fault.</li>
+    <li data-act="flow src cond Fault = true; flow cond o2 warning; set o2 warning; warn o2">Conditional: Fault true selects the warning colour; false selects the normal colour.</li>
+    <li data-act="flow src expr 82 %, stopped; flow expr o3 true; set o3 visible; warn o3">Expression: level above the limit AND motor stopped makes the warning visible.</li>
+  </ol>
+  <figcaption>These are alternative transformations, not consecutive control steps.</figcaption>
+</figure>
+    <p class="takeaway">A display rule communicates state; it is not a safety interlock.</p>
+  </article>
+  <article class="slide" id="ch08-t04-s03">
+    <h2>Format the message, preserve the measurement</h2>
+    <p class="claim">A string formatter turns values into readable text. A numeric value can appear as “Level 42.5 %” without changing the stored measurement. Date/time, string and SQL formatting have different rules.</p>
+    <figure data-scene="3x1">
+  <ul data-actors>
+    <li data-id="var" data-at="1,1" data-shape="node" data-value="42.456">Level <em>variable</em></li>
+    <li data-id="fmt" data-at="2,1" data-shape="code">Formatter <em>Level {0:f1} %</em></li>
+    <li data-id="label" data-at="3,1" data-shape="screen" data-value="--">Label <em>Text</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="var" data-to="fmt">{0}</li>
+    <li data-from="fmt" data-to="label">string</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="glow var">Input: the Level variable holds 42.456.</li>
+    <li data-act="flow var fmt 42.456; glow fmt">Rule: the formatter inserts the value into Level {0:f1} %, with one decimal.</li>
+    <li data-act="flow fmt label Level 42.5 %; set label Level 42.5 %; glow var">Display: the label shows Level 42.5 %, while the variable still holds 42.456.</li>
+  </ol>
+  <figcaption>Formatting is representation, not a new sensor reading.</figcaption>
+</figure>
+    <p class="takeaway">Do not confuse rounded text with rounded process data.</p>
+  </article>
+</section>
+<section data-topic="ch08-t05" data-title="Reusable converter definitions" data-kind="concept" data-objective="Choose between a local converter and a shared converter type." data-sources="t1-converters">
+  <article class="slide" id="ch08-t05-s01">
+    <h2>Reuse the rule, connect each source separately</h2>
+    <p class="claim">A local converter belongs to one complex link. A converter type gives several links a shared definition, while each instance still connects to its own input.</p>
+    <figure data-scene="3x3">
+  <ul data-actors>
+    <li data-id="a" data-at="1,1" data-shape="node" data-value="5000">TankA <em>LevelCounts</em></li>
+    <li data-id="ia" data-at="2,1" data-shape="gear">Converter A</li>
+    <li data-id="da" data-at="3,1" data-shape="screen" data-value="--">Display A</li>
+    <li data-id="type" data-at="2,2" data-shape="type">CountsToPercent <em>converter type</em></li>
+    <li data-id="b" data-at="1,3" data-shape="node" data-value="8000">TankB <em>LevelCounts</em></li>
+    <li data-id="ib" data-at="2,3" data-shape="gear">Converter B</li>
+    <li data-id="db" data-at="3,3" data-shape="screen" data-value="--">Display B</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="type" data-to="ia">instance</li>
+    <li data-from="type" data-to="ib">instance</li>
+    <li data-from="a" data-to="ia"></li>
+    <li data-from="ia" data-to="da"></li>
+    <li data-from="b" data-to="ib"></li>
+    <li data-from="ib" data-to="db"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set type 0-10000 to 0-100; glow type">The CountsToPercent type defines the common raw and scaled ranges once.</li>
+    <li data-act="flow a ia 5000; flow ia da 50 %; set da 50 %">Instance A converts its own input, TankA/LevelCounts.</li>
+    <li data-act="flow b ib 8000; flow ib db 80 %; set db 80 %">Instance B applies the same rule to a different input, TankB/LevelCounts.</li>
+    <li data-act="flow type ia new range; flow type ib new range; glow da db">Edit the type once and both instances follow. A copied link would need two separate edits.</li>
+  </ol>
+  <figcaption>Copying a link duplicates configuration; using a type shares its definition.</figcaption>
+</figure>
+    <p class="takeaway">Share a converter only when the meaning really is shared.</p>
+  </article>
+</section>
+<section data-topic="ch08-t06" data-title="Show references before changing a node" data-kind="practice" data-objective="Find consumers of a node before renaming or replacing it." data-sources="t1-nodes t1-links">
+  <article class="slide" id="ch08-t06-s01">
+    <h2>Ask who depends on this value</h2>
+    <p class="claim">A tank variable may feed a label, an alarm and a logger. Inspect references before changing it, then inspect code and text-based paths that a reference list might not reveal.</p>
+    <ol><li>Select the level variable and show its references.</li><li>Open a consumer and explain why it needs this node.</li><li>Search NetLogic and query text for additional dependencies.</li></ol>
+    <p class="takeaway">A small model change can affect several invisible consumers.</p>
+  </article>
+</section>
+<section data-topic="ch08-t07" data-title="Diagnose links and bind structured data" data-kind="practice" data-objective="Investigate an incorrect binding and verify compatible structured links after re-import." data-sources="t1-links t1-link-edit t1-nodes">
+  <article class="slide" id="ch08-t07-s01">
+    <h2>Diagnose from destination back to source</h2>
+    <p class="claim">When a value looks wrong, first identify the destination property and its expected source. Check path, type and direction before changing the communication driver or rebuilding the screen.</p>
+    <ol><li>Use engineering errors and the broken-link/NodePointer view to locate affected objects.</li><li>Inspect source value, array index and converter.</li><li>Run the intended panel and test read and permitted write behavior.</li></ol>
+    <p class="takeaway">A plausible number is not proof of a correct binding.</p>
+  </article>
+  <article class="slide" id="ch08-t07-s02">
+    <h2>Matching names are not enough</h2>
+    <p class="claim">Arrays and structured data add shape to a value. Compatible Model and controller structures can reduce repetitive binding, but each member's type, dimensions and intended direction still matter.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="cr" data-at="1,1" data-shape="device" data-value="BOOL">Motor.Running <em>controller</em></li>
+    <li data-id="cs" data-at="1,2" data-shape="device" data-value="REAL">Motor.Speed <em>controller</em></li>
+    <li data-id="mr" data-at="3,1" data-shape="node" data-value="Boolean">Running <em>Model motor</em></li>
+    <li data-id="ms" data-at="3,2" data-shape="node" data-value="Float">Speed <em>Model motor</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="cr" data-to="mr">member</li>
+    <li data-from="cs" data-to="ms">member</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow cr mr true; flow cs ms 1480; ok mr ms">Each member links to a compatible member: Running to a Boolean, Speed to a number.</li>
+    <li data-act="set cs REAL[4]; warn cs">The controller program changes Speed into an array of four values, and the structure is re-imported.</li>
+    <li data-act="cut cs ms; flow cs ms 4 values; fail ms">The names still match, but the dimensions do not. The old binding no longer fits the contract.</li>
+    <li data-act="set ms Float[4]; link cs ms; flow cs ms 4 values; ok ms">Update the Model member, then retest the whole binding with representative member values.</li>
+  </ol>
+  <figcaption>A structure link does not repair a changed controller contract.</figcaption>
+</figure>
+    <p class="takeaway">Treat imported structure changes as an interface change.</p>
+  </article>
+</section>

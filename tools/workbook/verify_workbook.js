@@ -51,11 +51,49 @@ for (const file of files) {
   if (forbiddenName.test(name) || name.startsWith('.')) fail(`trainer-only or hidden file inside the Pages artifact: ${rel(file)}`);
 }
 for (const file of htmlFiles) {
-  if (/ANSWER_KEY|wayground|\.\.\/tools\//i.test(fs.readFileSync(file, 'utf8'))) fail(`public page references trainer-only material: ${rel(file)}`);
+  if (/ANSWER_KEY|wayground|data-slide=|class="note-card"|(?:\.\.\/)+(?:tools|trainer|course)\//i.test(fs.readFileSync(file, 'utf8'))) fail(`public page references trainer-only material: ${rel(file)}`);
 }
 const workflow = fs.readFileSync(path.join(repo, '.github', 'workflows', 'pages.yml'), 'utf8');
 if (!/^\s*path:\s*workbook\s*$/m.test(workflow)) fail('Pages workflow does not publish only the workbook folder');
 if (!fs.existsSync(path.join(repo, 'tools', 'wayground', 'ANSWER_KEY.md'))) fail('tools/wayground/ANSWER_KEY.md is missing');
+
+// 3. Generated public search destinations and authored notes must remain separated.
+const coveragePath = path.join(repo, 'course', 'coverage.json');
+if (!fs.existsSync(coveragePath)) fail('course/coverage.json is missing; run build_course.py');
+else {
+  const coverage = JSON.parse(fs.readFileSync(coveragePath, 'utf8'));
+  const chapterIds = new Set(coverage.topics.map(topic => topic.chapter));
+  if (coverage.topics.length !== 305 || chapterIds.size !== 50) fail('course must cover exactly 50 chapters and 305 CSV topics');
+  for (const topic of coverage.topics) {
+    const file = path.join(workbook, 'chapters', topic.chapter + '.html');
+    if (!fs.existsSync(file)) { fail(`missing public chapter ${topic.chapter}`); continue; }
+    for (const slide of topic.slides) if (!idsOf(file).has(slide)) fail(`missing generated slide ${slide}`);
+  }
+  const dataFile = path.join(workbook, 'assets', 'course-data.js');
+  if (fs.existsSync(path.join(workbook, 'assets', 'search-index.js'))) fail('obsolete slide-body search index is still published');
+  if (!fs.existsSync(dataFile)) fail('public course data missing');
+  else {
+    const script = fs.readFileSync(dataFile, 'utf8');
+    const chapters = JSON.parse(script.replace(/^window\.COURSE_DATA = /, '').replace(/;\s*$/, ''));
+    const topics = chapters.flatMap(chapter => chapter.topics);
+    if (chapters.length !== chapterIds.size || topics.length !== coverage.topics.length) fail('course data does not cover every chapter and topic');
+    for (const topic of topics) {
+      const [relative, anchor] = topic.href.split('#');
+      const file = path.resolve(workbook, relative);
+      if (!file.startsWith(workbook + path.sep) || !fs.existsSync(file) || !idsOf(file).has(anchor)) fail(`invalid search destination ${topic.href}`);
+    }
+  }
+  const publicText = files.filter(file => /\.(?:html|js|css)$/.test(file)).map(file => fs.readFileSync(file, 'utf8')).join('\n');
+  const textOnly = value => value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const normalizedPublic = textOnly(publicText);
+  for (const id of chapterIds) {
+    const note = fs.readFileSync(path.join(repo, 'course', 'en', 'notes', id + '.html'), 'utf8');
+    for (const [, paragraph] of note.matchAll(/<p>([\s\S]*?)<\/p>/g)) {
+      const text = textOnly(paragraph);
+      if (text.length > 120 && normalizedPublic.includes(text)) fail(`private note paragraph appears in participant output: ${id}`);
+    }
+  }
+}
 
 console.log(`workbook files (Pages artifact): ${files.length}; html pages: ${htmlFiles.length}; local references: ${references}`);
 if (failures.length) { failures.forEach(f => console.error('FAIL ' + f)); process.exit(1); }

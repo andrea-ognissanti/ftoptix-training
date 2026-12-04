@@ -1,0 +1,60 @@
+<section data-topic="ch43-t01" data-title="Debug with Visual Studio Code" data-kind="practice" data-objective="Attach the debugger to the process that actually executes the code." data-sources="t3-debug">
+<article class="slide" id="ch43-t01-s01"><h2>Attach to the execution, not just the editor</h2><p class="claim">A breakpoint only stops code in the attached process. Design-time logic runs in Studio; runtime logic runs in the application process. Open the generated solution, build successfully, attach to the correct process, then trigger the method.</p><ul><li>Step Over follows the caller; Step Into follows a called method.</li><li>Inspect values before the failing operation.</li><li>Use a supported C# extension and SDK combination.</li></ul><p class="takeaway">A breakpoint that never hits often means the wrong process or code version.</p></article>
+</section>
+<section data-topic="ch43-t02" data-title="Debug with Visual Studio" data-kind="practice" data-objective="Reproduce and inspect a NetLogic operation in Visual Studio." data-sources="t3-debug">
+<article class="slide" id="ch43-t02-s01"><h2>Make the failure small enough to inspect</h2><p class="claim">Open NetSolution, place a breakpoint in the relevant C# method and attach Visual Studio to the appropriate Optix process. Invoke the design-time action or runtime event deliberately, then follow the data through the failing line.</p><ul><li>Save in both Studio and the code editor.</li><li>Verify the solution builds and symbols match.</li><li>Pause only a safe test application, not operating equipment.</li></ul><p class="takeaway">The debugger answers a specific question; it is not a substitute for a reproduction.</p></article>
+</section>
+<section data-topic="ch43-t03" data-title="Debug with categorized logs" data-kind="practice" data-objective="Choose log severity and include useful diagnostic context." data-sources="t3-log">
+<article class="slide" id="ch43-t03-s01"><h2>Write the message you would need tomorrow</h2><p class="claim">Logs let you follow an operation without pausing it. Identify the behavior and outcome: an operation started, a recoverable condition occurred, or the requested action failed. Useful context is more valuable than printing every value repeatedly.</p><pre><code>Log.Info("BatchExport", "Export started");
+Log.Warning("BatchExport", "Destination temporarily unavailable");
+Log.Error("BatchExport", "Export failed: invalid destination");</code></pre><p class="takeaway">Never put passwords, tokens or unnecessary personal information in diagnostic logs.</p></article>
+</section>
+<section data-topic="ch43-t04" data-title="Diagnosing exceptions and missed breakpoints" data-kind="concept" data-objective="Separate model, build and debugger-attachment failures." data-sources="t3-debug t3-lifecycle">
+<article class="slide" id="ch43-t04-s01"><h2>Follow evidence, not a list of guesses</h2><p class="claim">A null-reference exception usually means an assumption about an object failed. A missed breakpoint may mean the method did not run, the wrong process is attached, or the running code is stale. These require different investigations.</p><figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="code" data-at="1,1" data-shape="code">NetLogic code <em>saved .cs</em></li>
+    <li data-id="build" data-at="2,1" data-shape="gear">Build <em>assembly</em></li>
+    <li data-id="proc" data-at="3,1" data-shape="server">Process <em>debugger attached</em></li>
+    <li data-id="line" data-at="4,1" data-shape="event">Failing line <em>breakpoint</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="code" data-to="build">compile</li>
+    <li data-from="build" data-to="proc">loaded</li>
+    <li data-from="proc" data-to="line">executes</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow code build; set build compiled; ok build">Build: the saved code compiles, so the process can load the current assembly instead of stale code.</li>
+    <li data-act="set proc Studio; fail proc">Execution: the debugger is attached to Studio, but this method runs in the Runtime process. The breakpoint cannot hit.</li>
+    <li data-act="clear proc; set proc Runtime; ok proc; flow proc line; set line hit">Attach to the Runtime process and trigger the method. The breakpoint binds and stops at the line.</li>
+    <li data-act="set line Tank1 = null; fail line">State: at the failing line, the lookup of Tank1 returned null. An assumption about the path, type or lifetime was wrong.</li>
+    <li data-act="clear line; set line path fixed; ok line">Correct the lookup path, repeat the same trigger and observe: one hypothesis changed, one outcome checked.</li>
+  </ol>
+  <figcaption>Each symptom points to a different layer: build, process or object state.</figcaption>
+</figure><p class="takeaway">Fix the failed assumption rather than catching and hiding every exception.</p></article>
+</section>
+<section data-topic="ch43-t05" data-title="Performance diagnostics" data-kind="concept" data-objective="Measure the bottleneck before changing the project structure." data-sources="t3-lifecycle t3-debug">
+<article class="slide" id="ch43-t05-s01"><h2>Measure a symptom before optimizing a cause</h2><p class="claim">A slow page may involve initialization, node count, image assets, links or database work. Record the same startup and navigation scenario before and after a change. Otherwise, a faster-looking run may only reflect caching.</p><figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="scen" data-at="1,1" data-shape="user">Test scenario <em>start + navigate</em></li>
+    <li data-id="page" data-at="2,1" data-shape="screen">Tank page <em>load time</em></li>
+    <li data-id="start" data-at="3,1" data-shape="code">NetLogic Start</li>
+    <li data-id="db" data-at="4,1" data-shape="db">Database query</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="scen" data-to="page">open</li>
+    <li data-from="page" data-to="start">Start</li>
+    <li data-from="start" data-to="db">query</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow scen page cold start; set page 3.1 s">Baseline: run the recorded scenario from a cold start. The Tank page takes 3.1 s to appear.</li>
+    <li data-act="flow scen page again; set page 1.2 s; warn page">Opening the page again takes 1.2 s. That may only be caching, so compare a cold start with a cold start.</li>
+    <li data-act="clear page; set page 3.1 s; flow page start; set start 2600 ms; warn start">Evidence: the page's NetLogic Start takes 2600 ms, above the 2000 ms the lifecycle documentation warns about.</li>
+    <li data-act="flow start db; set db blocks 2.4 s; fail db">Hypothesis: a blocking database query inside Start. Shrinking an image would not touch this cost.</li>
+    <li data-act="clear start db; set db LongRunningTask; set start 150 ms; ok start db; flow scen page cold start; set page 0.8 s; ok page">Move the query into a long-running task, change nothing else, and repeat the same cold start: 0.8 s.</li>
+  </ol>
+  <figcaption>Illustrative timings; a Start time above 2000 ms is evidence, not a target to approach.</figcaption>
+</figure><p class="takeaway">Optimize the observed bottleneck, not the most interesting subsystem.</p></article>
+</section>
+<section data-topic="ch43-t06" data-title="Testing and support evidence" data-kind="practice" data-objective="Prepare a reproducible, appropriately scoped problem report." data-sources="t3-debug">
+<article class="slide" id="ch43-t06-s01"><h2>Give another engineer a reproducible question</h2><p class="claim">A useful support package identifies the version, target, expected behavior, actual behavior and exact reproduction. Reduce the project until the symptom remains with the fewest dependencies. Keep logs and observations tied to that reproduction.</p><ul><li>Compare Emulator and the intended target.</li><li>Repeat navigation, reconnection and restart.</li><li>Use stable Web automation IDs for repeatable UI checks.</li></ul><p class="takeaway">A minimal failing example is stronger evidence than a large unexplained archive.</p></article>
+</section>

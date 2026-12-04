@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>39 Appendix: Connect to an external ODBC Database | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch39" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1"><b>T1</b> Essentials</a><a href="../index.html#tier-2" aria-current="true"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-2">T2 Developer</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">39</span> Appendix: Connect to an external ODBC Database</h1><span class="context-pill"><span>Data context</span>Data storage</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch39-t01-s01" data-topic-link="ch39-t01" title="ODBC connection parameters and compatibility"><span class="topic-index">01</span><span class="topic-title">ODBC connection parameters and compatibility</span></a></li><li><a href="#ch39-t02-s01" data-topic-link="ch39-t02" title="Create the SQL Server database"><span class="topic-index">02</span><span class="topic-title">Create the SQL Server database</span></a></li><li><a href="#ch39-t03-s01" data-topic-link="ch39-t03" title="SQL Server login, database user, and least privilege"><span class="topic-index">03</span><span class="topic-title">SQL Server login, database user, and least privilege</span></a></li><li><a href="#ch39-t04-s01" data-topic-link="ch39-t04" title="Optional Windows ODBC Data Source configuration"><span class="topic-index">04</span><span class="topic-title">Optional Windows ODBC Data Source configuration</span></a></li><li><a href="#ch39-t05-s01" data-topic-link="ch39-t05" title="External database resilience and recovery"><span class="topic-index">05</span><span class="topic-title">External database resilience and recovery</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch22.html" target="_blank" rel="noopener"><span class="chapter-number">22</span> DataStores<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch39-t01-s01" data-topic-id="ch39-t01" data-topic-title="ODBC connection parameters and compatibility" data-kind="concept">
+    <h2>ODBC connects the application to a managed relational service</h2>
+    <p class="claim">An ODBC DataStore lets Optix query or populate a supported SQL Server or MySQL database. Configure DBMS type, server, database, credentials, and any required port or Windows DSN. The database must be provisioned separately. Historical “SQL Server 2012 or higher” guidance is not a current guarantee for every newer server, driver, or target platform.</p>
+    <figure data-scene="4x1">
+  <ul data-actors="">
+    <li data-id="logger" data-at="1,1" data-shape="table">Data logger <em>Tank1.Level</em></li>
+    <li data-id="store" data-at="2,1" data-shape="gear">ODBC DataStore <em>Optix object</em></li>
+    <li data-id="driver" data-at="3,1" data-shape="package">ODBC driver <em>on the target</em></li>
+    <li data-id="db" data-at="4,1" data-shape="db">SQL Server <em>TrainingDB</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="logger" data-to="store">records</li>
+    <li data-from="store" data-to="driver">settings</li>
+    <li data-from="driver" data-to="db">port 1433</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set store SQL Server; glow store">The DataStore names the DBMS type, server, database, port and credentials. On Windows, a DSN can supply them instead.</li>
+    <li data-act="flow logger store 42 %; flow store driver 42 %; fail driver; set driver not installed">A logger writes a record, but the target has no supported driver. Selecting SQL Server in Optix installs nothing.</li>
+    <li data-act="clear driver; set driver supported; ok driver; flow driver db connect; fail db; set db no database">With a supported driver installed, the server answers, but TrainingDB does not exist. The database is provisioned separately.</li>
+    <li data-act="clear db; set db TrainingDB ready; flow logger store 42 %; flow store driver 42 %; flow driver db 42 %; ok db">After the administrator creates the database and authorizes the account, records arrive. The server enforces permissions and owns storage and recovery.</li>
+  </ol>
+  <figcaption>Port 0 resolves to the DBMS default: 1433 for SQL Server, 3306 for MySQL.</figcaption>
+</figure>
+    <p class="takeaway">Verify the exact supported combination, not only the server brand.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-odbc-database.html" target="_blank" rel="noopener">Create an ODBC database</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database.html" target="_blank" rel="noopener">Database objects</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/release-notes-ditamap/application-notes.html" target="_blank" rel="noopener">FactoryTalk Optix 1.8 application notes</a></li></ul></details><article class="slide" id="ch39-t02-s01" data-topic-id="ch39-t02" data-topic-title="Create the SQL Server database" data-kind="practice">
+    <h2>The connection names an existing database</h2>
+    <p class="claim">Use an authorized database-administration account to create the training database in SQL Server Management Studio. Confirm the server instance and database name before configuring Optix. Database creation, application-user mapping, and Optix table creation are different stages. A successful connection to the wrong database can be more misleading than a clear connection failure.</p>
+    <ol><li>Select the intended server, then Databases and New Database.</li><li>Choose the training database name and review storage defaults.</li><li>Confirm it exists before mapping the application account.</li></ol>
+    <p class="takeaway">Provision the database deliberately; do not expect the HMI to administer the server.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/databases/create-a-database?view=sql-server-ver17" target="_blank" rel="noopener">Microsoft SQL Server database creation: supplemental administration guidance</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-odbc-database.html" target="_blank" rel="noopener">Create an ODBC database</a></li></ul></details><article class="slide" id="ch39-t03-s01" data-topic-id="ch39-t03" data-topic-title="SQL Server login, database user, and least privilege" data-kind="practice">
+    <h2>An application account should not own the whole database by habit</h2>
+    <p class="claim">A SQL Server login authenticates to the server; its database user and roles determine access inside a database. Map the Optix account to the intended database and grant the operations it needs. Historical demonstrations often use db_owner for convenience, but that role can perform broad administration, including dropping a database. It is not a safe default recommendation.</p>
+    <ol><li>Create or select the dedicated application login.</li><li>Map its user to the training database.</li><li>Test required operations and a deliberately unauthorized operation.</li></ol>
+    <p class="takeaway">Separate provisioning privileges from routine application access.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://learn.microsoft.com/en-us/sql/relational-databases/security/authentication-access/database-level-roles?view=sql-server-ver17" target="_blank" rel="noopener">Microsoft SQL Server database roles: permissions and db_owner scope</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-odbc-database.html" target="_blank" rel="noopener">Create an ODBC database</a></li></ul></details><article class="slide" id="ch39-t04-s01" data-topic-id="ch39-t04" data-topic-title="Optional Windows ODBC Data Source configuration" data-kind="practice">
+    <h2>A DSN packages connection settings on the target machine</h2>
+    <p class="claim">On Windows, an optional Data Source Name can hold ODBC connection properties. Configure the appropriate 64-bit driver and DSN on the runtime target, not only the engineering laptop. Current Optix help states that a specified DSN supplies connection properties; manually entered server, port, database, username, and password fields do not override it.</p>
+    <ol><li>Choose the supported SQL Server or MySQL driver.</li><li>Set DSN name, default database, and authorized credentials.</li><li>Test using the runtime&#x27;s execution context and inspect the actual database reached.</li></ol>
+    <p class="takeaway">When a DSN is used, diagnose its settings first.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-odbc-database.html" target="_blank" rel="noopener">Create an ODBC database</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/release-notes-ditamap/application-notes.html" target="_blank" rel="noopener">FactoryTalk Optix 1.8 application notes</a></li></ul></details><article class="slide" id="ch39-t05-s01" data-topic-id="ch39-t05" data-topic-title="External database resilience and recovery" data-kind="concept">
+    <h2>A remote store moves responsibility; it does not remove it</h2>
+    <p class="claim">Protect database credentials, restrict the application account, and assign ownership for database availability and backup. Store and Forward can buffer temporary connection loss when configured, but it has capacity and memory limits. Test reconnection and replay against expected rows. In HA, local embedded databases are not automatically synchronized; failover-critical logging belongs in the documented external-store design.</p>
+    <figure data-scene="4x1">
+  <ul data-actors="">
+    <li data-id="logger" data-at="1,1" data-shape="table">Data logger <em>Optix</em></li>
+    <li data-id="sf" data-at="2,1" data-shape="package">Store and Forward <em>buffer</em></li>
+    <li data-id="db" data-at="3,1" data-shape="db">External database</li>
+    <li data-id="bak" data-at="4,1" data-shape="folder">Backup <em>assigned owner</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="logger" data-to="sf">rows</li>
+    <li data-from="sf" data-to="db">forward</li>
+    <li data-from="db" data-to="bak">backup</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow logger sf row 100; flow sf db row 100; set db 100 rows">Normal operation: each logged row passes through to the external database.</li>
+    <li data-act="cut sf db; flow logger sf row 101; set sf 30 buffered; warn sf">Outage: the database link drops. Store and Forward holds new rows within its configured capacity and memory.</li>
+    <li data-act="set sf buffer full; fail sf">A longer outage fills the buffer. Rows beyond its capacity can be lost; monitor buffer use and overflow instead of assuming none were.</li>
+    <li data-act="link sf db; clear sf; set sf 0 buffered; flow sf db replay; set db 148 of 150; warn db">The service recovers and the buffer replays. Comparing stored rows with the expected IDs and timestamps shows 2 of 150 missing.</li>
+    <li data-act="flow db bak backup; set bak restore tested; ok bak">Losing the database itself is a different failure. Only a tested backup and restore protects that longer-term evidence.</li>
+  </ol>
+  <figcaption>Illustrative row counts; in HA, embedded local databases are not synchronized between nodes.</figcaption>
+</figure>
+    <p class="takeaway">Prove recovery with records, not a restored network icon.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/store-and-forward.html" target="_blank" rel="noopener">Store and Forward</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/best_practices/high_availability_best_practices.html" target="_blank" rel="noopener">High Availability best practices</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-odbc-database.html" target="_blank" rel="noopener">Create an ODBC database</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch40.html" hidden>Next chapter: 40 Appendix: Connect to an External InfluxDB instance<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">39</span> Appendix: Connect to an external ODBC Database</p><ul class="prereq-list"><li><a href="ch22.html" target="_blank" rel="noopener"><span class="chapter-number">22</span> DataStores<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

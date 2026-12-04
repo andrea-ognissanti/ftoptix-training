@@ -1,0 +1,25 @@
+<section data-slide="ch34-t01-s01">
+  <h3>Teach</h3><p>Configure authentication Type/mode, server Address, domain, and CA certificate as appropriate; OAuth uses token-related properties instead. Current help describes model user creation at domain login and mapping existing groups. It also describes membership updates after successful authentication. Roles are project access concepts and must be assigned deliberately.</p>
+  <h3>Ask</h3><p>Will every directory group automatically gain a matching powerful Optix role? No. Existing model group mapping and project role configuration need review.</p>
+  <h3>Watch for</h3><p>The curriculum's runtime group-creation example, Optix_Sample_AssignRolesToGroupsAtRuntime, is a sample reference, not a guarantee of built-in automatic group creation. Review any such NetLogic against the current API before use; this chapter includes no unverified C# implementation.</p>
+</section>
+<section data-slide="ch34-t01-s02">
+  <h3>Teach</h3><p>Separate three situations: a new login attempt, an existing authenticated session, and current group retrieval. Historical claims that login is always externally validated, passwords are never cached, and offline login is impossible are too absolute across supported modes. The 1.8 Application notes explicitly allow only the domain user who started runtime to log on when AD is offline, while groups cannot be retrieved.</p>
+  <h3>Ask</h3><p>Why might an offline login succeed but group-based access be incomplete? Authentication and group retrieval are different steps, and the documented exception does not restore directory group information.</p>
+  <h3>Watch for</h3><p>Do not generalize this AD exception to LDAP, OAuth, every user, or every device. Design an approved contingency procedure and verify it on the selected platform without sharing accounts.</p>
+</section>
+<section data-slide="ch34-t02-s01">
+  <h3>Teach</h3><p>The current matrix lists Model, Local, AD, LDAP, and OAuth on Windows; Ubuntu 22 has Model, LDAP, and OAuth; embedded has Model, AD, LDAP, and OAuth. Read the current matrix for the exact deployed release. Configure the authentication mode now explicitly supports ldaps:// before the server address. Older no-LDAPS training must not be repeated as current fact.</p>
+  <h3>Ask</h3><p>Why is a numeric server IP sometimes insufficient? DNS name and certificate identity, directory resolution, and the documented full-server-name requirement matter. Check trust and synchronized clocks.</p>
+  <h3>Watch for</h3><p>Do not infer port or TLS mode solely from the word LDAP. Use the directory's approved endpoint and CA file. An LDAP test container is not a production directory-hardening reference.</p>
+</section>
+<section data-slide="ch34-t02-s02">
+  <h3>Teach</h3><p>Define PKCE as Proof Key for Code Exchange and JWKS as the JSON Web Key Set endpoint. Current Optix help documents RS256 tokens and configurable issuer, audience, authorization/token/logout paths, client ID, redirect URI, and name/group claims. Use provider-specific registration rather than copying example tenant identifiers.</p>
+  <h3>Ask</h3><p>Will increasing Optix's Model password length policy change an external directory's password policy? No. The official authentication page limits those project password policies to Model users.</p>
+  <h3>Watch for</h3><p>Test Web login/logout popups and blocked-popup behavior, expired or incorrect tokens, and group claims. OAuth mode is documented as separate from the combined Model/Local/Domain modes; do not promise arbitrary fallback combinations.</p>
+</section>
+<section data-slide="ch34-t03-s01">
+  <h3>Teach</h3><p>The 1.8 System features page confirms ThinManager pass-through to Optix in a ThinManager container. That establishes the feature, not every extension/firmware compatibility combination. Confirm supported ThinManager product and extension versions before commissioning and follow the container chapter for deployment and entitlement details.</p>
+  <h3>Ask</h3><p>If the operator is authenticated by ThinManager, may they automatically release a protected batch? No. Mapped project authorization and any required signature workflow still apply.</p>
+  <h3>Watch for</h3><p>Pass-through identity is not a universal single-sign-on claim for every browser or standalone runtime. Test user changes, logout/session lifecycle, and denied actions on the selected supported integration.</p>
+</section>

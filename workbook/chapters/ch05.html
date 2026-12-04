@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 Entitlements | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch05" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1" aria-current="true"><b>T1</b> Essentials</a><a href="../index.html#tier-2"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-1">T1 Essentials</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">05</span> Entitlements</h1><span class="context-pill"><span>Data context</span>Foundations</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch05-t01-s01" data-topic-link="ch05-t01" title="Entitlements and organization ownership"><span class="topic-index">01</span><span class="topic-title">Entitlements and organization ownership</span></a></li><li><a href="#ch05-t02-s01" data-topic-link="ch05-t02" title="Assign and release Studio entitlements"><span class="topic-index">02</span><span class="topic-title">Assign and release Studio entitlements</span></a></li><li><a href="#ch05-t03-s01" data-topic-link="ch05-t03" title="Runtime entitlements on panels and IPCs"><span class="topic-index">03</span><span class="topic-title">Runtime entitlements on panels and IPCs</span></a></li><li><a href="#ch05-t04-s01" data-topic-link="ch05-t04" title="Use the entitlement tutorial as a controlled procedure"><span class="topic-index">04</span><span class="topic-title">Use the entitlement tutorial as a controlled procedure</span></a></li><li><a href="#ch05-t05-s01" data-topic-link="ch05-t05" title="Current Runtime sizing and extended capabilities"><span class="topic-index">05</span><span class="topic-title">Current Runtime sizing and extended capabilities</span></a></li><li><a href="#ch05-t06-s01" data-topic-link="ch05-t06" title="Activation, rehost, renewals and evaluation limits"><span class="topic-index">06</span><span class="topic-title">Activation, rehost, renewals and evaluation limits</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch01.html" target="_blank" rel="noopener"><span class="chapter-number">01</span> Getting started<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch05-t01-s01" data-topic-id="ch05-t01" data-topic-title="Entitlements and organization ownership" data-kind="concept"><h2>Buying, allocating and using are different steps</h2><p class="claim">An entitlement is the right to use licensed capabilities. A purchased entitlement first appears for its purchaser, then must be allocated to the intended FactoryTalk Hub organization and assigned or activated appropriately.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="buyer" data-at="1,1" data-shape="user">Purchaser <em>MyRockwell account</em></li>
+    <li data-id="org" data-at="2,1" data-shape="cloud">Organization <em>FactoryTalk Hub</em></li>
+    <li data-id="eng" data-at="3,1" data-shape="user">Engineer <em>Studio</em></li>
+    <li data-id="target" data-at="3,2" data-shape="device">Runtime target <em>panel or IPC</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="buyer" data-to="org">allocate</li>
+    <li data-from="org" data-to="eng">assign</li>
+    <li data-from="org" data-to="target">activate</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set buyer 2 purchased; glow buyer">A purchase first appears for the purchaser: Studio and Runtime entitlements, not yet usable by anyone else.</li>
+    <li data-act="flow buyer org 2 entitlements; set buyer 0 held; set org 2 available">The purchaser allocates them to the organization that will own and maintain the machine.</li>
+    <li data-act="flow org eng Studio; set org 1 available; ok eng; set eng Studio active">The organization assigns the Studio entitlement to an authorized engineer.</li>
+    <li data-act="flow org target Runtime; set org 0 available; ok target; set target activated">The Runtime entitlement is activated on the deployed target that runs the application.</li>
+    <li data-act="glow org">Ownership stays with the organization: handover, maintenance and recovery all start there.</li>
+  </ol>
+  <figcaption>Purchase, allocation and use are three separate steps, often done by different people.</figcaption>
+</figure><p class="takeaway">Resolve who owns the entitlement before commissioning.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/best_practices/organizations_and_entitlements.html" target="_blank" rel="noopener">Organizations and Entitlements: ownership and management scenarios</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/faqs/licensing_and_accounts_faqs.html" target="_blank" rel="noopener">Licensing and accounts FAQs: engineering versus runtime and two-hour evaluation limit</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-studio-setup/factorytalk-optix-studio-pro-upgrade.html" target="_blank" rel="noopener">Studio Pro entitlement: allocation, activation and rehost procedures</a></li></ul></details><article class="slide" id="ch05-t02-s01" data-topic-id="ch05-t02" data-topic-title="Assign and release Studio entitlements" data-kind="concept"><h2>A Studio entitlement follows an authorized engineer</h2><p class="claim">An available Studio entitlement can be assigned to an eligible organization user. Releasing or rehosting it allows another authorized user to use it; sharing credentials is not the reassignment mechanism.</p><figure data-scene="3x2" data-demo="entitlement">
+  <ul data-actors="">
+    <li data-id="org" data-at="2,1" data-shape="cloud">Organization <em>1 entitlement</em></li>
+    <li data-id="anna" data-at="1,2" data-shape="user">Engineer A</li>
+    <li data-id="ben" data-at="3,2" data-shape="user">Engineer B</li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="org" data-to="anna">assign</li>
+    <li data-from="org" data-to="ben">assign</li>
+  </ul>
+  <ol data-steps="">
+    <li>Available: the organization has one unused Studio entitlement.</li>
+    <li>Assigned: Engineer A activates the entitled Studio capabilities.</li>
+    <li>Engineer B cannot receive it while Engineer A holds it.</li>
+    <li>Released: the entitlement returns to the organization and can be assigned to Engineer B.</li>
+  </ol>
+  <figcaption>Teaching simulation of the organization rule. Use Studio or the organization dashboard with the required permissions.</figcaption>
+</figure><p class="takeaway">Reassign entitlement rights, not another person&#x27;s login.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-studio-setup/factorytalk-optix-studio-pro-upgrade.html" target="_blank" rel="noopener">Studio Pro entitlement: allocation, activation and rehost procedures</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/best_practices/organizations_and_entitlements.html" target="_blank" rel="noopener">Organizations and Entitlements: ownership and management scenarios</a></li></ul></details><article class="slide" id="ch05-t03-s01" data-topic-id="ch05-t03" data-topic-title="Runtime entitlements on panels and IPCs" data-kind="concept"><h2>The deployed target needs its own capacity</h2><p class="claim">Embedded products may include a preinstalled Runtime entitlement. A supported industrial PC normally needs Runtime Tools and activation. In either case, compare the application&#x27;s demand with that target&#x27;s actual entitlement.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="pc" data-at="1,1" data-shape="client">Engineering PC <em>Studio</em></li>
+    <li data-id="org" data-at="1,2" data-shape="cloud">Organization</li>
+    <li data-id="panel" data-at="3,1" data-shape="screen">Embedded panel</li>
+    <li data-id="ipc" data-at="3,2" data-shape="server">Industrial PC</li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="pc" data-to="panel">deploy</li>
+    <li data-from="pc" data-to="ipc">deploy</li>
+    <li data-from="org" data-to="ipc">activate</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="ok pc; set pc Studio licensed">Studio is licensed on the engineering PC. That entitlement covers engineering, not the targets.</li>
+    <li data-act="flow pc panel app; ok panel; set panel preinstalled">The embedded panel ships with a preinstalled Runtime entitlement. Compare its size with the application&#x27;s demand.</li>
+    <li data-act="flow pc ipc app; fail ipc; set ipc no entitlement">The industrial PC receives the same application but has no Runtime entitlement yet.</li>
+    <li data-act="flow org ipc Runtime; ok ipc; set ipc activated">Install Runtime Tools on the IPC and activate an entitlement from the organization.</li>
+    <li data-act="set pc demand grows; warn panel; set panel check upgrade">The application grows: recalculate its demand. Not every device accepts every package upgrade.</li>
+  </ol>
+  <figcaption>Each deployed target needs its own Runtime capacity.</figcaption>
+</figure><p class="takeaway">A licensed engineering PC does not license the runtime target.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-runtime-setup/factorytalk-optix-runtime-entitlement.html" target="_blank" rel="noopener">Runtime entitlements: online/offline activation, rehost, renewals and upgrades</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/quick_reference_guide/runtime_entitlements.html" target="_blank" rel="noopener">Runtime entitlement quick reference: tokens are not cumulative</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-landing-page/runtime-sizing.html" target="_blank" rel="noopener">Runtime Sizing: presentation, features, connections and interoperability</a></li></ul></details><article class="slide" id="ch05-t04-s01" data-topic-id="ch05-t04" data-topic-title="Use the entitlement tutorial as a controlled procedure" data-kind="practice"><h2>Rehearse the decision, not a purchase</h2><p class="claim">The official entitlement guidance separates Studio assignment from Runtime activation. Identify the relevant procedure and required account authority before making a licensing change.</p><ol><li>Choose Studio or Runtime and the correct operating system.</li><li>Confirm organization, available entitlement and intended user or device.</li><li>Read activation, release and recovery instructions before proceeding.</li></ol><p class="takeaway">A classroom exercise should not consume or release a production entitlement.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap.html" target="_blank" rel="noopener">FactoryTalk Optix Installation Guide: setup and entitlement procedure index</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-studio-setup/factorytalk-optix-studio-pro-upgrade.html" target="_blank" rel="noopener">Studio Pro entitlement: allocation, activation and rehost procedures</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-runtime-setup/factorytalk-optix-runtime-entitlement.html" target="_blank" rel="noopener">Runtime entitlements: online/offline activation, rehost, renewals and upgrades</a></li></ul></details><article class="slide" id="ch05-t05-s01" data-topic-id="ch05-t05" data-topic-title="Current Runtime sizing and extended capabilities" data-kind="practice"><h2>Size the architecture you will deploy</h2><p class="claim">Review Base Feature Tokens and Extended Feature Tokens with the current entitlement offering. High Availability and workstation clients introduce requirements that an old HMI token example cannot establish.</p><ol><li>Inventory presentation clients, features, connections and interoperability.</li><li>Use Runtime Sizing and verify the generated application&#x27;s demand.</li><li>Confirm supported web/workstation counts and any cluster-specific entitlement requirements.</li></ol><p class="takeaway">Do not infer today&#x27;s package or client rights from yesterday&#x27;s total.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-landing-page/runtime-sizing.html" target="_blank" rel="noopener">Runtime Sizing: presentation, features, connections and interoperability</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-runtime-setup/factorytalk-optix-runtime-entitlement.html" target="_blank" rel="noopener">Runtime entitlements: online/offline activation, rehost, renewals and upgrades</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/high-availability-setup/ha_cluster_installation.html" target="_blank" rel="noopener">Install the High Availability cluster: prerequisites, versions and entitlement confirmation</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/configure-a-web-presentation-engine.html" target="_blank" rel="noopener">Configure a web presentation engine: HTTPS, source policies, client limits and upload access</a></li></ul></details><article class="slide" id="ch05-t06-s01" data-topic-id="ch05-t06" data-topic-title="Activation, rehost, renewals and evaluation limits" data-kind="concept"><h2>Activation belongs in the deployment plan</h2><p class="claim">Runtime entitlements support online and offline activation procedures on supported targets. Replacement, renewal and upgrades need a planned entitlement lifecycle, not a copied activation file from another machine.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="org" data-at="2,1" data-shape="cloud">Organization</li>
+    <li data-id="renew" data-at="3,1" data-shape="timer">Renewal date</li>
+    <li data-id="a" data-at="1,2" data-shape="device">Target A <em>in service</em></li>
+    <li data-id="b" data-at="3,2" data-shape="device">Target B <em>replacement</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="org" data-to="a">activate</li>
+    <li data-from="org" data-to="b">activate</li>
+    <li data-from="a" data-to="b" data-hidden="">copied file</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow org a entitlement; ok a; set a activated">Activate on the target with the procedure that fits its connectivity: online, or offline through the authorized file exchange.</li>
+    <li data-act="set renew 30 days left; warn renew">Maintain: track renewal dates and whether the application now needs more capacity.</li>
+    <li data-act="cut a b; flow a b activation">Target A is replaced. Copying its activation data to Target B is not a transfer.</li>
+    <li data-act="flow a org release; set a released; dim a">Release or rehost through the authorized process: the entitlement returns to the organization.</li>
+    <li data-act="flow org b entitlement; ok b; set b activated">Activate the entitlement on Target B.</li>
+  </ol>
+  <figcaption>Activation, renewal and rehost are planned steps of the deployment lifecycle.</figcaption>
+</figure><p class="takeaway">Plan activation, renewal and rehost before the target ships.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-runtime-setup/factorytalk-optix-runtime-entitlement.html" target="_blank" rel="noopener">Runtime entitlements: online/offline activation, rehost, renewals and upgrades</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/faqs/licensing_and_accounts_faqs.html" target="_blank" rel="noopener">Licensing and accounts FAQs: engineering versus runtime and two-hour evaluation limit</a></li></ul></details><article class="slide" id="ch05-t06-s02" data-topic-id="ch05-t06" data-topic-title="Activation, rehost, renewals and evaluation limits" data-kind="concept"><h2>Without an entitlement, the runtime stops</h2><p class="claim">A deployed application without a valid Runtime entitlement runs for a limited evaluation time and stops after 120 minutes. Activating an entitlement on that target removes the limit.</p>
+<figure data-scene="3x2" data-demo="runtime-timer">
+  <ul data-actors="">
+    <li data-id="target" data-at="2,1" data-shape="device">Runtime target</li>
+    <li data-id="key" data-at="1,2" data-shape="key">Entitlement</li>
+    <li data-id="clock" data-at="3,2" data-shape="timer">Evaluation limit</li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="key" data-to="target" data-hidden="">activate</li>
+    <li data-from="clock" data-to="target">limit</li>
+  </ul>
+  <ol data-steps="">
+    <li>Start the runtime on a target that has no entitlement.</li>
+    <li>The application runs while the 120-minute evaluation limit elapses.</li>
+    <li>At 120 minutes the runtime stops.</li>
+    <li>Activate an entitlement on the target: the runtime keeps running without the limit.</li>
+  </ol>
+  <figcaption>Accelerated teaching simulation: one second represents twenty minutes.</figcaption>
+</figure>
+<p class="takeaway">Evaluation time is not a production operating strategy.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-runtime-setup/factorytalk-optix-runtime-entitlement.html" target="_blank" rel="noopener">Runtime entitlements: online/offline activation, rehost, renewals and upgrades</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/faqs/licensing_and_accounts_faqs.html" target="_blank" rel="noopener">Licensing and accounts FAQs: engineering versus runtime and two-hour evaluation limit</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch06.html" hidden>Next chapter: 06 Define communication drivers and tags<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">05</span> Entitlements</p><ul class="prereq-list"><li><a href="ch01.html" target="_blank" rel="noopener"><span class="chapter-number">01</span> Getting started<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

@@ -1,0 +1,115 @@
+<section data-topic="ch05-t01" data-title="Entitlements and organization ownership" data-kind="concept" data-objective="Distinguish purchase, organization allocation and actual entitlement use." data-sources="t1-organizations t1-license-faq t1-studio-pro">
+  <article class="slide" id="ch05-t01-s01"><h2>Buying, allocating and using are different steps</h2><p class="claim">An entitlement is the right to use licensed capabilities. A purchased entitlement first appears for its purchaser, then must be allocated to the intended FactoryTalk Hub organization and assigned or activated appropriately.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="buyer" data-at="1,1" data-shape="user">Purchaser <em>MyRockwell account</em></li>
+    <li data-id="org" data-at="2,1" data-shape="cloud">Organization <em>FactoryTalk Hub</em></li>
+    <li data-id="eng" data-at="3,1" data-shape="user">Engineer <em>Studio</em></li>
+    <li data-id="target" data-at="3,2" data-shape="device">Runtime target <em>panel or IPC</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="buyer" data-to="org">allocate</li>
+    <li data-from="org" data-to="eng">assign</li>
+    <li data-from="org" data-to="target">activate</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set buyer 2 purchased; glow buyer">A purchase first appears for the purchaser: Studio and Runtime entitlements, not yet usable by anyone else.</li>
+    <li data-act="flow buyer org 2 entitlements; set buyer 0 held; set org 2 available">The purchaser allocates them to the organization that will own and maintain the machine.</li>
+    <li data-act="flow org eng Studio; set org 1 available; ok eng; set eng Studio active">The organization assigns the Studio entitlement to an authorized engineer.</li>
+    <li data-act="flow org target Runtime; set org 0 available; ok target; set target activated">The Runtime entitlement is activated on the deployed target that runs the application.</li>
+    <li data-act="glow org">Ownership stays with the organization: handover, maintenance and recovery all start there.</li>
+  </ol>
+  <figcaption>Purchase, allocation and use are three separate steps, often done by different people.</figcaption>
+</figure><p class="takeaway">Resolve who owns the entitlement before commissioning.</p></article>
+</section>
+<section data-topic="ch05-t02" data-title="Assign and release Studio entitlements" data-kind="concept" data-objective="Explain how a Studio entitlement can be reassigned within an organization." data-sources="t1-studio-pro t1-organizations">
+  <article class="slide" id="ch05-t02-s01"><h2>A Studio entitlement follows an authorized engineer</h2><p class="claim">An available Studio entitlement can be assigned to an eligible organization user. Releasing or rehosting it allows another authorized user to use it; sharing credentials is not the reassignment mechanism.</p><figure data-scene="3x2" data-demo="entitlement">
+  <ul data-actors>
+    <li data-id="org" data-at="2,1" data-shape="cloud">Organization <em>1 entitlement</em></li>
+    <li data-id="anna" data-at="1,2" data-shape="user">Engineer A</li>
+    <li data-id="ben" data-at="3,2" data-shape="user">Engineer B</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="org" data-to="anna">assign</li>
+    <li data-from="org" data-to="ben">assign</li>
+  </ul>
+  <ol data-steps>
+    <li>Available: the organization has one unused Studio entitlement.</li>
+    <li>Assigned: Engineer A activates the entitled Studio capabilities.</li>
+    <li>Engineer B cannot receive it while Engineer A holds it.</li>
+    <li>Released: the entitlement returns to the organization and can be assigned to Engineer B.</li>
+  </ol>
+  <figcaption>Teaching simulation of the organization rule. Use Studio or the organization dashboard with the required permissions.</figcaption>
+</figure><p class="takeaway">Reassign entitlement rights, not another person's login.</p></article>
+</section>
+<section data-topic="ch05-t03" data-title="Runtime entitlements on panels and IPCs" data-kind="concept" data-objective="Distinguish a preinstalled device entitlement from manual Runtime activation." data-sources="t1-runtime-entitlement t1-runtime-quickref t1-sizing">
+  <article class="slide" id="ch05-t03-s01"><h2>The deployed target needs its own capacity</h2><p class="claim">Embedded products may include a preinstalled Runtime entitlement. A supported industrial PC normally needs Runtime Tools and activation. In either case, compare the application's demand with that target's actual entitlement.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="pc" data-at="1,1" data-shape="client">Engineering PC <em>Studio</em></li>
+    <li data-id="org" data-at="1,2" data-shape="cloud">Organization</li>
+    <li data-id="panel" data-at="3,1" data-shape="screen">Embedded panel</li>
+    <li data-id="ipc" data-at="3,2" data-shape="server">Industrial PC</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="pc" data-to="panel">deploy</li>
+    <li data-from="pc" data-to="ipc">deploy</li>
+    <li data-from="org" data-to="ipc">activate</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="ok pc; set pc Studio licensed">Studio is licensed on the engineering PC. That entitlement covers engineering, not the targets.</li>
+    <li data-act="flow pc panel app; ok panel; set panel preinstalled">The embedded panel ships with a preinstalled Runtime entitlement. Compare its size with the application's demand.</li>
+    <li data-act="flow pc ipc app; fail ipc; set ipc no entitlement">The industrial PC receives the same application but has no Runtime entitlement yet.</li>
+    <li data-act="flow org ipc Runtime; ok ipc; set ipc activated">Install Runtime Tools on the IPC and activate an entitlement from the organization.</li>
+    <li data-act="set pc demand grows; warn panel; set panel check upgrade">The application grows: recalculate its demand. Not every device accepts every package upgrade.</li>
+  </ol>
+  <figcaption>Each deployed target needs its own Runtime capacity.</figcaption>
+</figure><p class="takeaway">A licensed engineering PC does not license the runtime target.</p></article>
+</section>
+<section data-topic="ch05-t04" data-title="Use the entitlement tutorial as a controlled procedure" data-kind="practice" data-objective="Follow the correct licensing procedure without changing an unrelated organization or device." data-sources="t1-install t1-studio-pro t1-runtime-entitlement">
+  <article class="slide" id="ch05-t04-s01"><h2>Rehearse the decision, not a purchase</h2><p class="claim">The official entitlement guidance separates Studio assignment from Runtime activation. Identify the relevant procedure and required account authority before making a licensing change.</p><ol><li>Choose Studio or Runtime and the correct operating system.</li><li>Confirm organization, available entitlement and intended user or device.</li><li>Read activation, release and recovery instructions before proceeding.</li></ol><p class="takeaway">A classroom exercise should not consume or release a production entitlement.</p></article>
+</section>
+<section data-topic="ch05-t05" data-title="Current Runtime sizing and extended capabilities" data-kind="practice" data-objective="Check current feature categories and client requirements rather than apply legacy totals." data-sources="t1-sizing t1-runtime-entitlement t1-ha-install t1-web-engine">
+  <article class="slide" id="ch05-t05-s01"><h2>Size the architecture you will deploy</h2><p class="claim">Review Base Feature Tokens and Extended Feature Tokens with the current entitlement offering. High Availability and workstation clients introduce requirements that an old HMI token example cannot establish.</p><ol><li>Inventory presentation clients, features, connections and interoperability.</li><li>Use Runtime Sizing and verify the generated application's demand.</li><li>Confirm supported web/workstation counts and any cluster-specific entitlement requirements.</li></ol><p class="takeaway">Do not infer today's package or client rights from yesterday's total.</p></article>
+</section>
+<section data-topic="ch05-t06" data-title="Activation, rehost, renewals and evaluation limits" data-kind="concept" data-objective="Plan the Runtime entitlement lifecycle and explain the unlicensed runtime limit." data-sources="t1-runtime-entitlement t1-license-faq">
+  <article class="slide" id="ch05-t06-s01"><h2>Activation belongs in the deployment plan</h2><p class="claim">Runtime entitlements support online and offline activation procedures on supported targets. Replacement, renewal and upgrades need a planned entitlement lifecycle, not a copied activation file from another machine.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="org" data-at="2,1" data-shape="cloud">Organization</li>
+    <li data-id="renew" data-at="3,1" data-shape="timer">Renewal date</li>
+    <li data-id="a" data-at="1,2" data-shape="device">Target A <em>in service</em></li>
+    <li data-id="b" data-at="3,2" data-shape="device">Target B <em>replacement</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="org" data-to="a">activate</li>
+    <li data-from="org" data-to="b">activate</li>
+    <li data-from="a" data-to="b" data-hidden>copied file</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow org a entitlement; ok a; set a activated">Activate on the target with the procedure that fits its connectivity: online, or offline through the authorized file exchange.</li>
+    <li data-act="set renew 30 days left; warn renew">Maintain: track renewal dates and whether the application now needs more capacity.</li>
+    <li data-act="cut a b; flow a b activation">Target A is replaced. Copying its activation data to Target B is not a transfer.</li>
+    <li data-act="flow a org release; set a released; dim a">Release or rehost through the authorized process: the entitlement returns to the organization.</li>
+    <li data-act="flow org b entitlement; ok b; set b activated">Activate the entitlement on Target B.</li>
+  </ol>
+  <figcaption>Activation, renewal and rehost are planned steps of the deployment lifecycle.</figcaption>
+</figure><p class="takeaway">Plan activation, renewal and rehost before the target ships.</p></article>
+  <article class="slide" id="ch05-t06-s02"><h2>Without an entitlement, the runtime stops</h2><p class="claim">A deployed application without a valid Runtime entitlement runs for a limited evaluation time and stops after 120 minutes. Activating an entitlement on that target removes the limit.</p>
+<figure data-scene="3x2" data-demo="runtime-timer">
+  <ul data-actors>
+    <li data-id="target" data-at="2,1" data-shape="device">Runtime target</li>
+    <li data-id="key" data-at="1,2" data-shape="key">Entitlement</li>
+    <li data-id="clock" data-at="3,2" data-shape="timer">Evaluation limit</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="key" data-to="target" data-hidden>activate</li>
+    <li data-from="clock" data-to="target">limit</li>
+  </ul>
+  <ol data-steps>
+    <li>Start the runtime on a target that has no entitlement.</li>
+    <li>The application runs while the 120-minute evaluation limit elapses.</li>
+    <li>At 120 minutes the runtime stops.</li>
+    <li>Activate an entitlement on the target: the runtime keeps running without the limit.</li>
+  </ol>
+  <figcaption>Accelerated teaching simulation: one second represents twenty minutes.</figcaption>
+</figure>
+<p class="takeaway">Evaluation time is not a production operating strategy.</p></article>
+</section>

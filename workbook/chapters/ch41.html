@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>41 Audit signing | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch41" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1"><b>T1</b> Essentials</a><a href="../index.html#tier-2" aria-current="true"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-2">T2 Developer</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">41</span> Audit signing</h1><span class="context-pill"><span>Data context</span>Data security</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch41-t01-s01" data-topic-link="ch41-t01" title="Audit evidence versus electronic approval"><span class="topic-index">01</span><span class="topic-title">Audit evidence versus electronic approval</span></a></li><li><a href="#ch41-t02-s01" data-topic-link="ch41-t02" title="Confirm, Sign, and DoubleSign workflows"><span class="topic-index">02</span><span class="topic-title">Confirm, Sign, and DoubleSign workflows</span></a></li><li><a href="#ch41-t03-s01" data-topic-link="ch41-t03" title="File signing, verification, and compliance boundaries"><span class="topic-index">03</span><span class="topic-title">File signing, verification, and compliance boundaries</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch13.html" target="_blank" rel="noopener"><span class="chapter-number">13</span> Users, Groups, Roles<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch30.html" target="_blank" rel="noopener"><span class="chapter-number">30</span> Reports<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch36.html" target="_blank" rel="noopener"><span class="chapter-number">36</span> Appendix: OPCUA Security<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch41-t01-s01" data-topic-id="ch41-t01" data-topic-title="Audit evidence versus electronic approval" data-kind="concept">
+    <h2>Knowing who acted is different from requiring approval first</h2>
+    <p class="claim">Authentication establishes identity. Event Logger audit history records selected operations, including user, time, node, and changed values when available. Audit signing adds a workflow before a protected change is accepted. Configure signing on the intended variables and record the relevant events; neither an ordinary login nor an audit row alone proves that approval was required.</p>
+    <figure data-scene="4x1">
+  <ul data-actors="">
+    <li data-id="op" data-at="1,1" data-shape="user">Operator <em>logged in</em></li>
+    <li data-id="gate" data-at="2,1" data-shape="lock" data-hidden="">Audit signing <em>workflow</em></li>
+    <li data-id="var" data-at="3,1" data-shape="node" data-value="70 °C">BatchTemp <em>variable</em></li>
+    <li data-id="log" data-at="4,1" data-shape="doc">Event Logger <em>audit history</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="op" data-to="var">write</li>
+    <li data-from="op" data-to="gate"></li>
+    <li data-from="gate" data-to="var"></li>
+    <li data-from="var" data-to="log">event</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set op Anna; ok op">Authentication: Anna logs in. The system now knows who is acting, and nothing more.</li>
+    <li data-act="flow op var 75 °C; set var 75 °C; flow var log event; set log Anna: 70→75">Without signing, Anna changes the batch temperature to 75 °C. The Event Logger records user, time, node, and old and new values.</li>
+    <li data-act="warn log">The row shows who changed the value. It cannot show that an approval was required before the change was accepted.</li>
+    <li data-act="clear log; unlink op var; show gate; flow op gate 80 °C; set gate waiting; warn gate">Audit signing is now configured on BatchTemp. The next change, to 80 °C, stops at the workflow and is not yet accepted.</li>
+    <li data-act="clear gate; set gate signed; ok gate; flow gate var 80 °C; set var 80 °C; flow var log event; set log signed: 75→80; ok log">An authorized signer completes the workflow. Only then is 80 °C accepted, and the event is recorded with its context.</li>
+  </ol>
+  <figcaption>Login identifies, signing gates, the audit log records: three separate controls.</figcaption>
+</figure>
+    <p class="takeaway">Design the approval gate and the audit trail separately, then test them together.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/audit-signing.html" target="_blank" rel="noopener">Audit signing</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/audit-signing/configure-audit-signing.html" target="_blank" rel="noopener">Configure audit signing</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/logger/event-logger.html" target="_blank" rel="noopener">Event logger and audit fields</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/additional-user-assistance/complying-with-the-part-11-regulation.html" target="_blank" rel="noopener">Complying with the Part 11 regulation: procedures and technical controls</a></li></ul></details><article class="slide" id="ch41-t02-s01" data-topic-id="ch41-t02" data-topic-title="Confirm, Sign, and DoubleSign workflows" data-kind="practice">
+    <h2>Choose the evidence required before accepting the change</h2>
+    <p class="claim">ConfirmWorkflow asks for confirmation. SignWorkflow adds authentication by an authorized signer. DoubleSignWorkflow requires two authenticated users, including an authorized second signer. Configure permitted users or groups and any variable-specific overrides, and explain optional notes. A cancelled or unauthorized workflow must not apply the protected value through another unguarded action path.</p>
+    <ol><li>Configure SigningController and the variable&#x27;s AuditSigning Signature.</li><li>Try approved, cancelled, and unauthorized changes.</li><li>Inspect both target value and event evidence for each outcome.</li></ol>
+    <p class="takeaway">Test what does not happen when approval fails.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/audit-signing.html" target="_blank" rel="noopener">Audit signing</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/audit-signing/configure-audit-signing.html" target="_blank" rel="noopener">Configure audit signing</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/audit-signing/audit-signing-reference.html" target="_blank" rel="noopener">Audit signing reference</a></li></ul></details><article class="slide" id="ch41-t03-s01" data-topic-id="ch41-t03" data-topic-title="File signing, verification, and compliance boundaries" data-kind="concept">
+    <h2>A file signature protects the artifact, not the process decision</h2>
+    <p class="claim">The supplied File sign and verify NetLogic can sign generated reports or exported data and verify a file against its signature. This helps detect changed bytes when the verification key is trusted. It does not prove the reported process data was correct or that an operator approved the action. Electronic approval and file integrity solve different problems.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="sensor" data-at="1,1" data-shape="device" data-value="42 %">Level sensor</li>
+    <li data-id="report" data-at="2,1" data-shape="doc">Batch report <em>exported file</em></li>
+    <li data-id="ver" data-at="3,1" data-shape="shield">Verification <em>public key</em></li>
+    <li data-id="key" data-at="2,2" data-shape="key">Private key <em>SignFile</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="sensor" data-to="report"></li>
+    <li data-from="key" data-to="report"></li>
+    <li data-from="report" data-to="ver">file + signature</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow sensor report 42 %; set report Level 42 %">The application writes the batch report, including Level 42 %, to a file.</li>
+    <li data-act="flow key report signature; set report signed; ok report">SignFile uses the protected private key to produce a signature for the file&#x27;s exact bytes.</li>
+    <li data-act="flow report ver; set ver match; ok ver">VerifyFileSignature checks the file with the trusted public key: the bytes still match the signature.</li>
+    <li data-act="clear report ver; set report edited: 24 %; warn report; flow report ver; set ver mismatch; fail ver">Someone edits a copy, changing 42 to 24. Verification fails: the change is detected instead of silently accepted.</li>
+    <li data-act="set sensor not proven; warn sensor">A matching signature would still say nothing about whether the sensor reading was right or whether an operator approved the batch.</li>
+  </ol>
+  <figcaption>The signature is only as trustworthy as the custody of the private key.</figcaption>
+</figure>
+    <p class="takeaway">Integrity evidence is one control within a validated system.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/file-signature-and-verification.html" target="_blank" rel="noopener">File signature and verification</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/file-signature-and-verification/configure-file-signature-and-verification.html" target="_blank" rel="noopener">Configure file signature and verification</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/additional-user-assistance/complying-with-the-part-11-regulation.html" target="_blank" rel="noopener">Complying with the Part 11 regulation: procedures and technical controls</a></li><li><a href="https://raw.githubusercontent.com/FactoryTalk-Optix/NetLogic_CheatSheet/main/pages/audit-signature.md" target="_blank" rel="noopener">NetLogic CheatSheet: audit-signature example, not copied as executable code</a></li></ul></details><article class="slide" id="ch41-t03-s02" data-topic-id="ch41-t03" data-topic-title="File signing, verification, and compliance boundaries" data-kind="concept">
+    <h2>Compliance is a system responsibility</h2>
+    <p class="claim">Features such as audit logging, signature workflows, and file verification can support 21 CFR Part 11 requirements. They do not certify a project automatically. The organization must define access rules, key custody, record retention, procedures, training, and validation evidence for its intended use. Test both successful operations and attempts that should be rejected.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="feat" data-at="1,1" data-shape="package">Optix features <em>audit, signing</em></li>
+    <li data-id="sys" data-at="2,1" data-shape="shield">Validated system <em>intended use</em></li>
+    <li data-id="test" data-at="3,1" data-shape="user">Negative test <em>unauthorized</em></li>
+    <li data-id="rec" data-at="1,2" data-shape="db">Records <em>audit history</em></li>
+    <li data-id="key" data-at="2,2" data-shape="key">Signing keys <em>signer identity</em></li>
+    <li data-id="proc" data-at="3,2" data-shape="doc">Procedures <em>and training</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="feat" data-to="sys">support</li>
+    <li data-from="test" data-to="sys">attempt</li>
+    <li data-from="sys" data-to="rec"></li>
+    <li data-from="sys" data-to="key"></li>
+    <li data-from="sys" data-to="proc"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow feat sys; set sys not certified; warn sys">Audit logging, signature workflows and file verification support 21 CFR Part 11 requirements. Installing them certifies nothing.</li>
+    <li data-act="flow sys rec retrieve; set rec complete; ok rec">Validate record completeness and retrievability: retrieve the audit records, also after a backup and restore.</li>
+    <li data-act="set key custody defined; ok key">Protect signer identity and signing keys: define access rules and who holds custody of each key.</li>
+    <li data-act="set proc documented; ok proc">Document approval, review, recovery and change control, and train the people who follow those procedures.</li>
+    <li data-act="cut test sys; flow test sys sign; set test refused, logged">Test attempts that must fail: an unauthorized signer is refused, and the refusal is recorded.</li>
+    <li data-act="clear sys; set sys evidence; ok sys">Records, keys, procedures and rejection tests together form validation evidence for the organization&#x27;s intended use.</li>
+  </ol>
+  <figcaption>Part 11 requires management procedures as well as technical controls.</figcaption>
+</figure>
+    <p class="takeaway">A feature checklist is not a compliance determination.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/file-signature-and-verification.html" target="_blank" rel="noopener">File signature and verification</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/file-signature-and-verification/configure-file-signature-and-verification.html" target="_blank" rel="noopener">Configure file signature and verification</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/additional-user-assistance/complying-with-the-part-11-regulation.html" target="_blank" rel="noopener">Complying with the Part 11 regulation: procedures and technical controls</a></li><li><a href="https://raw.githubusercontent.com/FactoryTalk-Optix/NetLogic_CheatSheet/main/pages/audit-signature.md" target="_blank" rel="noopener">NetLogic CheatSheet: audit-signature example, not copied as executable code</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch42.html" hidden>Next chapter: 42 NetLogic<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">41</span> Audit signing</p><ul class="prereq-list"><li><a href="ch13.html" target="_blank" rel="noopener"><span class="chapter-number">13</span> Users, Groups, Roles<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch30.html" target="_blank" rel="noopener"><span class="chapter-number">30</span> Reports<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch36.html" target="_blank" rel="noopener"><span class="chapter-number">36</span> Appendix: OPCUA Security<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

@@ -1,0 +1,79 @@
+<section data-topic="ch39-t01" data-title="ODBC connection parameters and compatibility" data-kind="concept" data-objective="Explain an ODBC connection and verify the driver/server combination before configuration." data-sources="t2-odbc t2-database t2-app-notes">
+  <article class="slide" id="ch39-t01-s01">
+    <h2>ODBC connects the application to a managed relational service</h2>
+    <p class="claim">An ODBC DataStore lets Optix query or populate a supported SQL Server or MySQL database. Configure DBMS type, server, database, credentials, and any required port or Windows DSN. The database must be provisioned separately. Historical “SQL Server 2012 or higher” guidance is not a current guarantee for every newer server, driver, or target platform.</p>
+    <figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="logger" data-at="1,1" data-shape="table">Data logger <em>Tank1.Level</em></li>
+    <li data-id="store" data-at="2,1" data-shape="gear">ODBC DataStore <em>Optix object</em></li>
+    <li data-id="driver" data-at="3,1" data-shape="package">ODBC driver <em>on the target</em></li>
+    <li data-id="db" data-at="4,1" data-shape="db">SQL Server <em>TrainingDB</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="logger" data-to="store">records</li>
+    <li data-from="store" data-to="driver">settings</li>
+    <li data-from="driver" data-to="db">port 1433</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set store SQL Server; glow store">The DataStore names the DBMS type, server, database, port and credentials. On Windows, a DSN can supply them instead.</li>
+    <li data-act="flow logger store 42 %; flow store driver 42 %; fail driver; set driver not installed">A logger writes a record, but the target has no supported driver. Selecting SQL Server in Optix installs nothing.</li>
+    <li data-act="clear driver; set driver supported; ok driver; flow driver db connect; fail db; set db no database">With a supported driver installed, the server answers, but TrainingDB does not exist. The database is provisioned separately.</li>
+    <li data-act="clear db; set db TrainingDB ready; flow logger store 42 %; flow store driver 42 %; flow driver db 42 %; ok db">After the administrator creates the database and authorizes the account, records arrive. The server enforces permissions and owns storage and recovery.</li>
+  </ol>
+  <figcaption>Port 0 resolves to the DBMS default: 1433 for SQL Server, 3306 for MySQL.</figcaption>
+</figure>
+    <p class="takeaway">Verify the exact supported combination, not only the server brand.</p>
+  </article>
+</section>
+<section data-topic="ch39-t02" data-title="Create the SQL Server database" data-kind="practice" data-objective="Provision the intended database and confirm its identity before connecting Optix." data-sources="t2-sql-create t2-odbc">
+  <article class="slide" id="ch39-t02-s01">
+    <h2>The connection names an existing database</h2>
+    <p class="claim">Use an authorized database-administration account to create the training database in SQL Server Management Studio. Confirm the server instance and database name before configuring Optix. Database creation, application-user mapping, and Optix table creation are different stages. A successful connection to the wrong database can be more misleading than a clear connection failure.</p>
+    <ol><li>Select the intended server, then Databases and New Database.</li><li>Choose the training database name and review storage defaults.</li><li>Confirm it exists before mapping the application account.</li></ol>
+    <p class="takeaway">Provision the database deliberately; do not expect the HMI to administer the server.</p>
+  </article>
+</section>
+<section data-topic="ch39-t03" data-title="SQL Server login, database user, and least privilege" data-kind="practice" data-objective="Map an application login to the intended database with appropriate permissions." data-sources="t2-sql-roles t2-odbc">
+  <article class="slide" id="ch39-t03-s01">
+    <h2>An application account should not own the whole database by habit</h2>
+    <p class="claim">A SQL Server login authenticates to the server; its database user and roles determine access inside a database. Map the Optix account to the intended database and grant the operations it needs. Historical demonstrations often use db_owner for convenience, but that role can perform broad administration, including dropping a database. It is not a safe default recommendation.</p>
+    <ol><li>Create or select the dedicated application login.</li><li>Map its user to the training database.</li><li>Test required operations and a deliberately unauthorized operation.</li></ol>
+    <p class="takeaway">Separate provisioning privileges from routine application access.</p>
+  </article>
+</section>
+<section data-topic="ch39-t04" data-title="Optional Windows ODBC Data Source configuration" data-kind="practice" data-objective="Configure a compatible DSN and understand its precedence over connection fields." data-sources="t2-odbc t2-app-notes">
+  <article class="slide" id="ch39-t04-s01">
+    <h2>A DSN packages connection settings on the target machine</h2>
+    <p class="claim">On Windows, an optional Data Source Name can hold ODBC connection properties. Configure the appropriate 64-bit driver and DSN on the runtime target, not only the engineering laptop. Current Optix help states that a specified DSN supplies connection properties; manually entered server, port, database, username, and password fields do not override it.</p>
+    <ol><li>Choose the supported SQL Server or MySQL driver.</li><li>Set DSN name, default database, and authorized credentials.</li><li>Test using the runtime's execution context and inspect the actual database reached.</li></ol>
+    <p class="takeaway">When a DSN is used, diagnose its settings first.</p>
+  </article>
+</section>
+<section data-topic="ch39-t05" data-title="External database resilience and recovery" data-kind="concept" data-objective="Plan permissions, buffering, replay, and backup without assuming HA synchronizes local databases." data-sources="t2-store-forward t2-ha t2-odbc">
+  <article class="slide" id="ch39-t05-s01">
+    <h2>A remote store moves responsibility; it does not remove it</h2>
+    <p class="claim">Protect database credentials, restrict the application account, and assign ownership for database availability and backup. Store and Forward can buffer temporary connection loss when configured, but it has capacity and memory limits. Test reconnection and replay against expected rows. In HA, local embedded databases are not automatically synchronized; failover-critical logging belongs in the documented external-store design.</p>
+    <figure data-scene="4x1">
+  <ul data-actors>
+    <li data-id="logger" data-at="1,1" data-shape="table">Data logger <em>Optix</em></li>
+    <li data-id="sf" data-at="2,1" data-shape="package">Store and Forward <em>buffer</em></li>
+    <li data-id="db" data-at="3,1" data-shape="db">External database</li>
+    <li data-id="bak" data-at="4,1" data-shape="folder">Backup <em>assigned owner</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="logger" data-to="sf">rows</li>
+    <li data-from="sf" data-to="db">forward</li>
+    <li data-from="db" data-to="bak">backup</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow logger sf row 100; flow sf db row 100; set db 100 rows">Normal operation: each logged row passes through to the external database.</li>
+    <li data-act="cut sf db; flow logger sf row 101; set sf 30 buffered; warn sf">Outage: the database link drops. Store and Forward holds new rows within its configured capacity and memory.</li>
+    <li data-act="set sf buffer full; fail sf">A longer outage fills the buffer. Rows beyond its capacity can be lost; monitor buffer use and overflow instead of assuming none were.</li>
+    <li data-act="link sf db; clear sf; set sf 0 buffered; flow sf db replay; set db 148 of 150; warn db">The service recovers and the buffer replays. Comparing stored rows with the expected IDs and timestamps shows 2 of 150 missing.</li>
+    <li data-act="flow db bak backup; set bak restore tested; ok bak">Losing the database itself is a different failure. Only a tested backup and restore protects that longer-term evidence.</li>
+  </ol>
+  <figcaption>Illustrative row counts; in HA, embedded local databases are not synchronized between nodes.</figcaption>
+</figure>
+    <p class="takeaway">Prove recovery with records, not a restored network icon.</p>
+  </article>
+</section>

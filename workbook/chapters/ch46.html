@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>46 Optix Runtime on Docker container | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch46" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1"><b>T1</b> Essentials</a><a href="../index.html#tier-2"><b>T2</b> Developer</a><a href="../index.html#tier-3" aria-current="true"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-3">T3 Expert</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">46</span> Optix Runtime on Docker container</h1><span class="context-pill"><span>Data context</span>Data operations</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch46-t01-s01" data-topic-link="ch46-t01" title="Historical container architecture"><span class="topic-index">01</span><span class="topic-title">Historical container architecture</span></a></li><li><a href="#ch46-t02-s01" data-topic-link="ch46-t02" title="Current general-purpose containers"><span class="topic-index">02</span><span class="topic-title">Current general-purpose containers</span></a></li><li><a href="#ch46-t03-s01" data-topic-link="ch46-t03" title="ThinManager-managed architecture and SSO"><span class="topic-index">03</span><span class="topic-title">ThinManager-managed architecture and SSO</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch27.html" target="_blank" rel="noopener"><span class="chapter-number">27</span> Project deployment<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch34.html" target="_blank" rel="noopener"><span class="chapter-number">34</span> Domain authentication<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch46-t01-s01" data-topic-id="ch46-t01" data-topic-title="Historical container architecture" data-kind="concept"><h2>A container packages an application environment</h2><p class="claim">An image describes the runtime environment and application components. A container is a running instance of that image. Historical Optix examples included an Update Service for deployment; their old licensing restrictions must not be assumed for current releases.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="img" data-at="1,1" data-shape="package" data-value="v1">Image <em>Linux base + Optix</em></li>
+    <li data-id="ct" data-at="2,1" data-shape="server" data-value="--">Container <em>running instance</em></li>
+    <li data-id="studio" data-at="3,1" data-shape="client">Studio <em>deploys the app</em></li>
+    <li data-id="img2" data-at="1,2" data-shape="package" data-value="v2" data-hidden="">Image <em>rebuilt</em></li>
+    <li data-id="ct2" data-at="2,2" data-shape="server" data-value="v2 running" data-hidden="">Replacement <em>container</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="img" data-to="ct">run</li>
+    <li data-from="studio" data-to="ct">Update Service</li>
+    <li data-from="img" data-to="img2">rebuild</li>
+    <li data-from="img2" data-to="ct2">run</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="glow img">The image is built from a recipe: a compatible Linux base, dependencies and Optix components, such as the Update Service in the historical example.</li>
+    <li data-act="flow img ct run; set ct v1 running; ok ct">Running the image creates a container: one instance, with its own networking and storage configuration.</li>
+    <li data-act="flow studio ct application; set ct v1 + app">Studio deploys the application to the running container through its Update Service.</li>
+    <li data-act="set ct v1 + hand edit; clear ct; warn ct">Someone changes files inside the running container. The image does not contain that change, so nobody can reproduce it.</li>
+    <li data-act="show img2; flow img img2 rebuild; show ct2; flow img2 ct2 run; ok ct2; dim img ct">Upgrade instead: build a new image version, then deploy a replacement container from it. The change is now controlled and repeatable.</li>
+  </ol>
+  <figcaption>Changing a running container is not a reproducible image upgrade.</figcaption>
+</figure><p class="takeaway">Learn the architecture from old examples; verify support and licensing in current guidance.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/deploying-projects/docker_containers.html" target="_blank" rel="noopener">Current Docker container requirements and licensing</a></li></ul></details><article class="slide" id="ch46-t02-s01" data-topic-id="ch46-t02" data-topic-title="Current general-purpose containers" data-kind="practice"><h2>Make deployment repeatable and data deliberate</h2><p class="claim">Current general-purpose guidance uses compatible Linux x86_64 images and supports online or offline entitlements. Use Web presentation, preserve required data outside disposable container state, and map the deployment service correctly.</p><ul><li>Map external 49100 to internal 49100.</li><li>Choose a restart policy and verify actual recovery.</li><li>Without a valid license, Runtime stops after 120 minutes.</li></ul><p class="takeaway">An image backup is not automatically a backup of runtime-generated data.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/deploying-projects/docker_containers.html" target="_blank" rel="noopener">Current Docker container requirements and licensing</a></li></ul></details><article class="slide" id="ch46-t03-s01" data-topic-id="ch46-t03" data-topic-title="ThinManager-managed architecture and SSO" data-kind="concept"><h2>First identify what the terminal is running</h2><p class="claim">A ThinManager-managed browser viewing a remote application is not the same architecture as a managed Optix Runtime container. Authentication pass-through and presentation support depend on the supported combination of terminal, firmware, extensions and Optix release.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="opa" data-at="1,1" data-shape="user">Operator</li>
+    <li data-id="ta" data-at="2,1" data-shape="browser">Terminal A <em>browser client</em></li>
+    <li data-id="ra" data-at="3,1" data-shape="server">Optix Runtime <em>on another host</em></li>
+    <li data-id="opb" data-at="1,2" data-shape="user">Operator</li>
+    <li data-id="tb" data-at="2,2" data-shape="device">Terminal B <em>managed Runtime</em></li>
+    <li data-id="rb" data-at="3,2" data-shape="package">Optix container <em>exported app</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="opa" data-to="ta">login</li>
+    <li data-from="ta" data-to="ra">remote view</li>
+    <li data-from="opb" data-to="tb">login</li>
+    <li data-from="tb" data-to="rb">managed</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow ra ta screens; flow ta ra clicks; glow ta">Architecture A: the terminal runs a browser. It displays an Optix Web application whose Runtime executes on another machine.</li>
+    <li data-act="set rb running; flow rb tb display; glow tb rb">Architecture B: a supported managed arrangement runs the exported Optix application itself, in a Runtime container.</li>
+    <li data-act="flow opa ta login; flow ta ra pass-through; set ra check stack; warn ra">Single sign-on in A: the login passes through only where that terminal, firmware, extension and Optix release combination supports it.</li>
+    <li data-act="flow opb tb login; flow tb rb pass-through; set rb check stack; warn rb">B is a different stack. Its pass-through, presentation and entitlements need their own validation; results and limits from A do not transfer.</li>
+    <li data-act="set ra validated; set rb validated; clear ra rb; ok ra rb">Approve each arrangement on its own evidence, including versions, export format and per-terminal entitlement, before demonstrating it.</li>
+  </ol>
+  <figcaption>The 1.8 feature list names authentication pass-through; it is not a terminal compatibility matrix.</figcaption>
+</figure><p class="takeaway">Confirm the complete supported stack before promising SSO or presentation behavior.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/system-features.html" target="_blank" rel="noopener">Released FactoryTalk Optix 1.8 system features</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/deploying-projects/docker_containers.html" target="_blank" rel="noopener">Current Docker container requirements and licensing</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch47.html" hidden>Next chapter: 47 OPCUA NodeSet<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">46</span> Optix Runtime on Docker container</p><ul class="prereq-list"><li><a href="ch27.html" target="_blank" rel="noopener"><span class="chapter-number">27</span> Project deployment<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch34.html" target="_blank" rel="noopener"><span class="chapter-number">34</span> Domain authentication<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 Work with reusable objects | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch09" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1" aria-current="true"><b>T1</b> Essentials</a><a href="../index.html#tier-2"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-1">T1 Essentials</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">09</span> Work with reusable objects</h1><span class="context-pill"><span>Data context</span>Data modeling</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch09-t01-s01" data-topic-link="ch09-t01" title="Object-oriented thinking without a programming prerequisite"><span class="topic-index">01</span><span class="topic-title">Object-oriented thinking without a programming prerequisite</span></a></li><li><a href="#ch09-t02-s01" data-topic-link="ch09-t02" title="Custom types for reusable Model tags"><span class="topic-index">02</span><span class="topic-title">Custom types for reusable Model tags</span></a></li><li><a href="#ch09-t03-s01" data-topic-link="ch09-t03" title="Create and instantiate a structured Model type"><span class="topic-index">03</span><span class="topic-title">Create and instantiate a structured Model type</span></a></li><li><a href="#ch09-t04-s01" data-topic-link="ch09-t04" title="Reusable graphics with local properties"><span class="topic-index">04</span><span class="topic-title">Reusable graphics with local properties</span></a></li><li><a href="#ch09-t05-s01" data-topic-link="ch09-t05" title="Reusable motor graphics with an alias"><span class="topic-index">05</span><span class="topic-title">Reusable motor graphics with an alias</span></a></li><li><a href="#ch09-t06-s01" data-topic-link="ch09-t06" title="Find the instances of a type"><span class="topic-index">06</span><span class="topic-title">Find the instances of a type</span></a></li><li><a href="#ch09-t07-s01" data-topic-link="ch09-t07" title="Indexed aliases for equipment selection"><span class="topic-index">07</span><span class="topic-title">Indexed aliases for equipment selection</span></a></li><li><a href="#ch09-t08-s01" data-topic-link="ch09-t08" title="Pass aliases when loading panels or dialogs"><span class="topic-index">08</span><span class="topic-title">Pass aliases when loading panels or dialogs</span></a></li><li><a href="#ch09-t09-s01" data-topic-link="ch09-t09" title="Multiple aliases with clear responsibilities"><span class="topic-index">09</span><span class="topic-title">Multiple aliases with clear responsibilities</span></a></li><li><a href="#ch09-t10-s01" data-topic-link="ch09-t10" title="Maintainable reusable-object design"><span class="topic-index">10</span><span class="topic-title">Maintainable reusable-object design</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch08.html" target="_blank" rel="noopener"><span class="chapter-number">08</span> Dynamic Links<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch09-t01-s01" data-topic-id="ch09-t01" data-topic-title="Object-oriented thinking without a programming prerequisite" data-kind="concept"><h2>A type describes; an instance represents</h2><p class="claim">A type is a reusable definition, similar to a class in programming. An instance is one actual object made from it. Variables describe its state; methods describe actions it exposes.</p><figure data-scene="3x1">
+  <ul data-actors="">
+    <li data-id="inlet" data-at="1,1" data-shape="motor">Inlet motor <em>instance</em></li>
+    <li data-id="type" data-at="2,1" data-shape="type" data-value="Speed, Running">Motor <em>type</em></li>
+    <li data-id="outlet" data-at="3,1" data-shape="motor">Outlet motor <em>instance</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="type" data-to="inlet">instance of</li>
+    <li data-from="type" data-to="outlet">instance of</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="glow type">The Motor type is the definition: it lists the variables Speed and Running that every motor made from it will have.</li>
+    <li data-act="flow type inlet Speed, Running; set inlet Speed 1450 rpm">Inlet motor is created from the type. It gets the same members and holds its own values.</li>
+    <li data-act="flow type outlet Speed, Running; set outlet Speed 0 rpm">Outlet motor is a second instance: same structure, separate values. It is stopped.</li>
+    <li data-act="set inlet Speed 1500 rpm; glow inlet outlet">Inlet speed changes to 1500 rpm. Outlet still reads 0 rpm, because each instance stores its own values.</li>
+  </ol>
+  <figcaption>Native types supply foundations; custom types such as Motor describe your equipment.</figcaption>
+</figure><p class="takeaway">Shared structure does not mean shared process values.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/project-nodes/objects.html" target="_blank" rel="noopener">Objects: types, instances and conversion to a reusable type</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/project-nodes.html" target="_blank" rel="noopener">Project nodes and Project view</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/aliases.html" target="_blank" rel="noopener">Aliases: source node references and the Kind property</a></li></ul></details><article class="slide" id="ch09-t01-s02" data-topic-id="ch09-t01" data-topic-title="Object-oriented thinking without a programming prerequisite" data-kind="concept"><h2>Reuse works best behind a small interface</h2><p class="claim">Object-oriented design groups related data and behavior, hides unnecessary detail and builds specialized definitions from common ones. Consumers should depend on a clear interface rather than every internal child.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="base" data-at="1,1" data-shape="type" data-value="Speed, Running">Motor <em>base type</em></li>
+    <li data-id="m1" data-at="2,1" data-shape="motor" data-value="1450 rpm">Motor1 <em>Motor instance</em></li>
+    <li data-id="disp" data-at="3,1" data-shape="screen">Speed display <em>consumer</em></li>
+    <li data-id="derived" data-at="1,2" data-shape="type">DriveMotor <em>derived type</em></li>
+    <li data-id="m2" data-at="2,2" data-shape="motor" data-value="900 rpm">Motor2 <em>DriveMotor instance</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="base" data-to="derived">derives</li>
+    <li data-from="base" data-to="m1">instance</li>
+    <li data-from="derived" data-to="m2">instance</li>
+    <li data-from="m1" data-to="disp">Speed</li>
+    <li data-from="m2" data-to="disp" data-hidden="">Speed</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="glow base">The Motor base type exposes a small interface: Speed and Running, the values a display needs.</li>
+    <li data-act="flow base derived Speed, Running; set derived + drive details">DriveMotor derives from Motor. It inherits Speed and Running and adds drive-specific details.</li>
+    <li data-act="flow m1 disp 1450 rpm; set disp 1450 rpm">The display reads Speed from Motor1 through the common interface.</li>
+    <li data-act="unlink m1 disp; link m2 disp; flow m2 disp 900 rpm; set disp 900 rpm; ok disp">Pointed at Motor2, a DriveMotor, the same display still works. It needs only Speed, not the drive details.</li>
+    <li data-act="set derived drive details v2; glow derived disp">Redesigning the drive details does not break the display, because it never depended on them.</li>
+  </ol>
+  <figcaption>Encapsulation, abstraction, inheritance and polymorphism describe these design ideas.</figcaption>
+</figure><p class="takeaway">Reuse should simplify understanding, not create a deep hierarchy.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/project-nodes/objects.html" target="_blank" rel="noopener">Objects: types, instances and conversion to a reusable type</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/project-nodes.html" target="_blank" rel="noopener">Project nodes and Project view</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/aliases.html" target="_blank" rel="noopener">Aliases: source node references and the Kind property</a></li></ul></details><article class="slide" id="ch09-t02-s01" data-topic-id="ch09-t02" data-topic-title="Custom types for reusable Model tags" data-kind="concept"><h2>One motor definition, two independent motors</h2><p class="claim">A MyMotor type can define common member variables. MyMotor1 and MyMotor2 inherit that structure but represent different equipment, with separate values and controller bindings.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="plc1" data-at="1,1" data-shape="device">Inlet motor <em>controller tags</em></li>
+    <li data-id="m1" data-at="2,1" data-shape="node">MyMotor1 <em>instance</em></li>
+    <li data-id="type" data-at="3,1" data-shape="type" data-value="3 members">MyMotor <em>type</em></li>
+    <li data-id="plc2" data-at="1,2" data-shape="device">Outlet motor <em>controller tags</em></li>
+    <li data-id="m2" data-at="2,2" data-shape="node">MyMotor2 <em>instance</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="type" data-to="m1">instance</li>
+    <li data-from="type" data-to="m2">instance</li>
+    <li data-from="plc1" data-to="m1">inlet links</li>
+    <li data-from="plc2" data-to="m2">outlet links</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="glow type; flow type m1 members; flow type m2 members">MyMotor defines Running, Speed and Fault. MyMotor1 and MyMotor2 inherit that structure from the type.</li>
+    <li data-act="flow plc1 m1 Speed 1450; set m1 Speed 1450">MyMotor1 links to the inlet motor&#x27;s controller tags, so it holds the inlet motor&#x27;s values.</li>
+    <li data-act="flow plc2 m2 Speed 0; set m2 Speed 0">MyMotor2 links to the outlet motor&#x27;s tags. Same members, different equipment, separate values.</li>
+    <li data-act="set type 4 members; flow type m1 + Description; flow type m2 + Description; glow m1 m2">Add a Description member to the type once: both instances receive it. Their values and controller links stay their own.</li>
+  </ol>
+  <figcaption>Add common members to the type; configure equipment identity on each instance.</figcaption>
+</figure><p class="takeaway">Put shared design in the type and equipment-specific data in instances.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/project-nodes/objects.html" target="_blank" rel="noopener">Objects: types, instances and conversion to a reusable type</a></li></ul></details><article class="slide" id="ch09-t03-s01" data-topic-id="ch09-t03" data-topic-title="Create and instantiate a structured Model type" data-kind="practice"><h2>Promote a tested structure, then reuse it</h2><p class="claim">Start with a small structured Model object that already has meaningful members. Turn it into a type using Studio, then create separate instances rather than copy unrelated variable groups.</p><ol><li>Create Motor with Running and Speed beneath Model.</li><li>Use the type-creation/refactoring workflow available in Studio.</li><li>Create two instances and verify a type change on both.</li></ol><p class="takeaway">A reusable type needs a clear contract before many objects depend on it.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/project-nodes/objects.html" target="_blank" rel="noopener">Objects: types, instances and conversion to a reusable type</a></li></ul></details><article class="slide" id="ch09-t04-s01" data-topic-id="ch09-t04" data-topic-title="Reusable graphics with local properties" data-kind="concept"><h2>Expose the choice, hide the drawing detail</h2><p class="claim">A reusable panel can expose a BackgroundColor property. Its internal rectangle links to that property, so consumers configure one meaningful setting instead of reaching into the panel&#x27;s graphic children.</p><figure data-scene="3x1">
+  <ul data-actors="">
+    <li data-id="inst" data-at="1,1" data-shape="screen">Panel1 <em>instance</em></li>
+    <li data-id="prop" data-at="2,1" data-shape="tag" data-value="White">BackgroundColor <em>local property</em></li>
+    <li data-id="rect" data-at="3,1" data-shape="screen" data-value="White">Rectangle <em>internal child</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="inst" data-to="prop">sets</li>
+    <li data-from="prop" data-to="rect">fill color link</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="glow prop; dim rect">Panel_with_BG exposes one local property, BackgroundColor. The rectangle that draws the background stays an internal child.</li>
+    <li data-act="clear rect; flow prop rect White; glow rect">Inside the type, the rectangle&#x27;s fill color is linked to BackgroundColor.</li>
+    <li data-act="flow inst prop Blue; set prop Blue; flow prop rect Blue; set rect Blue; ok inst rect">Panel1 sets only BackgroundColor to Blue. The link carries it to the rectangle&#x27;s fill; nobody edits the rectangle.</li>
+  </ol>
+  <figcaption>The same pattern supports small widgets, panels and dialogs.</figcaption>
+</figure><p class="takeaway">A good reusable graphic exposes intent, not implementation details.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/manage-graphic-objects.html" target="_blank" rel="noopener">Manage graphic objects: UI types, instances and interactivity</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/dynamic-links.html" target="_blank" rel="noopener">Dynamic links: source values and direction modes</a></li></ul></details><article class="slide" id="ch09-t05-s01" data-topic-id="ch09-t05" data-topic-title="Reusable motor graphics with an alias" data-kind="concept"><h2>An alias changes which motor the widget means</h2><p class="claim">An alias points to a source node. Links inside the widget follow that alias to the motor&#x27;s members, allowing the same graphic definition to display different motor instances.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="m1" data-at="1,1" data-shape="node" data-value="1450 rpm">MyMotor1 <em>Speed</em></li>
+    <li data-id="aa" data-at="2,1" data-shape="tag">Motor alias <em>in widget A</em></li>
+    <li data-id="wa" data-at="3,1" data-shape="screen">Widget A <em>speed text</em></li>
+    <li data-id="m2" data-at="1,2" data-shape="node" data-value="900 rpm">MyMotor2 <em>Speed</em></li>
+    <li data-id="ab" data-at="2,2" data-shape="tag">Motor alias <em>in widget B</em></li>
+    <li data-id="wb" data-at="3,2" data-shape="screen">Widget B <em>speed text</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="m1" data-to="aa" data-hidden="">points to</li>
+    <li data-from="m2" data-to="ab" data-hidden="">points to</li>
+    <li data-from="aa" data-to="wa">Speed link</li>
+    <li data-from="ab" data-to="wb">Speed link</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="glow wa wb">Widgets A and B come from one widget type. Its speed text links to Speed through the Motor alias, not through a fixed path.</li>
+    <li data-act="link m1 aa; set aa MyMotor1; flow m1 aa 1450 rpm; flow aa wa 1450 rpm; set wa 1450 rpm">Widget A: its Motor alias points to MyMotor1, so the speed text shows MyMotor1&#x27;s Speed.</li>
+    <li data-act="link m2 ab; set ab MyMotor2; flow m2 ab 900 rpm; flow ab wb 900 rpm; set wb 900 rpm">Widget B: same definition, but its alias points to MyMotor2, so it shows MyMotor2&#x27;s Speed.</li>
+    <li data-act="set m1 1500 rpm; flow m1 aa 1500 rpm; flow aa wa 1500 rpm; set wa 1500 rpm; ok wa wb">MyMotor1 speeds up to 1500 rpm and Widget A follows. The alias references the node; it does not copy its values.</li>
+  </ol>
+  <figcaption>Alias Kind declares the expected source type, so design-time links offer meaningful members.</figcaption>
+</figure><p class="takeaway">Point the widget at equipment instead of copying equipment paths into it.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/aliases.html" target="_blank" rel="noopener">Aliases: source node references and the Kind property</a></li></ul></details><article class="slide" id="ch09-t06-s01" data-topic-id="ch09-t06" data-topic-title="Find the instances of a type" data-kind="practice"><h2>Find every consumer before changing the definition</h2><p class="claim">A type change can affect instances scattered throughout the project. Show instances to inspect where a widget, panel, structured tag or typed alarm is used before changing its contract.</p><ol><li>Select the shared type and locate its instances.</li><li>Identify deliberate instance overrides.</li><li>Change a harmless default in a copy and verify representative instances.</li></ol><p class="takeaway">A type is a shared dependency, not a private editing convenience.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/project-nodes/objects.html" target="_blank" rel="noopener">Objects: types, instances and conversion to a reusable type</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/manage-graphic-objects.html" target="_blank" rel="noopener">Manage graphic objects: UI types, instances and interactivity</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms.html" target="_blank" rel="noopener">Alarms: conditions, configuration and OPC UA alarm states</a></li></ul></details><article class="slide" id="ch09-t07-s01" data-topic-id="ch09-t07" data-topic-title="Indexed aliases for equipment selection" data-kind="concept"><h2>Select the equipment, not a new graphic</h2><p class="claim">An indexed alias can use a selection value to choose its source. One tank widget keeps its controls while the alias resolves to either of two compatible tank instances.</p><figure data-scene="3x2" data-demo="alias">
+  <ul data-actors="">
+    <li data-id="t1" data-at="1,1" data-shape="node" data-value="25 %">Tank1 <em>Level</em></li>
+    <li data-id="alias" data-at="2,1" data-shape="tag" data-value="Tank1">Tank alias <em>indexed</em></li>
+    <li data-id="widget" data-at="3,1" data-shape="screen" data-value="25 %">Tank widget <em>level display</em></li>
+    <li data-id="t2" data-at="1,2" data-shape="node" data-value="75 %">Tank2 <em>Level</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="alias" data-to="widget">level link</li>
+    <li data-from="alias" data-to="t1">resolves to</li>
+    <li data-from="alias" data-to="t2" data-hidden="">resolves to</li>
+  </ul>
+  <ol data-steps="">
+    <li>Point to Tank1: the Tank alias resolves to Tank1 and the widget shows its level, 25 percent.</li>
+    <li>Point to Tank2: the same alias resolves to Tank2 and the same widget shows 75 percent.</li>
+    <li>Switch back and forth: Tank1 stays 25 percent and Tank2 stays 75 percent. Only the resolved source changes.</li>
+    <li>Invalid selection, not simulated here: test it in a safe Optix copy, then reject it or clearly indicate the missing source.</li>
+  </ol>
+  <figcaption>Teaching simulation. Switching the alias changes the displayed source, not either tank&#x27;s stored level.</figcaption>
+</figure><p class="takeaway">Validate the selected target before allowing edits.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/aliases.html" target="_blank" rel="noopener">Aliases: source node references and the Kind property</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/dynamic-links/edit-a-dynamic-link.html" target="_blank" rel="noopener">Edit a dynamic link: runtime resolution and indexing</a></li></ul></details><article class="slide" id="ch09-t08-s01" data-topic-id="ch09-t08" data-topic-title="Pass aliases when loading panels or dialogs" data-kind="practice"><h2>Open the view with its equipment context</h2><p class="claim">Open Dialog and Change Panel actions can supply a panel alias node. NavigationPanel and PanelLoader properties also establish context. The view definition and the selected equipment are separate inputs.</p><ol><li>Choose the dialog or panel type to display.</li><li>Supply the compatible equipment node for its alias.</li><li>Verify the displayed equipment name before testing its values.</li></ol><p class="takeaway">Opening the right graphic for the wrong motor is still a defect.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/aliases.html" target="_blank" rel="noopener">Aliases: source node references and the Kind property</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/containers.html" target="_blank" rel="noopener">Containers: panels, screens, layout, navigation and dialogs</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/methods.html" target="_blank" rel="noopener">Methods: callable actions, arguments and configured execution order</a></li></ul></details><article class="slide" id="ch09-t09-s01" data-topic-id="ch09-t09" data-topic-title="Multiple aliases with clear responsibilities" data-kind="concept"><h2>Give every reference a distinct job</h2><p class="claim">A general-purpose widget may need more than one data context, such as a motor and its batch settings. Named aliases keep those dependencies explicit instead of mixing unrelated absolute paths.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="motor" data-at="1,1" data-shape="node" data-value="1450 rpm">MyMotor1 <em>Speed</em></li>
+    <li data-id="am" data-at="2,1" data-shape="tag">Motor alias <em>Kind: MyMotor</em></li>
+    <li data-id="spd" data-at="3,1" data-shape="screen">Speed text <em>in widget</em></li>
+    <li data-id="batch" data-at="1,2" data-shape="node" data-value="500 kg">Batch7 <em>Target</em></li>
+    <li data-id="ab" data-at="2,2" data-shape="tag">Batch alias <em>Kind: Batch</em></li>
+    <li data-id="tgt" data-at="3,2" data-shape="screen">Target text <em>in widget</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="motor" data-to="am" data-hidden="">assigned</li>
+    <li data-from="batch" data-to="ab" data-hidden="">assigned</li>
+    <li data-from="am" data-to="spd">Speed</li>
+    <li data-from="ab" data-to="tgt">Target</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="glow am ab">One widget declares two named aliases, Motor and Batch. Each has a Kind that matches its expected source type.</li>
+    <li data-act="link motor am; set am MyMotor1; flow motor am 1450 rpm; flow am spd 1450 rpm; set spd 1450 rpm; warn ab tgt">Motor is assigned MyMotor1 and the speed text shows its Speed. Batch has no assignment yet, so the target text stays empty.</li>
+    <li data-act="clear ab tgt; link batch ab; set ab Batch7; flow batch ab 500 kg; flow ab tgt 500 kg; set tgt 500 kg; ok spd tgt">Batch is assigned on its own. Each text now follows its own alias to a compatible member.</li>
+  </ol>
+  <figcaption>Configure aliases individually; one Alias Node argument does not populate every alias.</figcaption>
+</figure><p class="takeaway">Multiple references need explicit names, kinds and assignments.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/aliases.html" target="_blank" rel="noopener">Aliases: source node references and the Kind property</a></li></ul></details><article class="slide" id="ch09-t10-s01" data-topic-id="ch09-t10" data-topic-title="Maintainable reusable-object design" data-kind="concept"><h2>Reuse less structure, more meaning</h2><p class="claim">Use object types for grouped components and variable types for reusable value definitions. Keep nesting shallow, expose only useful properties and avoid instance overrides that unnecessarily defeat shared defaults.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="type" data-at="2,1" data-shape="type" data-value="Design v1">MotorWidget <em>object type</em></li>
+    <li data-id="w1" data-at="1,2" data-shape="screen">Widget 1 <em>alias: Motor1</em></li>
+    <li data-id="w2" data-at="2,2" data-shape="screen">Widget 2 <em>alias: Motor2</em></li>
+    <li data-id="w3" data-at="3,2" data-shape="screen">Widget 3 <em>alias: Motor3</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="type" data-to="w1"></li>
+    <li data-from="type" data-to="w2"></li>
+    <li data-from="type" data-to="w3"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="glow type; flow type w1 v1; flow type w2 v1; flow type w3 v1; set w1 Design v1; set w2 Design v1; set w3 Design v1">Each instance sets only its public interface, such as its equipment alias. Its nested elements follow the type&#x27;s shared design.</li>
+    <li data-act="set w3 5 overrides; warn w3">Widget 3 also overrides five internal settings. Most of its appearance no longer comes from the type.</li>
+    <li data-act="set type Design v2; flow type w1 v2; flow type w2 v2; flow type w3 v2; set w1 Design v2; set w2 Design v2; ok w1 w2">The type is improved once. Instances without overrides adopt the new design automatically.</li>
+    <li data-act="glow w3">Widget 3 keeps its overridden values. After a type change, check every instance, starting with those that override.</li>
+  </ol>
+  <figcaption>Compatible alias Kind and source types form a reusable contract.</figcaption>
+</figure><p class="takeaway">A reusable object should be easier to change than its copied alternatives.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/project-nodes/objects.html" target="_blank" rel="noopener">Objects: types, instances and conversion to a reusable type</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/aliases.html" target="_blank" rel="noopener">Aliases: source node references and the Kind property</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/project-nodes.html" target="_blank" rel="noopener">Project nodes and Project view</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch10.html" hidden>Next chapter: 10 Animations<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">09</span> Work with reusable objects</p><ul class="prereq-list"><li><a href="ch08.html" target="_blank" rel="noopener"><span class="chapter-number">08</span> Dynamic Links<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

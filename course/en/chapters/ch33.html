@@ -1,0 +1,71 @@
+<section data-topic="ch33-t01" data-title="OPC UA distributed application architecture" data-kind="concept" data-objective="Distinguish shared remote model services from remote presentation and plan current entitlement sizing." data-sources="t2-ua-overview t2-ua-client t2-sizing">
+  <article class="slide" id="ch33-t01-s01">
+    <h2>A remote model is not a remote screen</h2>
+    <p class="claim">An OPC UA architecture exposes selected model data and services to another application. Variables, methods, alarms, and supported historical or recipe resources must be published and consumed deliberately. A Web Presentation client instead views the runtime's UI through its presentation engine. These architectures have different configuration, load, and entitlement implications.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="srv" data-at="1,1" data-shape="server" data-value="Level 42 %">Tank server <em>OPC UA server</em></li>
+    <li data-id="cli" data-at="2,1" data-shape="client" data-value="--">Client app <em>OPC UA client</em></li>
+    <li data-id="cui" data-at="3,1" data-shape="screen" data-value="--">Client's own UI</li>
+    <li data-id="wpe" data-at="1,2" data-shape="web">Web Presentation <em>Engine</em></li>
+    <li data-id="br" data-at="3,2" data-shape="browser" data-value="--">Browser <em>web session</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="srv" data-to="cli">selected nodes</li>
+    <li data-from="cli" data-to="cui"></li>
+    <li data-from="srv" data-to="wpe">same runtime</li>
+    <li data-from="wpe" data-to="br">server's UI</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow srv cli Level, Start; set cli nodes imported; ok cli">The tank server publishes selected nodes, such as Level and a Start method. The client application imports them.</li>
+    <li data-act="flow cli cui 42 %; set cui 42 %">The client builds its own logic and screens around those nodes. Their design belongs to the client project.</li>
+    <li data-act="flow srv wpe UI; flow wpe br server screen; set br server's UI; ok br">A browser imports nothing. It opens a session in the server's Web Presentation Engine and displays the server's own screens.</li>
+    <li data-act="set br 2 web sessions; set cli 1 UA client; glow cli br">Two browser sessions are not two OPC UA client connections. Size each category with the current Runtime Sizing guidance.</li>
+  </ol>
+  <figcaption>Sharing data and presenting a UI are different interfaces with different load.</figcaption>
+</figure>
+    <p class="takeaway">Size the actual architecture with current tools, not historical token shortcuts.</p>
+  </article>
+</section>
+<section data-topic="ch33-t02" data-title="Configure the server-side application contract" data-kind="practice" data-objective="Publish a secure bounded model for the intended client identity." data-sources="t2-ua-server-config">
+  <article class="slide" id="ch33-t02-s01">
+    <h2>Start with a list of what the client truly needs</h2>
+    <p class="claim">Configure OPCUAServer, its endpoint, and Nodes to publish around a specific client contract. For a supervisory tank screen, that may mean level, status, selected alarms, and an approved command—not the entire engineering model. Include the required descendants and user assignments, then browse as the intended client user to verify the boundary.</p>
+    <ol><li>Define the required nodes and operations before publishing.</li><li>Configure endpoint security and explicit user/node entries.</li><li>Check allowed reads and denied writes or methods from the client.</li></ol>
+    <p class="takeaway">The published service should be smaller than the project when possible.</p>
+  </article>
+</section>
+<section data-topic="ch33-t03" data-title="Configure client imports, events, and remote resources" data-kind="practice" data-objective="Import the types and nodes required for a distributed Optix application." data-sources="t2-ua-client-config t2-ua-overview">
+  <article class="slide" id="ch33-t03-s01">
+    <h2>Import the behavior context as well as the value</h2>
+    <p class="claim">Set OPCUAClient to the server endpoint and select the needed event scope. Import required variables, objects, and types, then connect the client UI to those representations. Alarms, logger history, DataStores, and recipes need their actual supporting resources and permissions; seeing one level variable does not establish that every remote feature is available.</p>
+    <ol><li>Import the bounded model and required alarm types.</li><li>Verify live alarm events and historical queries separately.</li><li>Check localization and the user identity used at runtime.</li></ol>
+    <p class="takeaway">Prove each remote capability rather than assuming complete project replication.</p>
+  </article>
+</section>
+<section data-topic="ch33-t04" data-title="Distributed-application commissioning checks" data-kind="concept" data-objective="Plan trust, load, localization, and communication-loss behavior across application boundaries." data-sources="t2-ua-overview t2-ua-client-config t2-ha t2-sizing">
+  <article class="slide" id="ch33-t04-s01">
+    <h2>Every boundary adds a failure case to explain</h2>
+    <p class="claim">Distributed applications need an explicit owner for data, commands, history, and user permissions. Plan certificate trust, client counts, polling load, imported types, and localization. During communication loss, show stale or unavailable data honestly and prevent ambiguous commands. HA adds a stable Virtual IP, but still requires reconnection and identity continuity checks.</p>
+    <figure data-scene="3x1">
+  <ul data-actors>
+    <li data-id="srv" data-at="1,1" data-shape="server" data-value="42 %">Tank server <em>Level</em></li>
+    <li data-id="cli" data-at="2,1" data-shape="client" data-value="--">Client application</li>
+    <li data-id="op" data-at="3,1" data-shape="user" data-value="--">Operator</li>
+  </ul>
+  <ul data-wires>
+    <li data-from="srv" data-to="cli">OPC UA</li>
+    <li data-from="cli" data-to="op">UI</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow srv cli 42 %; set cli 42 %, good; ok cli">Normal operation: the client reads Level within the published contract, with good quality.</li>
+    <li data-act="cut srv cli; set srv 47 %; flow srv cli 47 %; clear cli; warn cli; set cli 42 %, stale">The connection drops. The tank moves on to 47 %, but the client still holds 42 %. Show it as stale, not live.</li>
+    <li data-act="flow op cli Start; flow cli srv Start; warn op; set op outcome unknown">A Start command sent now has an unknown outcome. Block or flag it; do not resend it automatically.</li>
+    <li data-act="link srv cli; glow cli">The network returns. Trust, session and subscriptions must be re-established; the 42 % on screen is still old.</li>
+    <li data-act="flow srv cli 47 %; set cli 47 %, good; clear cli; ok cli; clear op; set op check Start">Fresh values with good quality arrive. Resume normal operation only after confirming what the Start command did.</li>
+  </ol>
+  <figcaption>With HA the Virtual IP stays the same; reconnection and fresh data still need testing.</figcaption>
+</figure>
+    <p class="takeaway">Test the disconnected and recovered states as part of the architecture.</p>
+  </article>
+</section>

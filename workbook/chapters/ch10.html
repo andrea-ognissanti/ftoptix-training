@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 Animations | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch10" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1" aria-current="true"><b>T1</b> Essentials</a><a href="../index.html#tier-2"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-1">T1 Essentials</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">10</span> Animations</h1><span class="context-pill"><span>Data context</span>Data visualization</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch10-t01-s01" data-topic-link="ch10-t01" title="Data-driven appearance and animation timelines"><span class="topic-index">01</span><span class="topic-title">Data-driven appearance and animation timelines</span></a></li><li><a href="#ch10-t02-s01" data-topic-link="ch10-t02" title="Animation overlays do not change the underlying value"><span class="topic-index">02</span><span class="topic-title">Animation overlays do not change the underlying value</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch08.html" target="_blank" rel="noopener"><span class="chapter-number">08</span> Dynamic Links<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch10-t01-s01" data-topic-id="ch10-t01" data-topic-title="Data-driven appearance and animation timelines" data-kind="concept"><h2>First decide whether the picture follows data or time</h2><p class="claim">A dynamic link can make visibility, enablement, size or color reflect a real value. A timed animation adds visual movement between appearances. These mechanisms answer different questions.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="level" data-at="1,1" data-shape="node" data-value="42 %">Level <em>variable</em></li>
+    <li data-id="fill" data-at="2,1" data-shape="screen" data-value="42 %">Tank fill <em>Height</em></li>
+    <li data-id="anim" data-at="3,1" data-shape="timer">Animation <em>timeline</em></li>
+    <li data-id="fault" data-at="1,2" data-shape="node" data-value="false">Fault <em>variable</em></li>
+    <li data-id="icon" data-at="2,2" data-shape="alarm" data-value="hidden">Warning icon <em>Visible</em></li>
+    <li data-id="marker" data-at="3,2" data-shape="screen" data-value="at start">Marker <em>position</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="level" data-to="fill">dynamic link</li>
+    <li data-from="fault" data-to="icon">dynamic link</li>
+    <li data-from="anim" data-to="marker">over time</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set level 60 %; flow level fill 60 %; set fill 60 %">Level rises to 60 %. A dynamic link on the fill&#x27;s Height follows the variable, so the picture reports a measured value.</li>
+    <li data-act="set fault true; flow fault icon true; set icon visible; warn icon">Fault becomes true. A dynamic link on the icon&#x27;s Visible property shows the warning: a state change, again driven by data.</li>
+    <li data-act="flow anim marker move; set marker at end">The timeline moves the marker. Nothing was measured: the movement comes from elapsed time, not from a process value.</li>
+    <li data-act="glow level fault; dim anim marker">Only the linked graphics report process data. Motion that is not linked must never suggest a process change.</li>
+  </ol>
+  <figcaption>Use motion only when it adds useful information.</figcaption>
+</figure><p class="takeaway">A moving graphic must not imply an unmeasured process change.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/manage-graphic-objects/animate-a-graphic-object.html" target="_blank" rel="noopener">Animate a graphic object: number, sequential, parallel and overlay semantics</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/manage-graphic-objects/animate-a-graphic-object/animation-properties.html" target="_blank" rel="noopener">Animation properties: From, To, Duration, Target, Running and Loops</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/dynamic-links.html" target="_blank" rel="noopener">Dynamic links: source values and direction modes</a></li></ul></details><article class="slide" id="ch10-t01-s02" data-topic-id="ch10-t01" data-topic-title="Data-driven appearance and animation timelines" data-kind="concept"><h2>Build a timeline from simple parts</h2><p class="claim">Number animation changes a supported visual property over time. Sequential animation plays parts in order; parallel animation plays parts together. Animation of behavior can smooth supported property transitions.</p><figure data-scene="2x2">
+  <ul data-actors="">
+    <li data-id="seq" data-at="1,1" data-shape="timer">Sequential <em>move, then fade</em></li>
+    <li data-id="m1" data-at="2,1" data-shape="screen" data-value="start">Marker A</li>
+    <li data-id="par" data-at="1,2" data-shape="timer">Parallel <em>move and fade</em></li>
+    <li data-id="m2" data-at="2,2" data-shape="screen" data-value="start">Marker B</li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="seq" data-to="m1">2 Number children</li>
+    <li data-from="par" data-to="m2">2 Number children</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow seq m1 move; set m1 moved">A Number animation changes one supported property over time. The sequence&#x27;s first child moves Marker A from left to right.</li>
+    <li data-act="flow seq m1 fade; set m1 moved, faded">Only when the move ends does the second child fade Marker A. Sequential plays its parts in order.</li>
+    <li data-act="flow par m2 move + fade; set m2 moved, faded">Parallel starts both children together: Marker B moves and fades during the same interval.</li>
+    <li data-act="set seq 2 s total; set par 1 s total; glow seq par">With two 1 s children, the sequence takes 2 s and the parallel group 1 s. Keep durations short and loops rare.</li>
+  </ol>
+  <figcaption>Durations are illustrative. Configure start, duration and repetition deliberately.</figcaption>
+</figure><p class="takeaway">The timeline should explain a transition, not distract from operating data.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/manage-graphic-objects/animate-a-graphic-object.html" target="_blank" rel="noopener">Animate a graphic object: number, sequential, parallel and overlay semantics</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/manage-graphic-objects/animate-a-graphic-object/animation-properties.html" target="_blank" rel="noopener">Animation properties: From, To, Duration, Target, Running and Loops</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/dynamic-links.html" target="_blank" rel="noopener">Dynamic links: source values and direction modes</a></li></ul></details><article class="slide" id="ch10-t02-s01" data-topic-id="ch10-t02" data-topic-title="Animation overlays do not change the underlying value" data-kind="concept"><h2>The visible value can differ from the stored value</h2><p class="claim">Optix animations act as a presentation overlay and do not change the object&#x27;s actual property value. A visual movement therefore must not be used as proof that a variable or controller changed.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="alarm" data-at="1,1" data-shape="alarm" data-value="inactive">High alarm <em>input: Level</em></li>
+    <li data-id="shown" data-at="2,1" data-shape="screen" data-value="42 %">Tank fill <em>as drawn</em></li>
+    <li data-id="anim" data-at="3,1" data-shape="timer">Animation <em>overlay</em></li>
+    <li data-id="level" data-at="1,2" data-shape="node" data-value="42 %">Level <em>variable</em></li>
+    <li data-id="prop" data-at="2,2" data-shape="tag" data-value="42 %">Fill Height <em>actual property</em></li>
+    <li data-id="label" data-at="3,2" data-shape="screen" data-value="42 %">Label <em>reads Height</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="level" data-to="alarm">input</li>
+    <li data-from="level" data-to="prop">dynamic link</li>
+    <li data-from="prop" data-to="shown">drawn as</li>
+    <li data-from="anim" data-to="shown">visual only</li>
+    <li data-from="prop" data-to="label">reads</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow level prop 42 %; flow prop shown 42 %; flow prop label 42 %">The dynamic link sets the fill&#x27;s Height to 42 %. The fill is drawn at 42 %, and a label reading Height shows the same.</li>
+    <li data-act="flow anim shown move up; set shown looks full; warn shown">An animation moves the fill up. On screen the tank now looks full, but the animation is only a presentation overlay.</li>
+    <li data-act="glow prop label">The Height property still holds 42 %, so the label still reads 42 %. The animation did not change the actual property value.</li>
+    <li data-act="glow level; ok alarm">Has Level reached its high limit? No. The alarm evaluates its input, Level at 42 %, not the rendered animation frame.</li>
+  </ol>
+  <figcaption>Native animation is different from repeatedly writing values with a script.</figcaption>
+</figure><p class="takeaway">Presentation motion is not process feedback.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/manage-graphic-objects/animate-a-graphic-object.html" target="_blank" rel="noopener">Animate a graphic object: number, sequential, parallel and overlay semantics</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch11.html" hidden>Next chapter: 11 Events<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">10</span> Animations</p><ul class="prereq-list"><li><a href="ch08.html" target="_blank" rel="noopener"><span class="chapter-number">08</span> Dynamic Links<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

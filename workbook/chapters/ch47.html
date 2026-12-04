@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>47 OPCUA NodeSet | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch47" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1"><b>T1</b> Essentials</a><a href="../index.html#tier-2"><b>T2</b> Developer</a><a href="../index.html#tier-3" aria-current="true"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-3">T3 Expert</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">47</span> OPCUA NodeSet</h1><span class="context-pill"><span>Data context</span>Data exchange</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch47-t01-s01" data-topic-link="ch47-t01" title="What a NodeSet contains"><span class="topic-index">01</span><span class="topic-title">What a NodeSet contains</span></a></li><li><a href="#ch47-t02-s01" data-topic-link="ch47-t02" title="Companion specifications and dependencies"><span class="topic-index">02</span><span class="topic-title">Companion specifications and dependencies</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch09.html" target="_blank" rel="noopener"><span class="chapter-number">09</span> Work with reusable objects<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch25.html" target="_blank" rel="noopener"><span class="chapter-number">25</span> OPCUA Client<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch26.html" target="_blank" rel="noopener"><span class="chapter-number">26</span> OPCUA Server<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch47-t01-s01" data-topic-id="ch47-t01" data-topic-title="What a NodeSet contains" data-kind="concept"><h2>A NodeSet describes the model, not the machine</h2><p class="claim">An OPC UA NodeSet is an XML description of nodes and their relationships. It can exchange a portion of a model offline. Importing it does not start a controller, supply live values or automatically implement every method&#x27;s behavior.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="src" data-at="1,1" data-shape="type">Source model <em>PumpType</em></li>
+    <li data-id="xml" data-at="2,1" data-shape="doc" data-value="--">NodeSet XML</li>
+    <li data-id="dst" data-at="3,1" data-shape="node" data-value="--">Destination <em>imported model</em></li>
+    <li data-id="plc" data-at="2,2" data-shape="device" data-hidden="">Controller <em>live values</em></li>
+    <li data-id="code" data-at="3,2" data-shape="code" data-hidden="">Method code <em>Start logic</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="src" data-to="xml">export</li>
+    <li data-from="xml" data-to="dst">import</li>
+    <li data-from="plc" data-to="dst">tag link</li>
+    <li data-from="code" data-to="dst">implements</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set src Speed + Start(); glow src">The source model defines PumpType with a Speed variable and a Start method, each with its own identity and references.</li>
+    <li data-act="flow src xml export; set xml nodes + refs">Export serializes that structure as NodeSet XML: nodes and the references between them. No live server connection is involved.</li>
+    <li data-act="flow xml dst import; set dst Speed: no value; warn dst">Import recreates the supported definitions. Speed exists but has no live value, and Start is a declaration without behaviour.</li>
+    <li data-act="show plc code; flow plc dst 1480 rpm; flow code dst Start; set dst Speed 1480 rpm; clear dst; ok dst">Data and behaviour are separate work: link Speed to a controller tag, implement Start, then verify the resulting model.</li>
+  </ol>
+  <figcaption>Structure and execution are different deliverables.</figcaption>
+</figure><p class="takeaway">Use NodeSets to exchange meaning, then verify the resulting model.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua.html" target="_blank" rel="noopener">OPC UA components, model exchange and callable methods</a></li></ul></details><article class="slide" id="ch47-t02-s01" data-topic-id="ch47-t02" data-topic-title="Companion specifications and dependencies" data-kind="concept"><h2>Shared vocabulary needs shared definitions</h2><p class="claim">Companion specifications such as DI or PackML define a common language for equipment. A model may depend on other namespaces and types. Both systems must understand those dependencies before its meaning can be preserved.</p><figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="mm" data-at="1,1" data-shape="doc">Machine model <em>NodeSet</em></li>
+    <li data-id="dst" data-at="2,1" data-shape="node" data-value="--">Destination <em>Optix project</em></li>
+    <li data-id="peer" data-at="3,1" data-shape="client" data-value="--">Counterpart <em>OPC UA client</em></li>
+    <li data-id="comp" data-at="1,2" data-shape="package">Companion model <em>e.g. PackML</em></li>
+    <li data-id="logic" data-at="2,2" data-shape="code" data-hidden="">Machine logic <em>implemented</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="mm" data-to="dst">import</li>
+    <li data-from="comp" data-to="dst">dependency</li>
+    <li data-from="dst" data-to="peer">OPC UA</li>
+    <li data-from="logic" data-to="dst">drives states</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="glow mm comp">The machine model uses types from a companion specification such as PackML. Its nodes reference that namespace and its version.</li>
+    <li data-act="flow mm dst import; set dst unresolved types; warn dst">Imported into a project that lacks that namespace, the references cannot resolve. The structure is incomplete or misread.</li>
+    <li data-act="flow comp dst companion types; flow mm dst import; set dst types resolved; clear dst; ok dst">Provide the dependency at a compatible version first, then import the model. The references resolve and the shared meaning is preserved.</li>
+    <li data-act="flow peer dst command; set peer no behaviour; warn peer">A counterpart sends a state command. An imported state definition is not a working state machine: no code performs the transition.</li>
+    <li data-act="show logic; flow peer dst command; flow logic dst transition; set peer state changed; clear peer; ok peer">Implement the behaviour, then test reads, writes and method calls with the counterpart before declaring interoperability.</li>
+  </ol>
+  <figcaption>Illustrative; confirm which companion models and versions your Optix release supports.</figcaption>
+</figure><p class="takeaway">Validate interoperability, not just successful XML import.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua.html" target="_blank" rel="noopener">OPC UA components, model exchange and callable methods</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch48.html" hidden>Next chapter: 48 OPCUA Custom Behavior<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">47</span> OPCUA NodeSet</p><ul class="prereq-list"><li><a href="ch09.html" target="_blank" rel="noopener"><span class="chapter-number">09</span> Work with reusable objects<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch25.html" target="_blank" rel="noopener"><span class="chapter-number">25</span> OPCUA Client<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch26.html" target="_blank" rel="noopener"><span class="chapter-number">26</span> OPCUA Server<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

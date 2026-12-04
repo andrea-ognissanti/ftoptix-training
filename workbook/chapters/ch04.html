@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 Project versions and components | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch04" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1" aria-current="true"><b>T1</b> Essentials</a><a href="../index.html#tier-2"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-1">T1 Essentials</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">04</span> Project versions and components</h1><span class="context-pill"><span>Data context</span>Foundations</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch04-t01-s01" data-topic-link="ch04-t01" title="Compatibility, upgrades and recovery copies"><span class="topic-index">01</span><span class="topic-title">Compatibility, upgrades and recovery copies</span></a></li><li><a href="#ch04-t02-s01" data-topic-link="ch04-t02" title="Project files and their responsibilities"><span class="topic-index">02</span><span class="topic-title">Project files and their responsibilities</span></a></li><li><a href="#ch04-t03-s01" data-topic-link="ch04-t03" title="Release maintenance and security settings"><span class="topic-index">03</span><span class="topic-title">Release maintenance and security settings</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch02.html" target="_blank" rel="noopener"><span class="chapter-number">02</span> Be Familiar with FT Optix Studio<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch04-t01-s01" data-topic-id="ch04-t01" data-topic-title="Compatibility, upgrades and recovery copies" data-kind="concept"><h2>An upgrade changes the engineering baseline</h2><p class="claim">Opening an older project in a newer Studio can upgrade its project and modules. Do not assume the upgraded copy will reopen in the older Studio; preserve the original before proceeding.</p><figure data-scene="4x2">
+  <ul data-actors="">
+    <li data-id="orig" data-at="1,1" data-shape="doc">Original <em>Studio 1.7</em></li>
+    <li data-id="arch" data-at="1,2" data-shape="folder">Archive <em>original</em></li>
+    <li data-id="up" data-at="2,1" data-shape="client">Studio 1.8 <em>newer version</em></li>
+    <li data-id="copy" data-at="3,1" data-shape="doc">Upgraded copy</li>
+    <li data-id="old" data-at="3,2" data-shape="client">Studio 1.7 <em>older version</em></li>
+    <li data-id="test" data-at="4,1" data-shape="shield">Validation <em>acceptance test</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="orig" data-to="arch"></li>
+    <li data-from="orig" data-to="up">open a copy</li>
+    <li data-from="up" data-to="copy">upgrade</li>
+    <li data-from="copy" data-to="old"></li>
+    <li data-from="copy" data-to="test"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow orig arch copy; set arch 1.7 recorded; ok arch">Archive the known-good original and record its Studio version, here 1.7.</li>
+    <li data-act="flow orig up copy; flow up copy modules; set copy 1.8 format">Open a copy in the newer Studio. It upgrades the project format and its modules.</li>
+    <li data-act="cut copy old; flow copy old reopen; set old not assured; warn old">Do not assume the upgraded copy reopens in the older Studio. Saving with a newer version is not a downgrade path.</li>
+    <li data-act="flow copy test; set test build, run, target; ok test">Validate the copy: build it, exercise behavior, custom code and libraries, and test it on the intended target.</li>
+  </ol>
+  <figcaption>Versions are illustrative. Recovery restores a compatible copy; it does not reverse a conversion.</figcaption>
+</figure><p class="takeaway">An upgrade needs a rollback artifact and an acceptance test.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/projects.html" target="_blank" rel="noopener">Projects: creation, upgrade, source format, secrets and search procedures</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/projects/back-up-a-project.html" target="_blank" rel="noopener">Project backup: automatic, recovery and upgrade copies</a></li><li><a href="https://compatibility.rockwellautomation.com/GeneratedReleaseNote.aspx?v1=66614" target="_blank" rel="noopener">FactoryTalk Optix 1.8.0 release notes: requirements, features and known anomalies</a></li></ul></details><article class="slide" id="ch04-t01-s02" data-topic-id="ch04-t01" data-topic-title="Compatibility, upgrades and recovery copies" data-kind="concept"><h2>Automatic backup is a short recovery window</h2><p class="claim">Studio creates automatic, upgrade and recovery backups for different reasons. They are valuable local recovery points, but their limited history does not replace a protected release archive.</p><figure data-scene="4x2">
+  <ul data-actors="">
+    <li data-id="auto" data-at="1,1" data-shape="folder">Automatic <em>on save</em></li>
+    <li data-id="upg" data-at="2,1" data-shape="folder">Upgrade <em>newer version</em></li>
+    <li data-id="rec" data-at="3,1" data-shape="folder">Recovery <em>before repair</em></li>
+    <li data-id="proj" data-at="2,2" data-shape="doc">Project <em>engineering PC</em></li>
+    <li data-id="arch" data-at="4,2" data-shape="db">Release archive <em>independent</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="proj" data-to="auto"></li>
+    <li data-from="proj" data-to="upg"></li>
+    <li data-from="proj" data-to="rec"></li>
+    <li data-from="proj" data-to="arch">release</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow proj auto save; set auto 3 copies">Saving the project creates automatic backups. Studio keeps three, so they cover only recent saves.</li>
+    <li data-act="flow proj upg upgrade; set upg 2 copies">Updating the project for a newer Studio version creates upgrade backups; two are kept.</li>
+    <li data-act="flow proj rec repair; set rec 1 copy">Opening a corrupt project and attempting repair creates one recovery backup.</li>
+    <li data-act="fail auto upg rec; warn proj">All these copies sit in a local folder on the engineering computer. If that computer is lost, they are lost with it.</li>
+    <li data-act="flow proj arch release; set arch restore tested; ok arch">A protected release archive is independent of that computer. Restoring it to a separate folder proves it works.</li>
+  </ol>
+  <figcaption>Counts reflect the consulted 1.8 project-backup documentation.</figcaption>
+</figure><p class="takeaway">Verify that a backup can be restored before depending on it.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/projects.html" target="_blank" rel="noopener">Projects: creation, upgrade, source format, secrets and search procedures</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/projects/back-up-a-project.html" target="_blank" rel="noopener">Project backup: automatic, recovery and upgrade copies</a></li><li><a href="https://compatibility.rockwellautomation.com/GeneratedReleaseNote.aspx?v1=66614" target="_blank" rel="noopener">FactoryTalk Optix 1.8.0 release notes: requirements, features and known anomalies</a></li></ul></details><article class="slide" id="ch04-t02-s01" data-topic-id="ch04-t02" data-topic-title="Project files and their responsibilities" data-kind="concept"><h2>A project is a structured set of files</h2><p class="claim">Optix stores much of its project as text, making engineering changes reviewable. Resource files and security material have different roles and must travel with the correct project package.</p><figure data-scene="4x2">
+  <ul data-actors="">
+    <li data-id="optix" data-at="1,1" data-shape="doc">.optix files <em>references</em></li>
+    <li data-id="nodes" data-at="2,1" data-shape="code">Nodes <em>YAML model</em></li>
+    <li data-id="files" data-at="3,1" data-shape="folder">ProjectFiles <em>media, C# code</em></li>
+    <li data-id="pki" data-at="4,1" data-shape="cert">PKI <em>in ProjectFiles</em></li>
+    <li data-id="copy" data-at="1,2" data-shape="package">Copy <em>Nodes only</em></li>
+    <li data-id="review" data-at="2,2" data-shape="git">Review <em>text diff</em></li>
+    <li data-id="pub" data-at="4,2" data-shape="web">Public repo <em>sample</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="nodes" data-to="copy"></li>
+    <li data-from="nodes" data-to="review"></li>
+    <li data-from="pki" data-to="pub"></li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="set optix modules; glow optix nodes">.optix and .optix.design hold project and module references. Nodes holds the information model as YAML text.</li>
+    <li data-act="flow nodes review Level: 50; set review 1 line changed; ok review">A changed value appears as a readable line of YAML, so a reviewer can see exactly what changed.</li>
+    <li data-act="flow nodes copy; set copy incomplete; warn copy">Copying only Nodes is incomplete: it leaves out project references, media, NetSolution C# sources and PKI material.</li>
+    <li data-act="cut pki pub; flow pki pub private key; fail pub">PKI holds public, private and rejected certificates for OPC UA. Private keys do not belong in a published sample.</li>
+  </ol>
+  <figcaption>Text-based does not mean safe to edit or distribute indiscriminately.</figcaption>
+</figure><p class="takeaway">Understand a file&#x27;s purpose before editing, copying or publishing it.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/projects/projects-source-format.html" target="_blank" rel="noopener">Project source format: optix files, YAML, NetSolution and PKI</a></li></ul></details><article class="slide" id="ch04-t03-s01" data-topic-id="ch04-t03" data-topic-title="Release maintenance and security settings" data-kind="practice"><h2>Read the release before changing the project</h2><p class="claim">Side-by-side Studio installations support maintaining different project baselines. Before upgrading, check supported operating systems, generated .NET requirements, known anomalies and the project&#x27;s security settings.</p><ol><li>Archive a versioned copy and keep the matching Studio available.</li><li>Distinguish released features from previews and roadmap presentations.</li><li>Review secret encryption, password policy and recovery access.</li></ol><p class="takeaway">A newer editor is an engineering change, not just a new icon.</p></article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap.html" target="_blank" rel="noopener">FactoryTalk Optix Installation Guide: setup and entitlement procedure index</a></li><li><a href="https://compatibility.rockwellautomation.com/GeneratedReleaseNote.aspx?v1=66614" target="_blank" rel="noopener">FactoryTalk Optix 1.8.0 release notes: requirements, features and known anomalies</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-studio-setup/factorytalk-optix-studio.html" target="_blank" rel="noopener">Install Studio and configure project-secret security policies</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/projects.html" target="_blank" rel="noopener">Projects: creation, upgrade, source format, secrets and search procedures</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch05.html" hidden>Next chapter: 05 Entitlements<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">04</span> Project versions and components</p><ul class="prereq-list"><li><a href="ch02.html" target="_blank" rel="noopener"><span class="chapter-number">02</span> Be Familiar with FT Optix Studio<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

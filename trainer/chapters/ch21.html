@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trainer companion: UI Objects protection | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../../workbook/assets/course.css">
+<script defer src="../../workbook/assets/course.js"></script></head>
+<body class="content-page" data-root="../../workbook/" data-chapter="" data-private="true">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../../workbook/index.html"><img src="../../workbook/assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../../workbook/index.html#tier-1"><b>T1</b> Essentials</a><a href="../../workbook/index.html#tier-2"><b>T2</b> Developer</a><a href="../../workbook/index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../../workbook/index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<main id="main" class="notes-page"><p class="eyebrow">Trainer companion - not included in Pages</p><h1>UI Objects protection</h1><p><a href="../index.html">All trainer chapters</a></p><p>Documentation-grounded explanations. Product exercises must be validated on the actual training target; browser figures are simulations.</p><article class="note-card" id="ch21-t01-s01"><h2>Protect the faceplate from accidental engineering edits</h2><p><a href="../../workbook/chapters/ch21.html#ch21-t01-s01">Open participant slide</a></p><details open><summary>Speaker notes</summary><section data-slide="ch21-t01-s01">
+  <h3>Demonstrate</h3><p>Use a reusable motor UI type with a label and command button. Protect it, attempt to edit its children, and then use the authorized unlock workflow. The curriculum&#x27;s “only UI types” statement describes this UI protection feature, not a general lock for model objects, PLC tags, or source code.</p>
+  <h3>Ask</h3><p>Can protection keep someone with filesystem access from reading NetLogic? No. The YAML and C# content are not encrypted by this operation. Password-protected graphic editing is not source confidentiality.</p>
+  <h3>Watch for</h3><p>Current Manage graphic objects help describes locks and password protection of child editing. Keep that design-time scope explicit. A protected button can still be poorly authorized at runtime, and a well-authorized command still needs controller-side permissives.</p>
+</section></details></article></main>
+<footer class="course-footer">FactoryTalk Optix Technical Training &middot; English &middot; Documentation baseline 1.8 &middot; Interactive figures are teaching simulations, not connected equipment.</footer>
+</body></html>

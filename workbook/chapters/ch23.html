@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>23 Loggers | FactoryTalk Optix Training</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script defer src="../assets/course.js"></script>
+<script defer src="../assets/visuals.js"></script></head>
+<body class="chapter-page" data-root="../" data-chapter="ch23" data-private="false">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../index.html"><img src="../assets/logo_FTOptix_white.svg" alt="FactoryTalk Optix" width="68" height="38"><span><strong>Technical Training</strong><small>Instructor-led course &middot; Optix 1.8 baseline</small></span></a>
+<nav class="tier-nav" aria-label="Course tiers"><a href="../index.html#tier-1"><b>T1</b> Essentials</a><a href="../index.html#tier-2" aria-current="true"><b>T2</b> Developer</a><a href="../index.html#tier-3"><b>T3</b> Expert</a></nav>
+<form class="search-form" role="search" action="../index.html" method="get"><label class="visually-hidden" for="course-search">Search chapters, topics and tags</label><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg><input id="course-search" name="q" type="search" placeholder="Search chapters, topics, tags" autocomplete="off" enterkeyhint="search"><kbd aria-hidden="true">/</kbd></form>
+<button class="theme-button" type="button" aria-label="Switch colour theme" title="Switch colour theme" data-theme-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+<div class="chapter-bar"><a class="crumb" href="../index.html#tier-2">T2 Developer</a><svg class="crumb-separator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg><h1><span class="chapter-number">23</span> Loggers</h1><span class="context-pill"><span>Data context</span>Data storage</span>
+<button class="topics-toggle" type="button" aria-expanded="false" aria-controls="topic-sidebar">Topics</button></div>
+<div class="chapter-layout"><nav class="topic-sidebar" id="topic-sidebar" aria-label="Chapter topics"><h2 class="visually-hidden">Topics</h2><ol><li><a href="#ch23-t01-s01" data-topic-link="ch23-t01" title="Data loggers versus Event loggers"><span class="topic-index">01</span><span class="topic-title">Data loggers versus Event loggers</span></a></li><li><a href="#ch23-t02-s01" data-topic-link="ch23-t02" title="Configure Data logger sampling and storage"><span class="topic-index">02</span><span class="topic-title">Configure Data logger sampling and storage</span></a></li><li><a href="#ch23-t03-s01" data-topic-link="ch23-t03" title="Data logger viewer and export"><span class="topic-index">03</span><span class="topic-title">Data logger viewer and export</span></a></li><li><a href="#ch23-t04-s01" data-topic-link="ch23-t04" title="Event logger source, event type, and fields"><span class="topic-index">04</span><span class="topic-title">Event logger source, event type, and fields</span></a></li><li><a href="#ch23-t05-s01" data-topic-link="ch23-t05" title="Event logger viewer"><span class="topic-index">05</span><span class="topic-title">Event logger viewer</span></a></li><li><a href="#ch23-t06-s01" data-topic-link="ch23-t06" title="Logging design, quality, retention, and audit history"><span class="topic-index">06</span><span class="topic-title">Logging design, quality, retention, and audit history</span></a></li><li><a href="#ch23-t07-s01" data-topic-link="ch23-t07" title="Publish logger data through MQTT"><span class="topic-index">07</span><span class="topic-title">Publish logger data through MQTT</span></a></li></ol></nav>
+<main id="main" class="deck"><div class="route-error" role="alert" hidden><h2>Slide not found</h2><p>This link does not identify a slide in this chapter. Select a topic from the menu.</p></div>
+<section class="prerequisite-static"><h2>Prerequisites</h2><ul><li><a href="ch22.html" target="_blank" rel="noopener"><span class="chapter-number">22</span> DataStores<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch11.html" target="_blank" rel="noopener"><span class="chapter-number">11</span> Events<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul></section><div class="slides"><article class="slide" id="ch23-t01-s01" data-topic-id="ch23-t01" data-topic-title="Data loggers versus Event loggers" data-kind="concept">
+    <h2>A measurement and an occurrence tell different stories</h2>
+    <p class="claim">A Data logger records variable values as samples. An Event logger records properties of occurrences such as an alarm acknowledgment or user login. Use level samples to study how the tank filled; use events to discover who changed its target. Neither record automatically explains the other, so correlate their timestamps and relevant identifiers.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="tank" data-at="1,1" data-shape="node" data-value="42 %">Tank1 <em>Level</em></li>
+    <li data-id="dl" data-at="2,1" data-shape="db" data-value="--">Data logger <em>samples</em></li>
+    <li data-id="inv" data-at="3,1" data-shape="doc" data-value="--">Investigation <em>batch B12</em></li>
+    <li data-id="op" data-at="1,2" data-shape="user">Operator <em>changes target</em></li>
+    <li data-id="el" data-at="2,2" data-shape="event" data-value="--">Event logger <em>occurrences</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="tank" data-to="dl">sampled</li>
+    <li data-from="op" data-to="el">user operation</li>
+    <li data-from="dl" data-to="inv">level history</li>
+    <li data-from="el" data-to="inv">audit event</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow tank dl 42 %; set dl 10:00 42 %">The Data logger samples Tank1.Level at a set rate. Each row holds a value and a timestamp, for example 42 % at 10:00.</li>
+    <li data-act="flow op el target 80 %; set el 10:01 Ross">An operator changes the fill target. The Event logger records that occurrence: who changed what, and when.</li>
+    <li data-act="flow dl inv levels only; set inv who?; warn inv">The level history shows how the tank filled. No sample records who changed the target.</li>
+    <li data-act="flow el inv user + time; set inv 10:01 match; clear inv; ok inv">The event names the user and the time. Matching timestamps and the batch identity connect it to the level samples.</li>
+  </ol>
+  <figcaption>Illustrative values. A sample answers what the level was; an event answers what happened.</figcaption>
+</figure>
+    <p class="takeaway">Log both process behavior and relevant actions when the question requires both.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/logger.html" target="_blank" rel="noopener">Logger objects</a></li></ul></details><article class="slide" id="ch23-t02-s01" data-topic-id="ch23-t02" data-topic-title="Configure Data logger sampling and storage" data-kind="practice">
+    <h2>Sampling is a design decision, not a default to accept</h2>
+    <p class="claim">Select the level, temperature, and batch identifier that make each record understandable. Choose periodic sampling for a regular time base, or change-based sampling with a deliberate deadband. Set the period, table name, and store. Include quality and source timestamps where needed, because a numeric value alone cannot reveal a failed controller read.</p>
+    <ol><li>Configure model variables, driver tags, or object properties to log.</li><li>Change a test value slowly, then rapidly; inspect resulting rows.</li><li>Explain what the selected interval or deadband missed.</li></ol>
+    <p class="takeaway">Record enough context to interpret each sample later.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/logger/data-logger.html" target="_blank" rel="noopener">Data logger configuration and sampling</a></li></ul></details><article class="slide" id="ch23-t03-s01" data-topic-id="ch23-t03" data-topic-title="Data logger viewer and export" data-kind="practice">
+    <h2>Make recorded samples usable by another engineer</h2>
+    <p class="claim">A Data grid can turn a logger table into a useful history view. Start from the logger&#x27;s generated query and columns, then format timestamps and values and choose a clear sort order. An exporter produces a portable snapshot. Its row scope and time range must match the investigation, not merely whatever happens to be visible.</p>
+    <ol><li>Configure the logger as the grid source and inspect the query.</li><li>Sort known samples and check units and timestamp formatting.</li><li>Trigger an exporter from a button and compare the CSV with stored rows.</li></ol>
+    <p class="takeaway">Verify exported content, not just successful file creation.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/logger/display-logger-data.html" target="_blank" rel="noopener">Display logger data</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/export-a-table-to-a-csv-file.html" target="_blank" rel="noopener">Export a table to a CSV file</a></li></ul></details><article class="slide" id="ch23-t04-s01" data-topic-id="ch23-t04" data-topic-title="Event logger source, event type, and fields" data-kind="practice">
+    <h2>Choose which occurrences deserve a record</h2>
+    <p class="claim">An Event logger needs both an event type and an event source scope. Select a specific object, a subtree, or the project as appropriate, then record fields that explain the occurrence. For a setpoint change, time, user, source node, and old and new values are more useful than a bare message saying “changed.”</p>
+    <ol><li>Configure event scope, properties, and destination DataStore.</li><li>Perform one authorized change in a test session.</li><li>Inspect whether the row identifies the actor and the affected variable.</li></ol>
+    <p class="takeaway">An event row is only as informative as its configured fields.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/logger/event-logger.html" target="_blank" rel="noopener">Event logger and audit fields</a></li></ul></details><article class="slide" id="ch23-t05-s01" data-topic-id="ch23-t05" data-topic-title="Event logger viewer" data-kind="practice">
+    <h2>Different events do not populate identical fields</h2>
+    <p class="claim">A history grid may combine login events, alarm acknowledgments, and variable writes. These events share some properties but not all. A login has no old setpoint value, so a blank cell can be correct. Choose meaningful columns, filter by event type or source, and use timestamps to reconstruct the sequence rather than assuming row display order.</p>
+    <ol><li>Start with the Event logger&#x27;s grid configuration.</li><li>Generate two different event types and inspect their fields.</li><li>Apply a query and sort to isolate one operator&#x27;s actions.</li></ol>
+    <p class="takeaway">Interpret a row using its event type and context.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/logger/event-logger.html" target="_blank" rel="noopener">Event logger and audit fields</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/logger/display-logger-data.html" target="_blank" rel="noopener">Display logger data</a></li></ul></details><article class="slide" id="ch23-t06-s01" data-topic-id="ch23-t06" data-topic-title="Logging design, quality, retention, and audit history" data-kind="concept">
+    <h2>History needs quality, context, and a lifetime</h2>
+    <p class="claim">Periodic, change-based, and on-demand sampling answer different questions. Timestamps and operation codes help distinguish fresh measurements from failed reads. Audit events can record operator changes and session activity, but history is not an electronic-signature approval gate. Define event scope, expected volume, retention, and outage behavior before treating the archive as dependable evidence.</p>
+    <figure data-scene="3x2">
+  <ul data-actors="">
+    <li data-id="plc" data-at="1,1" data-shape="device" data-value="Level 42.1 %">Controller <em>Tank1</em></li>
+    <li data-id="dl" data-at="2,1" data-shape="timer">Data logger <em>every 1 s</em></li>
+    <li data-id="store" data-at="3,1" data-shape="db" data-value="--">Store <em>history</em></li>
+    <li data-id="op" data-at="1,2" data-shape="user">Operator</li>
+    <li data-id="el" data-at="2,2" data-shape="event" data-value="--">Event logger <em>audit</em></li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="plc" data-to="dl">read</li>
+    <li data-from="dl" data-to="store">sample row</li>
+    <li data-from="op" data-to="plc">writes target</li>
+    <li data-from="op" data-to="el">user operation</li>
+    <li data-from="el" data-to="store">audit row</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow plc dl 42.1 %; flow dl store 42.1 %; set store 42.1 % read OK; ok store">Periodic sampling writes a row every second: value, timestamp and operation code. This read succeeded with 42.1 %.</li>
+    <li data-act="cut plc dl; flow plc dl; flow dl store failed read; set store failed read; clear store; warn store">The controller read fails. The logged operation code marks this row as a failed read, not a fresh measurement.</li>
+    <li data-act="link plc dl; clear store; flow op plc target 80 %; set plc Target 80 %; flow op el changed target; set el 10:01 Ross">An operator changes the fill target. The change reaches the controller, and the Event logger records who made it and when.</li>
+    <li data-act="flow el store audit row; set store audit row; glow op plc">The audit row is written after the change took effect. It is evidence of the action, not an approval step that could stop it.</li>
+    <li data-act="set store kept 90 days; glow store">Retention, backups, store outages and clock accuracy decide whether these rows still exist, and line up, when someone investigates.</li>
+  </ol>
+  <figcaption>Illustrative values. A retained value without quality and context can support the wrong conclusion.</figcaption>
+</figure>
+    <p class="takeaway">An audit trail records evidence; approval workflows control selected actions.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/logger/data-logger.html" target="_blank" rel="noopener">Data logger configuration and sampling</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/logger/event-logger.html" target="_blank" rel="noopener">Event logger and audit fields</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/audit-signing.html" target="_blank" rel="noopener">Audit signing</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/store-and-forward.html" target="_blank" rel="noopener">Store and Forward</a></li></ul></details><article class="slide" id="ch23-t07-s01" data-topic-id="ch23-t07" data-topic-title="Publish logger data through MQTT" data-kind="concept">
+    <h2>The same evidence can feed a supervisory system</h2>
+    <p class="claim">An MQTT publisher can use a DataLogger source; Optix 1.8 adds Event Logger publishing for runtime events. Choose the fields a supervisory consumer needs, such as source, time, and event meaning. Publishing creates another delivery path with its own payload, buffering, and connectivity decisions. A local database row does not prove a subscriber received it.</p>
+    <figure data-scene="4x2">
+  <ul data-actors="">
+    <li data-id="logger" data-at="1,1" data-shape="event">Event logger <em>runtime events</em></li>
+    <li data-id="pub" data-at="2,1" data-shape="gear" data-value="--">MQTT publisher</li>
+    <li data-id="broker" data-at="3,1" data-shape="broker" data-value="--">Broker</li>
+    <li data-id="sup" data-at="4,1" data-shape="server" data-value="--">Supervisor <em>subscriber</em></li>
+    <li data-id="db" data-at="1,2" data-shape="db" data-value="--">Local database</li>
+  </ul>
+  <ul data-wires="">
+    <li data-from="logger" data-to="db">row</li>
+    <li data-from="logger" data-to="pub">source</li>
+    <li data-from="pub" data-to="broker">topic</li>
+    <li data-from="broker" data-to="sup">subscription</li>
+  </ul>
+  <ol data-steps="">
+    <li data-act="flow logger db login event; set db row 10:01; ok db">A user logs in. The Event logger writes that event as a row in its local database.</li>
+    <li data-act="flow logger pub login event; set pub source,time,event">The MQTT publisher uses the logger as its source (a DataLogger can be one too) and builds a payload from the selected fields.</li>
+    <li data-act="flow pub broker payload; set broker accepted">The publisher sends the payload to its topic. The broker accepting it is one milestone, not delivery to a consumer.</li>
+    <li data-act="cut broker sup; flow broker sup payload; set sup no message; fail sup">The supervisor&#x27;s subscription is down. The message never arrives, although the local row exists.</li>
+    <li data-act="link broker sup; flow broker sup next payload; set sup received; clear sup; ok sup">Subscription restored: the next payload arrives. Whether the missed one is ever delivered depends on publisher buffering and delivery settings.</li>
+  </ol>
+  <figcaption>Database retention and MQTT delivery are distinct responsibilities.</figcaption>
+</figure>
+    <p class="takeaway">Verify the receiving system, not just the publishing configuration.</p>
+  </article><details class="references"><summary>Sources and further reading</summary><ul><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client/add-mqtt-publisher.html" target="_blank" rel="noopener">Add an MQTT publisher</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client/add-mqtt-publisher/mqtt-event-publishing-centralized-logging.html" target="_blank" rel="noopener">MQTT event publishing for centralized logging</a></li><li><a href="https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/system-features.html" target="_blank" rel="noopener">FactoryTalk Optix system features</a></li></ul></details></div>
+<div class="slide-controls"><button type="button" class="nav-button" data-prev><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Previous</button><p data-progress role="status" aria-live="polite"></p><button type="button" class="text-button" data-sources-open aria-haspopup="dialog">Sources</button><a class="next-chapter" href="ch24.html" hidden>Next chapter: 24 Trends<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></a><button type="button" class="nav-button primary-button" data-next>Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></div></main></div>
+<dialog class="sources-dialog" aria-labelledby="sources-title"><form method="dialog"><h2 id="sources-title">Sources and further reading</h2><p class="dialog-chapter" data-sources-topic></p><ul data-sources-list></ul><button class="primary-button" value="close">Close</button></form></dialog>
+<dialog class="prerequisites" aria-labelledby="prerequisite-title"><form method="dialog"><h2 id="prerequisite-title">Prerequisites</h2><p class="dialog-chapter"><span class="chapter-number">23</span> Loggers</p><ul class="prereq-list"><li><a href="ch22.html" target="_blank" rel="noopener"><span class="chapter-number">22</span> DataStores<span class="visually-hidden"> (opens in a new tab)</span></a></li><li><a href="ch11.html" target="_blank" rel="noopener"><span class="chapter-number">11</span> Events<span class="visually-hidden"> (opens in a new tab)</span></a></li></ul><button class="primary-button" value="ok" autofocus>I understand</button></form></dialog>
+</body></html>

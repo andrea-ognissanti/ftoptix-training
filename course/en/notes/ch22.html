@@ -1,0 +1,60 @@
+<section data-slide="ch22-t01-s01">
+  <h3>Teach</h3><p>DataStores connect the information model to persistence. Contrast the single tank's local SQLite file with a plant SQL Server or MySQL service and a time-series InfluxDB service. Local Influx and remote Influx describe placement and connector configuration; neither is EmbeddedDatabase. The official database overview identifies readers and writers and the embedded 2000-column limit.</p>
+  <h3>Ask</h3><p>Does selecting ODBC install and administer SQL Server? No. The database, supported driver, account, availability, and backups need independent provisioning.</p>
+  <h3>Watch for</h3><p>Do not infer that any SQL or Influx service/version is compatible. Use the target-specific driver and store documentation before choosing a database.</p>
+</section>
+<section data-slide="ch22-t02-s01">
+  <h3>Teach</h3><p>Follow one level measurement: the logger samples it, the selected store retains it, and a Trend queries it later. List boxes and Combo boxes can use query results as choices rather than plotting them. A Recipe object both retrieves and stores values, but recipes require an appropriate embedded or ODBC relational store, not the Influx time-series connector.</p>
+  <h3>Ask</h3><p>Will closing the history page necessarily stop logging? No. A model-level logger has its own lifecycle. Conversely, an on-screen live trend alone is not a historical recorder.</p>
+  <h3>Demonstrate</h3><p>Configure a logger before opening its grid and show pre-existing samples. Apply the official database interaction table to identify which object reads and which writes.</p>
+</section>
+<section data-slide="ch22-t03-s01">
+  <h3>Demonstrate</h3><p>Write a distinctive sample, identify the emulator's application copy, stop it, and inspect a copied SQLite file in a read-only database tool. The typical embedded file sits under ApplicationFiles with the database name. A source-project copy, an earlier emulator run, and a target runtime may each contain different records.</p>
+  <h3>Ask</h3><p>Why does a database browser report a lock or show old data? The runtime may own the file, or the learner may have opened the wrong copy. Do not “repair” this by modifying runtime-owned files.</p>
+  <h3>Technical detail</h3><p>The official CSV export page uses the supplied Generic Table Exporter script. Introduce its purpose without inventing C# APIs. CSV is an interchange snapshot, not a complete database backup with schema and transaction state.</p>
+</section>
+<section data-slide="ch22-t04-s01">
+  <h3>Teach</h3><p>Show three possible sources: an alarm-history table, a folder of motor objects, and an enumeration of operating modes. Model points to the source, while Item kind supplies the expected object structure where needed. A structured source is not automatically a relational table; configure the paths appropriate to the control and source type.</p>
+  <h3>Ask</h3><p>The database has a new row but the grid does not. What can be wrong besides storage? Query filtering, an incorrect Model, or refresh timing. Check Auto refresh time and the on-demand refresh workflow.</p>
+  <h3>Watch for</h3><p>Refreshing very quickly can generate unnecessary database work. The Data controls and grid/Combo box references define the individual properties; do not assume every control supports every source in exactly the same way.</p>
+</section>
+<section data-slide="ch22-t05-s01">
+  <h3>Demonstrate</h3><p>Build columns for timestamp, batch, and level. Use the row alias in Text or the cell's dynamic link, such as {Item}/Level. For objects, navigate {Item}/ to the relevant child and set Item kind where required. For embedded or ODBC results, verify the actual returned column names and types rather than using a model path from a different source.</p>
+  <h3>Ask</h3><p>Every row shows the current tank level. Why? The cell probably links to a global tag instead of its row. The expected reasoning identifies binding context, not a sampling fault.</p>
+  <h3>Watch for</h3><p>Title is a human label, not the column identifier. Query ORDER BY and user sorting should be intentional; format timestamps and engineering values without altering stored data.</p>
+</section>
+<section data-slide="ch22-t06-s01">
+  <h3>Teach</h3><p>Explain SELECT, DELETE, UPDATE, supported CREATE/DROP, and JOIN through a batch archive. Start with SELECT and compare its result with the unchanged table. Destructive commands belong only in a disposable training store. Loggers can write periodically, on value change, or on demand; SQL methods and reviewed scripts provide other interactions.</p>
+  <h3>Ask</h3><p>Does filtering out old samples reclaim disk space? No. Filtering controls a result; retention requires a separately authorized deletion or database policy.</p>
+  <h3>Technical detail</h3><p>The official SQL page documents partial grammar support. FeaturesDemo2 can be an optional example to inspect, but it is not proof that a query is supported for every database or release.</p>
+</section>
+<section data-slide="ch22-t06-s02">
+  <h3>Teach</h3><p>Compare a column identifier with a string literal containing an apostrophe. SQL identifier formatting quotes the name appropriately; literal formatting represents a value. It is not the same as blindly concatenating operator text into a command, and it does not replace allowlisting available columns or validating batch-name length and expected content.</p>
+  <h3>Ask</h3><p>May an operator select an arbitrary table name because it is quoted correctly? No. Syntactic safety and authorization are different. The application should restrict the available data scope.</p>
+  <h3>Demonstrate</h3><p>Use the SQL formatter help to inspect the formatted read-only query before executing it. This is a formatter lesson, not a claim that the DataStore API exposes parameterized commands in the same form as a vendor client library.</p>
+</section>
+<section data-slide="ch22-t07-s01">
+  <h3>Teach</h3><p>Set a Combo box Model to the tank collection and Query to the desired subset. Display Value Path provides a readable name; Selected Value Path returns the tank code. Selected Item is a node selection, typically a NodeId, rather than necessarily the scalar code. Use a List box when persistent visibility of choices is preferable.</p>
+  <h3>Demonstrate</h3><p>Compare Normal, Search, and Editable Combo box behavior. Searching narrows choices; editable text can represent an entry rather than a validated existing selection. Observe Selected Item and Selected Value separately.</p>
+  <h3>Ask</h3><p>Why not use “Tank North” as the controller identifier? Display text can change or be translated. Preserve a stable underlying identity and validate editable input.</p>
+</section>
+<section data-slide="ch22-t08-s01">
+  <h3>Teach</h3><p>Keep three checks on the board: Optix grammar, connector capabilities, database permissions. SQL Server-specific syntax and MySQL-specific syntax are not automatically accepted. The current SQL help supersedes the historical 1.5 links. The Influx limitation table excludes joins and UPDATE and only partly supports other operations.</p>
+  <h3>Ask</h3><p>Does changing an SQL query into Flux solve an Optix Influx parser error? No. This interface expects the supported SQL subset and translates it; it is not a Flux console.</p>
+  <h3>Watch for</h3><p>A separate vendor library in NetLogic is an additional integration with support and maintenance implications, not a transparent upgrade to the built-in connector. No such code is required in this lesson.</p>
+</section>
+<section data-slide="ch22-t09-s01">
+  <h3>Teach</h3><p>Calculate one-second sampling over a day, then add three loggers and wider records. Discuss filesystem growth for SQLite, server retention for ODBC, and bucket retention for Influx. Confirm supported data types and the queries required by reports before selecting a store. Revisit SQL placeholders and input validation when constructing the history screen.</p>
+  <h3>Ask</h3><p>Why is a backup taken without a restore test weak evidence? It may omit required files, require unavailable credentials, or take too long to restore.</p>
+  <h3>Watch for</h3><p>Database connection success does not establish durability, retention, or recovery. Local Influx remains distinct from SQLite. Assign backup responsibility to a named operational role, not vaguely to “the HMI.”</p>
+</section>
+<section data-slide="ch22-t10-s01">
+  <h3>Teach</h3><p>Store and Forward defaults to disabled and is configured per external database. The documented maximum is 100,000 entries; each entry is a row that may contain many values. SF Buffer Max Size, SF Buffer Overwrite, usage, and overflow must be reviewed together. Overwrite keeps newer data by discarding older entries; disabling overwrite preserves old entries but rejects new arrivals when full.</p>
+  <h3>Ask</h3><p>Does a 10,000-entry buffer promise ten thousand seconds of coverage? Only at one entry per second, and memory availability can constrain it. Multiple buffers compete for RAM.</p>
+  <h3>Technical detail</h3><p>The source documents protection when free RAM falls below 10%. Database buffering is not the MQTT publisher's separate buffer configuration. Do not assume this RAM-dependent mechanism survives power loss like a durable database.</p>
+</section>
+<section data-slide="ch22-t10-s02">
+  <h3>Demonstrate</h3><p>Describe a button sequence that inserts a batch record and then sets a Saved flag. With buffering enabled, the documented sequence allows the second method to execute regardless of the first result. Interrupt an external test database connection, inspect queue diagnostics, restore the connection, and compare eventual records against expected samples.</p>
+  <h3>Ask</h3><p>What does an immediate Saved lamp prove here? Only that a later UI action ran, not that the database committed the row. Design distinct pending, failed, and confirmed feedback using supported completion evidence.</p>
+  <h3>Watch for</h3><p>Do not assert exact replay timing, order, or loss-free behavior without testing the actual target and workload. The official method-sequence example is the authority for this asynchronous boundary.</p>
+</section>

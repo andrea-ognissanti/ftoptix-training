@@ -1,0 +1,1442 @@
+{
+  "t1-links": {
+    "title": "Dynamic links: source values and direction modes",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/dynamic-links.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-link-edit": {
+    "title": "Edit a dynamic link: runtime resolution and indexing",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/dynamic-links/edit-a-dynamic-link.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-converters": {
+    "title": "Converters: local definitions and reusable types",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/converters.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-formatter": {
+    "title": "String formatter",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/converters/string-formatter.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-nodes": {
+    "title": "Project nodes and Project view",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/project-nodes.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-help": {
+    "title": "FactoryTalk Optix 1.8 Help: documentation and tutorial index",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-overview": {
+    "title": "FactoryTalk Optix overview: software components and deployment roles",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-features": {
+    "title": "System features: released FactoryTalk Optix 1.8.x additions",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/system-features.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-studio": {
+    "title": "FactoryTalk Optix Studio: desktop and web editors",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/factorytalk-optix-studio.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-install": {
+    "title": "FactoryTalk Optix Installation Guide: setup and entitlement procedure index",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-studio-install": {
+    "title": "Install Studio and configure project-secret security policies",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-studio-setup/factorytalk-optix-studio.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-studio-pro": {
+    "title": "Studio Pro entitlement: allocation, activation and rehost procedures",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-studio-setup/factorytalk-optix-studio-pro-upgrade.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-studio-editions": {
+    "title": "FactoryTalk Optix Studio versus Studio Pro: current capability comparison",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-overview/factorytalk-optix-studio-versus-factorytalk-optix-.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-sizing": {
+    "title": "Runtime Sizing: presentation, features, connections and interoperability",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-landing-page/runtime-sizing.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-runtime-entitlement": {
+    "title": "Runtime entitlements: online/offline activation, rehost, renewals and upgrades",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-runtime-setup/factorytalk-optix-runtime-entitlement.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-runtime-quickref": {
+    "title": "Runtime entitlement quick reference: tokens are not cumulative",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/quick_reference_guide/runtime_entitlements.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-license-faq": {
+    "title": "Licensing and accounts FAQs: engineering versus runtime and two-hour evaluation limit",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/faqs/licensing_and_accounts_faqs.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-organizations": {
+    "title": "Organizations and Entitlements: ownership and management scenarios",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/best_practices/organizations_and_entitlements.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-ha-install": {
+    "title": "Install the High Availability cluster: prerequisites, versions and entitlement confirmation",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/high-availability-setup/ha_cluster_installation.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-interface": {
+    "title": "Studio GUI: Project, Type, Properties, Events and Output panes",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/interface.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-toolbar": {
+    "title": "Main toolbar: save, version control, resources, search and execution",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/interface/main-toolbar.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-projects": {
+    "title": "Projects: creation, upgrade, source format, secrets and search procedures",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/projects.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-backup": {
+    "title": "Project backup: automatic, recovery and upgrade copies",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/projects/back-up-a-project.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-source-format": {
+    "title": "Project source format: optix files, YAML, NetSolution and PKI",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/projects/projects-source-format.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-drivers": {
+    "title": "Communication drivers: stations, imports, demand, polling and operation status",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/communication-driver.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-driver-matrix": {
+    "title": "Communication drivers overview: driver-specific import capabilities",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/communication-driver/communication-drivers-overview.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-device-driver": {
+    "title": "RA Device Driver: supported PowerFlex models, online import and limitations",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/communication-driver/communication-drivers-overview/ftoptix-microads-driver.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-release": {
+    "title": "FactoryTalk Optix 1.8.0 release notes: requirements, features and known anomalies",
+    "url": "https://compatibility.rockwellautomation.com/GeneratedReleaseNote.aspx?v1=66614",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-logger": {
+    "title": "Logger: sampled values, event fields and DataStore destinations",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/logger.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-graphics": {
+    "title": "Graphic objects: categories, customization and layout",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-graphic-management": {
+    "title": "Manage graphic objects: UI types, instances and interactivity",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/manage-graphic-objects.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-presentation": {
+    "title": "Presentation engines: native/web sessions and engine boundaries",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/presentation-engines.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-web-engine": {
+    "title": "Configure a web presentation engine: HTTPS, source policies, client limits and upload access",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/configure-a-web-presentation-engine.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-styles": {
+    "title": "Style sheets: appearance resolution and shared styles",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/style-sheets.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-containers": {
+    "title": "Containers: panels, screens, layout, navigation and dialogs",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/containers.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-layout": {
+    "title": "Graphic objects layout: size, alignment, margins and ordering",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/graphic-objects-layout.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-grid": {
+    "title": "Configure a grid layout: pixels, frame units, auto, gaps and cell alignment",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/containers/grid_layout/configure_a_grid_layout.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-scale": {
+    "title": "Configure a scale layout: original dimensions, font scaling, Fit and Stretch",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/containers/scale-layout/configure-a-scale-layout.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-scroll": {
+    "title": "Scroll view: pan, touch gestures and mouse zoom",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/containers/scroll-view.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-listview": {
+    "title": "ListView: large datasets, flat structures and width constraints",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/data-controls-objects/list_view.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-list-config": {
+    "title": "Configure a ListView: Model, Query, RowItem Kind, Row height and TypeSelectors",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/data-controls-objects/list_view/configure_a_list_view.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-dropdown": {
+    "title": "Dropdown button: contextual panel and opening direction",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/containers/dropdown-button.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-dialog": {
+    "title": "Dialog box: modal interaction and open/close procedures",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/containers/dialog-box.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-controls": {
+    "title": "Base controls: operator input and display responsibilities",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/basic-control-objects.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-drawings": {
+    "title": "Drawings: Image, MultiStateImage fallback and Advanced SVG support",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/drawings-objects.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-objects": {
+    "title": "Objects: types, instances and conversion to a reusable type",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/project-nodes/objects.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-aliases": {
+    "title": "Aliases: source node references and the Kind property",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/aliases.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-animation": {
+    "title": "Animate a graphic object: number, sequential, parallel and overlay semantics",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/manage-graphic-objects/animate-a-graphic-object.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-animation-properties": {
+    "title": "Animation properties: From, To, Duration, Target, Running and Loops",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/manage-graphic-objects/animate-a-graphic-object/animation-properties.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-events": {
+    "title": "Events: native interaction, change, transitioned and range-transitioned events",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/events.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-methods": {
+    "title": "Methods: callable actions, arguments and configured execution order",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/methods.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-alarms": {
+    "title": "Alarms: conditions, configuration and OPC UA alarm states",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-alarm-types": {
+    "title": "Alarm types: digital, analog, exclusive/non-exclusive and Logix alarms",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/alarm-types.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-alarm-history": {
+    "title": "Alarm log grids: event rows, fields and time-zone presentation",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/alarm-log-grids.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-alarm-shelve": {
+    "title": "Shelve and unshelve alarms: timed and one-shot operations",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/shelve_alarms.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-alarm-widgets": {
+    "title": "Alarm widgets: Summary, Manager, Details and screen-size variants",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/alarms/alarm-widgets.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-users": {
+    "title": "Users, groups and roles: runtime access policy",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/users-and-groups.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-user-objects": {
+    "title": "Users: Anonymous, current session and user-management procedures",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/users-and-groups/users.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-roles": {
+    "title": "Roles: responsibilities assigned to users and groups",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/users-and-groups/roles.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-auth": {
+    "title": "Authentication: identity sources, platform support and Model-user password policy",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/authentication.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-password": {
+    "title": "Configure password policies: age, history and minimum length",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/authentication/configure-password-policies-for-a-project.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-login-protection": {
+    "title": "Login protection: increasing retry delays after failures",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/authentication/login_protection.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-sessions": {
+    "title": "UI session: independent clients, preferences, scaling and file-transfer overview",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-idle": {
+    "title": "Idle timeout: container/session scope and configured event actions",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/configure-idle-timeout.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-file-download": {
+    "title": "File download: DownloadFileStarted and browser-controlled saving",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/file_download.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-file-upload": {
+    "title": "File upload: completion results, paths, overwrite behavior and validation",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/file_upload.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-retentivity": {
+    "title": "Retentivity storage: defaults, independent scopes, local locations and HA shared database",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/retentitivity-storage.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-retentivity-properties": {
+    "title": "Retentivity storage properties: Nodes, Write delay and Delta observer enabled",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/retentitivity-storage/retentivity_storage_properties.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-retentivity-methods": {
+    "title": "Retentivity storage methods: Backup, Restore and file-path arguments",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/retentitivity-storage/retentivity_storage_methods.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-retentivity-buttons": {
+    "title": "Configure built-in retentivity storage backup and restore buttons",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/retentitivity-storage/back-up-and-restore-retentivity-storage.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-system": {
+    "title": "System object: device, date/time, display, application and runtime network properties",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/system-objects.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-system-log": {
+    "title": "System log: Studio, emulator and target log sources and locations",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/system-log.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-ai": {
+    "title": "AI Assistant: cloud guidance, non-autonomous boundaries and published usage limits",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/ai/ai_assistant.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-ai-use": {
+    "title": "Use AI Assistant: desktop sign-in, Pro entitlement, source verification and chat history",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/ai/ai_assistant/use_ai_assistant.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-portfolio": {
+    "title": "FactoryTalk Optix Technical Resources: official documentation and learning entry points",
+    "url": "https://www.rockwellautomation.com/en-us/support/documentation/technical/capabilities/optix-portfolio.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-portal": {
+    "title": "LearningFTOptix resource portal: unversioned discovery and learning links",
+    "url": "https://massimovar.github.io/LearningFTOptix/",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t1-expert-agent": {
+    "title": "FTOptix Expert Agent resource: custom coding agent distinct from Studio Assistant",
+    "url": "https://massimovar.github.io/LearningFTOptix/chapters/FTOptix_expert_agent.html",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t1-cheat-readme": {
+    "title": "NetLogic CheatSheet README: secondary-reference warnings and third-party GitMCP service",
+    "url": "https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t1-cheat-model": {
+    "title": "NetLogic CheatSheet: information model and project/session context; secondary reference",
+    "url": "https://raw.githubusercontent.com/FactoryTalk-Optix/NetLogic_CheatSheet/main/pages/information-model.md",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t1-cheat-plc-import": {
+    "title": "NetLogic CheatSheet: runtime tag-import example, driver-specific browse/import and filtering helper",
+    "url": "https://raw.githubusercontent.com/FactoryTalk-Optix/NetLogic_CheatSheet/main/pages/runtime-tags-import.md",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t1-cheat-threading": {
+    "title": "NetLogic CheatSheet: threading and task-cleanup review guidance; implementation details not course guarantees",
+    "url": "https://raw.githubusercontent.com/FactoryTalk-Optix/NetLogic_CheatSheet/main/pages/threading.md",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t1-cheat-log": {
+    "title": "NetLogic CheatSheet: logging levels and categories; secondary reference",
+    "url": "https://raw.githubusercontent.com/FactoryTalk-Optix/NetLogic_CheatSheet/main/pages/log-output.md",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t1-pcdc": {
+    "title": "Product Compatibility and Download Center: supplied entry point, not directly reviewed",
+    "url": "https://compatibility.rockwellautomation.com/",
+    "version": "historical training",
+    "status": "curriculum-reference"
+  },
+  "t1-hub-home": {
+    "title": "FactoryTalk Hub home: supplied account/service entry point, not directly reviewed",
+    "url": "https://home.cloud.rockwellautomation.com",
+    "version": "historical training",
+    "status": "curriculum-reference"
+  },
+  "t1-hub-optix": {
+    "title": "FactoryTalk Optix Hub: supplied authenticated-service entry point, not directly reviewed",
+    "url": "https://optix.cloud.rockwellautomation.com/",
+    "version": "historical training",
+    "status": "curriculum-reference"
+  },
+  "t1-github": {
+    "title": "FactoryTalk-Optix GitHub organization: supplied examples entry point, not directly reviewed",
+    "url": "https://github.com/FactoryTalk-Optix/",
+    "version": "historical training",
+    "status": "curriculum-reference"
+  },
+  "t1-youtube": {
+    "title": "Rockwell Automation YouTube channel: supplied video resource, no individual video reviewed",
+    "url": "https://www.youtube.com/@RockwellautomationInc",
+    "version": "historical training",
+    "status": "curriculum-reference"
+  },
+  "t1-forum": {
+    "title": "Engage FTOptix community search: supplied discussion resource, not directly reviewed",
+    "url": "https://engage.rockwellautomation.com/search?s=%23FTOptix&executesearch=true",
+    "version": "historical training",
+    "status": "curriculum-reference"
+  },
+  "t1-overview-resource": {
+    "title": "LearningFTOptix product/release overview: supplied curriculum link, not directly reviewed",
+    "url": "https://massimovar.github.io/LearningFTOptix/chapters/FTOptix_overview.html",
+    "version": "historical training",
+    "status": "curriculum-reference"
+  },
+  "t1-debugging-resource": {
+    "title": "LearningFTOptix debugging resource: supplied curriculum link, not directly reviewed",
+    "url": "https://massimovar.github.io/LearningFTOptix/chapters/Debugging.html",
+    "version": "historical training",
+    "status": "curriculum-reference"
+  },
+  "t1-docker-reference": {
+    "title": "Docker containers: supplied entitlement-topic cross-reference, not reviewed for T1",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/deploying-projects/docker_containers.html",
+    "version": "1.8",
+    "status": "curriculum-reference"
+  },
+  "t1-logs-parser": {
+    "title": "Runtime Logs Parser: linked from the reviewed resource portal; tool behavior not reviewed or executed",
+    "url": "https://asem-applicationsoftwareengineers.github.io/OptixRuntimeLogsParser/index.html",
+    "version": "historical training",
+    "status": "curriculum-reference"
+  },
+  "t1-historical-pdf": {
+    "title": "Historical 600-page training PDF: supplied reference only; no text or imagery reproduced",
+    "url": "https://massimovar.github.io/LearningFTOptix/pdf/ftoptix/FactoryTalk%20Optix%20Technical%20Training.PDF",
+    "version": "historical training",
+    "status": "curriculum-reference"
+  },
+  "t1-type-view": {
+    "title": "Type view: creating instances from categorized definitions",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/interface/type-view.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-buttons": {
+    "title": "Button: Delayed, Momentary, Toggle and native interaction events",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/basic-control-objects/button.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-list-alarms": {
+    "title": "Configure ListView for active alarms: localized retained alarm source and AlarmCondition row kind",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/data-controls-objects/list_view/configure_a_list_view/configure_listview_for_active_alarms.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-list-database": {
+    "title": "Display data from database: ListView Variable row kind and column bindings",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/data-controls-objects/list_view/configure_a_list_view/display_data_from_database.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-companions": {
+    "title": "OPC UA Companion Specifications: predefined models and qualified support",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/companion-specifications.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t1-cheat-companions": {
+    "title": "NetLogic CheatSheet: companion model loading and type-instance context; secondary reference",
+    "url": "https://raw.githubusercontent.com/FactoryTalk-Optix/NetLogic_CheatSheet/main/pages/companion-specs.md",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t2-ua-security": {
+    "title": "OPC UA communications security",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opc-ua-communications-security.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-ua-certs": {
+    "title": "OPC UA certificates and keys management",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/manage-opc-ua-certificates-and-keys.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-ua-keys": {
+    "title": "Certificates and keys: artifacts and trust",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opc-ua-communications-security/certificates-and-keys.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-ua-mode": {
+    "title": "Minimum message security mode",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opc-ua-communications-security/minimum-message-security-mode.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-ua-policy": {
+    "title": "Minimum security policy",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opc-ua-communications-security/minimum-security-policy.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-ua-user": {
+    "title": "User identity types for a client",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opc-ua-communications-security/user-identity-types-for-a-client.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-ua-runtime-trust": {
+    "title": "Configure the trusted certificates at runtime",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/manage-opc-ua-certificates-and-keys/configure-the-trusted-certificates-at-runtime.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-features": {
+    "title": "FactoryTalk Optix system features",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/system-features.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-releases": {
+    "title": "FactoryTalk Optix Studio releases and entitlement",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-landing-page/releases.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-libraries": {
+    "title": "Libraries",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/libraries.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-library-references": {
+    "title": "Manage library references",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/libraries/manage_library_references.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-project-templates": {
+    "title": "Project templates",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/projects/project_templates.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-template-edit": {
+    "title": "Edit a project template",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/projects/project_templates/edit_a_project_template.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-ui-protection": {
+    "title": "Manage graphic objects: lock, hide, and group",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/manage-graphic-objects.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-database": {
+    "title": "Database objects",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-odbc": {
+    "title": "Create an ODBC database",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-odbc-database.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-influx": {
+    "title": "Create an InfluxDB database: remote connector configuration",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-influx-database.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-influx-limits": {
+    "title": "InfluxDB connector limitations",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-influx-database/influx-database-limitations.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-influx-local": {
+    "title": "Create a local InfluxDB database",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/create-an-influx-database/create-an-local-influx-database.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-store-forward": {
+    "title": "Store and Forward",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/store-and-forward.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-db-export": {
+    "title": "Export a table to a CSV file",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/export-a-table-to-a-csv-file.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-sql": {
+    "title": "SQL query: supported language and syntax",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/database/sql-query.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-sql-format": {
+    "title": "String formatter SQL query examples",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/converters/string-formatter/string_formatter_sql_query_examples.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-data-controls": {
+    "title": "Data controls objects",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/data-controls-objects.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-grid": {
+    "title": "Data grid",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/data-controls-objects/data-grid.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-combo": {
+    "title": "Combo box",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/data-controls-objects/combo-box.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-trend": {
+    "title": "Trends",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/data-controls-objects/trends.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-logger": {
+    "title": "Logger objects",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/logger.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-data-logger": {
+    "title": "Data logger configuration and sampling",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/logger/data-logger.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-event-logger": {
+    "title": "Event logger and audit fields",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/logger/event-logger.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-logger-view": {
+    "title": "Display logger data",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/logger/display-logger-data.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-mqtt-publisher": {
+    "title": "Add an MQTT publisher",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client/add-mqtt-publisher.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-mqtt-events": {
+    "title": "MQTT event publishing for centralized logging",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client/add-mqtt-publisher/mqtt-event-publishing-centralized-logging.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-mqtt-client": {
+    "title": "Add an MQTT client: connection and SSL settings",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-ua-overview": {
+    "title": "OPC UA overview",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-ua-client": {
+    "title": "OPC UA client",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opcua-client.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-ua-client-config": {
+    "title": "Configure an OPC UA client",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opcua-client/configure-opcua-client.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-ua-client-certs": {
+    "title": "Configure OPC UA client certificates and keys",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/manage-opc-ua-certificates-and-keys/configure-opc-ua-client-certificates-and-keys.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-ua-server": {
+    "title": "OPC UA server",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opcua-server.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-ua-server-config": {
+    "title": "Add an OPC UA server",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/opcua-server/add-an-opc-ua-server.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-ua-server-certs": {
+    "title": "Configure OPC UA server certificates and keys",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/manage-opc-ua-certificates-and-keys/configure-opc-ua-server-certificates-and-keys.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-ua-user-login": {
+    "title": "Configure OPC UA certificate user login",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/manage-opc-ua-certificates-and-keys/configure-opc-ua-certificate-user-login.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-certificate-create": {
+    "title": "Create a certificate in FactoryTalk Optix Studio",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua/manage-opc-ua-certificates-and-keys/create-a-certificate.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-ha": {
+    "title": "High Availability best practices",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/best_practices/high_availability_best_practices.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-targets": {
+    "title": "Manage target devices",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/deploying-projects/manage-target-devices.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-target-add": {
+    "title": "Add a target device: deployment options",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/deploying-projects/manage-target-devices/add-a-target-device.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-deploy": {
+    "title": "Deploy a FactoryTalk Optix Application",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/deploying-projects/deploy-a-factorytalk-optix-application.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-deploy-faq": {
+    "title": "Deployment and compatibility FAQs",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/faqs/deployment_and_compatibility_faqs.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-runtime-tools": {
+    "title": "FactoryTalk Optix Runtime Tools",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-runtime-setup/factorytalk-optix-runtime-tools.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-runtime-service": {
+    "title": "Runtime as a service",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-runtime-setup/runtime-as-a-service.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-packaging": {
+    "title": "Project packaging",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/deploying-projects/manage-target-devices/project-packaging.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-optimize": {
+    "title": "Optimize dynamic links and tags",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/projects/optimize_dynamic_links.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-export": {
+    "title": "Export an application",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/deploying-projects/export-an-application.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-web-engine": {
+    "title": "Configure a Web Presentation Engine and workstation clients",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/configure-a-web-presentation-engine.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-sizing": {
+    "title": "Runtime sizing and licensing",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-landing-page/runtime-sizing.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-recipes": {
+    "title": "Recipes: current and legacy feature comparison",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-legacy-schema": {
+    "title": "Legacy recipe schemas",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes/recipe-schemas.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-legacy-editor": {
+    "title": "Legacy recipes editor",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes/recipes-editor.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-legacy-setup": {
+    "title": "Configure a legacy Recipes Editor widget",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes/recipes-editor/configure-a-recipes-editor-widget.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-recipe-schema": {
+    "title": "Current recipe schemas",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes/recipex-schemas.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-recipe-editor": {
+    "title": "Current recipes editor",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes/recipesx-editor.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-recipe-guidelines": {
+    "title": "Current recipes guidelines, metadata, and limitations",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/recipes/recipex-schemas/rexipex_metadata.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-reports": {
+    "title": "Reports overview",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/reports.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-report-object": {
+    "title": "Report objects and layout",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/reports/reports-object.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-report-generate": {
+    "title": "Configure an event to generate a PDF",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/reports/configure-an-event-to-generate-a-pdf.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-session": {
+    "title": "UI session",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-locales": {
+    "title": "Locales",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/locales.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-locale-runtime": {
+    "title": "Configure the locale at runtime",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/locales/configure-the-locale-at-runtime.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-locale-fallback": {
+    "title": "Configure session and fallback locales",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/locales/configure-session-and-fallback-locales.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-measurement": {
+    "title": "Measurement systems",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/measurement-systems.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-timezones": {
+    "title": "Time zones",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/time-zones.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-session-nodes": {
+    "title": "Session nodes",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/ui-session/session-nodes.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-translations": {
+    "title": "Translations and localized strings",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/translations.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-translation-editor": {
+    "title": "Localization editor",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/translations/localization-editor.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-translation-import": {
+    "title": "Import translated strings from a CSV file",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/translations/import-translated-strings-from-a-csv-file.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-runtime-language": {
+    "title": "Language displayed at runtime",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/translations/language-displayed-at-runtime.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-unit-binding": {
+    "title": "Complex dynamic link editor: engineering-unit modes",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/dynamic-links/complex-dynamic-link-editor.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-version-control": {
+    "title": "Version control",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/version-control.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-vc-config": {
+    "title": "Configure version control",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/version-control/configure-version-control.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-vc-push": {
+    "title": "Push changes",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/version-control/push-changes.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-auth": {
+    "title": "Authentication modes and platform support",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/authentication.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-auth-properties": {
+    "title": "Authentication properties",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/authentication/authentication-properties.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-auth-mode": {
+    "title": "Configure the authentication mode, including LDAPS",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/authentication/configure-the-authentication-mode.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-auth-ad": {
+    "title": "Configure Active Directory for user authentication",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/authentication/configure_active_directory_for_user_auth.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-auth-oauth": {
+    "title": "OAuth 2.0 configuration examples",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/authentication/oauth-2-0-config-examples.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-app-notes": {
+    "title": "FactoryTalk Optix 1.8 application notes",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/release-notes-ditamap/application-notes.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-keyboard": {
+    "title": "Configure a custom keyboard",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/keyboards/configure_a_custom_keyboard.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-keyboard-details": {
+    "title": "Use details of variables edited with keyboards",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/keyboards/use_details_of_variables_edited_with_keyboards.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-keyboard-open": {
+    "title": "Open a keyboard from application logic",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/graphic-objects/predefined-objects/keyboards/open_a_keyboard_from_the_application_logic.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-audit": {
+    "title": "Audit signing",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/audit-signing.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-audit-config": {
+    "title": "Configure audit signing",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/audit-signing/configure-audit-signing.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-audit-reference": {
+    "title": "Audit signing reference",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/audit-signing/audit-signing-reference.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-file-sign": {
+    "title": "File signature and verification",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/file-signature-and-verification.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-file-sign-config": {
+    "title": "Configure file signature and verification",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/file-signature-and-verification/configure-file-signature-and-verification.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-compliance": {
+    "title": "Complying with the Part 11 regulation: procedures and technical controls",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/additional-user-assistance/complying-with-the-part-11-regulation.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t2-cheatsheet": {
+    "title": "NetLogic CheatSheet repository overview and example scope",
+    "url": "https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t2-cli": {
+    "title": "NetLogic CheatSheet: FactoryTalk Optix Studio CLI examples",
+    "url": "https://raw.githubusercontent.com/FactoryTalk-Optix/NetLogic_CheatSheet/main/pages/fto-studio-cli.md",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t2-cheatsheet-audit": {
+    "title": "NetLogic CheatSheet: audit-signature example, not copied as executable code",
+    "url": "https://raw.githubusercontent.com/FactoryTalk-Optix/NetLogic_CheatSheet/main/pages/audit-signature.md",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t2-curriculum-overview": {
+    "title": "Supplied training overview: release and integration claims require current verification",
+    "url": "https://massimovar.github.io/LearningFTOptix/chapters/FTOptix_overview.html",
+    "version": "historical training",
+    "status": "curriculum-reference"
+  },
+  "t2-group-sample": {
+    "title": "Supplied AssignRolesToGroupsAtRuntime sample reference, not a built-in feature guarantee",
+    "url": "https://github.com/FactoryTalk-Optix/Optix_Sample_AssignRolesToGroupsAtRuntime",
+    "version": "historical training",
+    "status": "curriculum-reference"
+  },
+  "t2-openssl-key": {
+    "title": "OpenSSL 3.0 genrsa utility: RSA private-key generation",
+    "url": "https://docs.openssl.org/3.0/man1/openssl-genrsa/",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t2-openssl-req": {
+    "title": "OpenSSL 3.0 req utility: certificate signing requests and extensions",
+    "url": "https://docs.openssl.org/3.0/man1/openssl-req/",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t2-openssl-x509": {
+    "title": "OpenSSL 3.0 x509 utility: certificate inspection and encoding",
+    "url": "https://docs.openssl.org/3.0/man1/openssl-x509/",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t2-openssl-rsa": {
+    "title": "OpenSSL 3.0 rsa utility: key processing, not certificate creation",
+    "url": "https://docs.openssl.org/3.0/man1/openssl-rsa/",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t2-influx-container": {
+    "title": "InfluxDB v2 Docker Compose setup: supplemental vendor guidance, not Optix compatibility proof",
+    "url": "https://docs.influxdata.com/influxdb/v2/install/use-docker-compose/",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t2-influx-tokens": {
+    "title": "InfluxDB v2 access tokens and bucket-scoped permissions",
+    "url": "https://docs.influxdata.com/influxdb/v2/admin/tokens/create-token/",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t2-influx-buckets": {
+    "title": "InfluxDB v2 bucket creation and retention",
+    "url": "https://docs.influxdata.com/influxdb/v2/admin/buckets/create-bucket/",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t2-sql-create": {
+    "title": "Microsoft SQL Server database creation: supplemental administration guidance",
+    "url": "https://learn.microsoft.com/en-us/sql/relational-databases/databases/create-a-database?view=sql-server-ver17",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t2-sql-roles": {
+    "title": "Microsoft SQL Server database roles: permissions and db_owner scope",
+    "url": "https://learn.microsoft.com/en-us/sql/relational-databases/security/authentication-access/database-level-roles?view=sql-server-ver17",
+    "version": "historical training",
+    "status": "reviewed-documentation"
+  },
+  "t3-netlogic": {
+    "title": "NetLogic: scope, placement and supported extension model",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/extending-projects/netlogic.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-lifecycle": {
+    "title": "NetLogic lifecycle and task ownership",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/extending-projects/netlogic/netlogic-lifecycle.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-tasks": {
+    "title": "NetLogic CheatSheet: asynchronous tasks",
+    "url": "https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet/blob/main/pages/async-tasks.md",
+    "version": "moving example repository; cross-check installed release",
+    "status": "reviewed-documentation"
+  },
+  "t3-nodes": {
+    "title": "NetLogic CheatSheet: accessing project nodes",
+    "url": "https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet/blob/main/pages/accessing-project-nodes.md",
+    "version": "moving example repository",
+    "status": "reviewed-documentation"
+  },
+  "t3-create": {
+    "title": "NetLogic CheatSheet: creating objects and custom behaviors",
+    "url": "https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet/blob/main/pages/creating-objects.md",
+    "version": "moving example repository",
+    "status": "reviewed-documentation"
+  },
+  "t3-variables": {
+    "title": "NetLogic CheatSheet: variable interaction",
+    "url": "https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet/blob/main/pages/variables-interaction.md",
+    "version": "moving example repository",
+    "status": "reviewed-documentation"
+  },
+  "t3-database": {
+    "title": "NetLogic CheatSheet: database interaction",
+    "url": "https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet/blob/main/pages/database-interaction.md",
+    "version": "moving example repository",
+    "status": "reviewed-documentation"
+  },
+  "t3-overview": {
+    "title": "NetLogic CheatSheet: methods and design-time/runtime differences",
+    "url": "https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet/blob/main/pages/netlogic-overview.md",
+    "version": "moving example repository",
+    "status": "reviewed-documentation"
+  },
+  "t3-log": {
+    "title": "NetLogic CheatSheet: categorized log output",
+    "url": "https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet/blob/main/pages/log-output.md",
+    "version": "moving example repository",
+    "status": "reviewed-documentation"
+  },
+  "t3-debug": {
+    "title": "Debugging NetLogics",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/extending-projects/netlogic/debugging-netlogics.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-features": {
+    "title": "Released FactoryTalk Optix 1.8 system features",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/getting-started/overview/system-features.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-edge": {
+    "title": "Edge App Broker overview",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/extending-projects/edge-app-platform-overview.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-tags": {
+    "title": "NetLogic CheatSheet: PLC tag synchronization",
+    "url": "https://github.com/FactoryTalk-Optix/NetLogic_CheatSheet/blob/main/pages/plc-tags.md",
+    "version": "moving example repository",
+    "status": "reviewed-documentation"
+  },
+  "t3-mqtt": {
+    "title": "MQTT versions, roles and default payload",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-complex": {
+    "title": "Publishing complex MQTT data types",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client/add-mqtt-publisher/mqtt-publishing-complex-data-types.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-mqtt-publisher": {
+    "title": "MQTT Publisher, sampling and Store and Forward",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client/add-mqtt-publisher.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-mqtt-client": {
+    "title": "MQTT client connection, identity and Last Will",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-mqtt-broker": {
+    "title": "MQTT Broker limits and transport security",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-broker/add-mqtt-broker.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-mqtt-subscriber": {
+    "title": "MQTT Subscriber destination and payload formats",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/mqtt/mqtt-client/add-mqtt-client/add-mqtt-subscriber.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-sizing": {
+    "title": "Current Runtime Sizing guidance",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/factorytalk-optix-landing-page/runtime-sizing.html",
+    "version": "current calculator; verify before purchase",
+    "status": "reviewed-documentation"
+  },
+  "t3-http": {
+    "title": "HTTP request methods",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+    "version": "HTTP reference",
+    "status": "reviewed-documentation"
+  },
+  "t3-rest-client": {
+    "title": "Configure the REST API Client library component",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/extending-projects/methods-and-events-in-csharp/rest-api-client/configure-a-rest-api-client.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-rest-methods": {
+    "title": "REST API Client HTTP methods and arguments",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/extending-projects/methods-and-events-in-csharp/rest-api-client/http-methods.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-rest-sample": {
+    "title": "REST/WEB/WebSocket server sample and explicit lab-only limitations",
+    "url": "https://github.com/FactoryTalk-Optix/REST_WEB_WS_Server",
+    "version": "moving sample repository",
+    "status": "reviewed-documentation"
+  },
+  "t3-rest-example": {
+    "title": "REST example API documentation",
+    "url": "https://restful-api.dev/",
+    "version": "external demonstration service; not required by course",
+    "status": "curriculum-reference"
+  },
+  "t3-container": {
+    "title": "Current Docker container requirements and licensing",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/deploying-projects/docker_containers.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-opcua": {
+    "title": "OPC UA components, model exchange and callable methods",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/opc-ua.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-outputs": {
+    "title": "Read output values of a method",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/creating-projects/methods/read-output-values-of-a-method.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-ha": {
+    "title": "High availability recommendations and data-continuity boundaries",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/contents-ditamap/best_practices/high_availability_best_practices.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-ha-install": {
+    "title": "Install, license and diagnose a High Availability cluster",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/high-availability-setup/ha_cluster_installation.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-ha-requirements": {
+    "title": "High Availability system requirements",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/high-availability-setup/high-availability-system-requirements.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  },
+  "t3-ha-deploy": {
+    "title": "Deploy a High Availability project",
+    "url": "https://www.rockwellautomation.com/en-us/docs/factorytalk-optix/current/installation-guide-ditamap/deploy-ha-project.html",
+    "version": "1.8",
+    "status": "reviewed-documentation"
+  }
+}

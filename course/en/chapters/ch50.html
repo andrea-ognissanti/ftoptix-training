@@ -1,0 +1,87 @@
+<section data-topic="ch50-t01" data-title="High Availability architecture" data-kind="concept" data-objective="Explain three-node failover through one stable endpoint without promising zero interruption." data-sources="t3-ha t3-ha-requirements">
+<article class="slide" id="ch50-t01-s01"><h2>One endpoint, a recoverable runtime</h2><p class="claim">The supported cluster uses exactly three dedicated nodes on separate machines. Clients connect to one Virtual IP. If the active node fails, another takes over; the application and client connection pause during the transition.</p><figure data-scene="4x2" data-demo="failover">
+  <ul data-actors>
+    <li data-id="clients" data-at="1,1" data-shape="browser">Clients <em>browser, OPC UA, MQTT</em></li>
+    <li data-id="vip" data-at="2,1" data-shape="network">Virtual IP <em>one endpoint</em></li>
+    <li data-id="a" data-at="3,1" data-shape="server">Node A</li>
+    <li data-id="b" data-at="3,2" data-shape="server">Node B</li>
+    <li data-id="c" data-at="2,2" data-shape="server" data-value="standby">Node C</li>
+    <li data-id="db" data-at="4,1" data-shape="db">External database <em>history</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="clients" data-to="vip">one address</li>
+    <li data-from="vip" data-to="a"></li>
+    <li data-from="vip" data-to="b"></li>
+    <li data-from="a" data-to="db">samples</li>
+    <li data-from="b" data-to="db">samples</li>
+  </ul>
+  <ol data-steps>
+    <li>Fail active node: Node A stops. Application execution, logging and client connections pause while another node takes over.</li>
+    <li>Advance one sample interval during the transition: no sample is collected, so the external database has nothing to store.</li>
+    <li>Complete transition: Node B becomes active and the clients reconnect through the same Virtual IP.</li>
+    <li>Advance again: Node B logs to the same external database. The sample missed during the transition stays missing.</li>
+  </ol>
+  <figcaption>Teaching simulation. Failover improves availability; it is neither uninterrupted execution nor a backup.</figcaption>
+</figure><p class="takeaway">Design the client and process response to the transition, not just the stable state.</p></article>
+</section>
+<section data-topic="ch50-t02" data-title="Cluster prerequisites and installation" data-kind="practice" data-objective="Check network, clock, host and package prerequisites before provisioning." data-sources="t3-ha-requirements t3-ha-install">
+<article class="slide" id="ch50-t02-s01"><h2>A cluster starts with a network and clock agreement</h2><p class="claim">Use three supported Ubuntu 22 x64 nodes, static addresses and a reserved Virtual IP on the same Layer 2 network. Synchronize clocks before provisioning. The Windows High Availability Manager validates nodes and the signed package.</p><ul><li>Confirm supported memory, disk and host capacity.</li><li>Verify SSH connectivity and approved NTP sources.</li><li>Use a cluster package matching the Studio release.</li></ul><p class="takeaway">Do not work around a failed prerequisite check by treating the cluster as three unrelated PCs.</p></article>
+</section>
+<section data-topic="ch50-t03" data-title="Configure and deploy the project" data-kind="practice" data-objective="Align project modules, ports, deployment endpoint and cluster entitlements." data-sources="t3-ha-deploy t3-ha-install">
+<article class="slide" id="ch50-t03-s01"><h2>Deploy to the cluster identity</h2><p class="claim">Add the HighAvailability module/object, configure Web presentation and retentivity, and match project ports to cluster ports. Deploy from Studio to the Virtual IP, not directly to whichever node is active today.</p><ul><li>Activate the applicable Base and Extended entitlements through the supported manager workflow.</li><li>Online and offline activation are different procedures.</li><li>Verify client access through the Virtual IP after deployment.</li></ul><p class="takeaway">A correct project and a correct cluster must agree at their boundary.</p></article>
+</section>
+<section data-topic="ch50-t04" data-title="Data continuity and service identity" data-kind="concept" data-objective="Distinguish synchronized retentivity from unsynchronized files and embedded databases." data-sources="t3-ha">
+<article class="slide" id="ch50-t04-s01"><h2>Not all runtime data follows the active node</h2><p class="claim">With HighAvailability configured, retentivity uses the shared cluster database. Runtime-generated application files and embedded databases are not automatically synchronized. Put failover-critical logging in an appropriate external store.</p><figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="a" data-at="1,1" data-shape="server" data-value="active">Node A</li>
+    <li data-id="shared" data-at="2,1" data-shape="db" data-value="--">Cluster database <em>retentivity</em></li>
+    <li data-id="b" data-at="3,1" data-shape="server" data-value="standby">Node B</li>
+    <li data-id="fa" data-at="1,2" data-shape="folder" data-value="--">Node A disk <em>files, embedded DB</em></li>
+    <li data-id="ext" data-at="2,2" data-shape="db" data-value="--">External database <em>history</em></li>
+    <li data-id="fb" data-at="3,2" data-shape="folder" data-value="--">Node B disk <em>files, embedded DB</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="a" data-to="shared">retentive</li>
+    <li data-from="shared" data-to="b"></li>
+    <li data-from="a" data-to="fa">local</li>
+    <li data-from="b" data-to="fb">local</li>
+    <li data-from="a" data-to="ext"></li>
+    <li data-from="b" data-to="ext"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow a shared Setpoint 42; set shared Setpoint 42">Node A is active. With HighAvailability configured, the retentive Setpoint is stored in the shared cluster database.</li>
+    <li data-act="flow a fa report.csv; set fa report.csv; flow a ext samples; set ext 120 samples">Node A also writes a report file and an embedded database to its own disk, and logs samples to an external database.</li>
+    <li data-act="set a failed; fail a; cut a ext; set ext 120 + gap; warn ext">Node A fails. Runtime stops during the transition, so no samples are collected: the history will contain a gap.</li>
+    <li data-act="set b active; ok b; flow shared b Setpoint 42">Node B becomes active and reads the retentive Setpoint from the shared cluster database. The value 42 survived.</li>
+    <li data-act="set fb no report.csv; warn fb; flow b ext samples; clear ext; set ext gap, then new">Node B's disk has no copy of A's report file or embedded database. The external database keeps earlier history; logging resumes after the gap.</li>
+  </ol>
+  <figcaption>A stable network address does not replicate every byte.</figcaption>
+</figure><p class="takeaway">List what must survive failover, then verify how each item survives.</p></article>
+<article class="slide" id="ch50-t04-s02"><h2>A stable endpoint also needs a stable identity</h2><p class="claim">Clients must still trust the service after failover. Preserve the intended OPC UA certificate/private key and trusted client certificates, and configure HTTPS and MQTT TLS for the cluster endpoint.</p><figure data-scene="4x2">
+  <ul data-actors>
+    <li data-id="cli" data-at="1,1" data-shape="client" data-value="validation on">OPC UA client</li>
+    <li data-id="vip" data-at="2,1" data-shape="network">Virtual IP <em>cluster endpoint</em></li>
+    <li data-id="a" data-at="3,1" data-shape="server" data-value="cert X">Node A</li>
+    <li data-id="b" data-at="3,2" data-shape="server" data-value="standby">Node B</li>
+    <li data-id="id" data-at="4,1" data-shape="cert">Project archive <em>cert + key</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="cli" data-to="vip">OPC UA</li>
+    <li data-from="vip" data-to="a"></li>
+    <li data-from="vip" data-to="b" data-hidden></li>
+    <li data-from="id" data-to="a">deployed</li>
+    <li data-from="id" data-to="b" data-hidden>deployed</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow cli vip connect; flow vip a connect; flow a vip cert X; flow vip cli cert X; set cli cert X trusted; ok cli">Before failure: the client connects to the Virtual IP. Node A presents the intended server certificate, X, which the client trusts.</li>
+    <li data-act="set a failed; fail a; unlink vip a; link vip b; set b cert Y; flow b vip cert Y; flow vip cli cert Y; set cli rejected; fail cli">Node B takes over the same endpoint. If it presents a certificate the client does not expect, validation rejects the connection.</li>
+    <li data-act="link id b; flow id b cert X + key; set b cert X; flow b vip cert X; flow vip cli cert X; set cli cert X trusted; clear cli; ok cli">Supply the intended certificate and private key with the project archive. Node B presents identity X, and the client reconnects with validation on.</li>
+    <li data-act="flow cli vip client cert; flow vip b client cert; ok b">Trust is pre-populated too: Node B already trusts the expected client certificates, so it accepts the client.</li>
+    <li data-act="set vip HTTPS, MQTT TLS; glow vip">Browser and MQTT clients use the same Virtual IP: configure HTTPS and MQTT TLS for that cluster endpoint as well.</li>
+  </ol>
+  <figcaption>Never solve a failover trust problem by disabling validation.</figcaption>
+</figure><p class="takeaway">Identity continuity belongs in the design, not in an emergency workaround.</p></article>
+</section>
+<section data-topic="ch50-t05" data-title="Diagnostics, hardening and recovery" data-kind="practice" data-objective="Protect persistent data and collect cluster evidence before disruptive recovery." data-sources="t3-ha t3-ha-install">
+<article class="slide" id="ch50-t05-s01"><h2>Diagnose before rebuilding</h2><p class="claim">Use the cluster dashboard and exported diagnostics to identify the failure. Protect management access and persistent data. Uninstalling or rebuilding the cluster can delete the very information you are trying to recover.</p><ul><li>Back up data and verify entitlement handling first.</li><li>Restrict management access, protect credentials and apply required hardening.</li><li>Confirm recovered-node health before returning it to service.</li></ul><p class="takeaway">High availability reduces some failures; it does not remove maintenance, backup or recovery discipline.</p></article>
+</section>

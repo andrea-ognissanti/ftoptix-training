@@ -1,0 +1,62 @@
+<section data-topic="ch26-t01" data-title="OPC UA server endpoint and capacity" data-kind="practice" data-objective="Configure a server endpoint, sampling, connections, and secure published scope." data-sources="t2-ua-server t2-ua-server-config t2-ua-security">
+  <article class="slide" id="ch26-t01-s01">
+    <h2>Publish a deliberate service, not an accidental project mirror</h2>
+    <p class="claim">An Optix project can contain one OPC UA server serving multiple clients. Its endpoint combines protocol, hostname or IP address, and port. Configure sampling and connection limits for the real workload, then choose protected security settings and explicit published nodes. A reachable port alone does not mean the correct data or permissions are exposed.</p>
+    <ol><li>Use a test endpoint such as <code>opc.tcp://tank-hmi:59100</code>.</li><li>Publish a bounded tank model and configure certificates.</li><li>Browse from an authorized client and compare the result with the intended scope.</li></ol>
+    <p class="takeaway">Endpoint, capacity, trust, and data scope are separate decisions.</p>
+  </article>
+</section>
+<section data-topic="ch26-t02" data-title="Nodes to publish and user-specific exposure" data-kind="concept" data-objective="Explain publication defaults and why published visibility is not a read-only guarantee." data-sources="t2-ua-server-config">
+  <article class="slide" id="ch26-t02-s01">
+    <h2>An empty publication list exposes the whole project</h2>
+    <p class="claim">Current Optix help states that omitting Nodes to publish publishes the entire project. Explicit configurations associate nodes with users, including Anonymous when deliberately allowed. Publishing a node also publishes its children. Review the whole subtree, not just its name. Selecting a node for publication does not by itself make its variables or methods read-only.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="tank" data-at="1,1" data-shape="folder" data-value="Level, Start()">Model/Tank</li>
+    <li data-id="srv" data-at="2,1" data-shape="server" data-value="list: empty">OPC UA server <em>Nodes to publish</em></li>
+    <li data-id="client" data-at="3,1" data-shape="client" data-value="--">Client <em>user Operator</em></li>
+    <li data-id="rest" data-at="1,2" data-shape="folder">Other nodes <em>rest of project</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="tank" data-to="srv"></li>
+    <li data-from="rest" data-to="srv"></li>
+    <li data-from="srv" data-to="client"></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow tank srv; flow rest srv; flow srv client all nodes; set client whole project; warn client">Nodes to publish is empty, so the server publishes the entire project. The client can browse every node.</li>
+    <li data-act="set srv Tank: Operator; unlink rest srv; dim rest; clear client; flow srv client Model/Tank; set client Model/Tank">An explicit configuration associates Model/Tank with user Operator; Anonymous only if deliberately added. Other nodes are no longer published.</li>
+    <li data-act="glow tank; flow srv client Level, Start(); set client Level, Start()">Publishing Tank also publishes its children: the client sees Level and the Start method as well.</li>
+    <li data-act="flow client srv write, call; flow srv tank Start(); warn tank client">Publication is not a read-only setting. Test explicitly whether this user can write Level or call Start.</li>
+  </ol>
+  <figcaption>Publication scope must be designed before clients connect.</figcaption>
+</figure>
+    <p class="takeaway">Do not mistake “published to this user” for “safe to write.”</p>
+  </article>
+</section>
+<section data-topic="ch26-t03" data-title="Published-model boundaries and identity continuity" data-kind="concept" data-objective="Design a minimal OPC UA surface that remains stable across deployment and failover." data-sources="t2-ua-server-config t2-ha t2-ua-keys">
+  <article class="slide" id="ch26-t03-s01">
+    <h2>A small published model is easier to govern</h2>
+    <p class="claim">Expose only the measurements and commands a client needs, then inspect child nodes and callable methods. Match sampling demand to server and controller capacity. Preserve the intended certificate identity across redeployment. In a supported High Availability deployment, clients use the cluster Virtual IP and a shared configured server identity, not whichever physical node currently runs the application.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="client" data-at="1,1" data-shape="client" data-value="--">OPC UA client <em>trusts cert A</em></li>
+    <li data-id="vip" data-at="2,1" data-shape="network">Virtual IP <em>cluster endpoint</em></li>
+    <li data-id="n1" data-at="3,1" data-shape="server" data-value="cert A">Node 1 <em>physical node</em></li>
+    <li data-id="n2" data-at="3,2" data-shape="server" data-value="cert B">Node 2 <em>physical node</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="client" data-to="vip">same address</li>
+    <li data-from="vip" data-to="n1"></li>
+    <li data-from="vip" data-to="n2" data-hidden></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow n1 vip Level, Status; flow vip client Level, Status; set client Level, Status; ok client">The client reads only its contract, Level and Status, through the cluster Virtual IP, never a physical node address.</li>
+    <li data-act="fail n1; unlink vip n1; link vip n2; clear client">Failover: node 1 stops and the Virtual IP now leads to node 2. The client keeps the same address.</li>
+    <li data-act="flow n2 vip cert B; flow vip client cert B; set client rejects cert B; fail client">Node 2 generated its own certificate. The server identity changed, so the client rejects the connection.</li>
+    <li data-act="set n2 cert A; flow n2 vip cert A; flow vip client Level, Status; set client Level, Status; clear client; ok client n2">With one supplied certificate and key shared by both nodes, node 2 presents cert A and the client reconnects after the transition.</li>
+  </ol>
+  <figcaption>Stable address and shared identity still leave a transition interval; they do not promise zero downtime.</figcaption>
+</figure>
+    <p class="takeaway">Verify the public contract after every deployment change.</p>
+  </article>
+</section>

@@ -1,0 +1,105 @@
+<section data-topic="ch32-t01" data-title="Version control and distributed collaboration" data-kind="concept" data-objective="Explain local Git history, remote sharing, and the limits of version control as backup." data-sources="t2-version-control">
+  <article class="slide" id="ch32-t01-s01">
+    <h2>Version control records engineering decisions</h2>
+    <p class="claim">Git stores project revisions and their history so engineers can inspect differences and recover earlier work. A local repository works offline; a remote service such as GitHub supports sharing. Distributed history enables collaboration, but it does not automatically back up runtime databases, certificates, or controller state. Define those recovery responsibilities separately.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="a" data-at="1,1" data-shape="client" data-value="--">Engineer A <em>local repository</em></li>
+    <li data-id="remote" data-at="2,1" data-shape="git" data-value="--">Remote repository <em>e.g. GitHub</em></li>
+    <li data-id="b" data-at="3,1" data-shape="client" data-value="--">Engineer B <em>local repository</em></li>
+    <li data-id="rt" data-at="2,2" data-shape="db">Runtime data <em>DB, certificates</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="a" data-to="remote">share</li>
+    <li data-from="remote" data-to="b">retrieve</li>
+    <li data-from="rt" data-to="remote" data-hidden></li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set a commit 1; glow a">Engineer A commits a tank-screen change. The revision is in A's local history, even without a network.</li>
+    <li data-act="flow a remote commit 1; set remote commit 1">A shares the committed revision with the remote repository, which controls who can access it.</li>
+    <li data-act="flow remote b commit 1; set b commit 1; ok b">Engineer B retrieves the revision, reviews the differences and integrates it into another local copy.</li>
+    <li data-act="cut rt remote; warn rt; set rt not in history">Runtime databases, certificates and controller state are not automatically covered by this history. Their recovery needs a separate plan.</li>
+  </ol>
+  <figcaption>Shared source history is not a live shared runtime, and not a plant backup.</figcaption>
+</figure>
+    <p class="takeaway">Use version control for source history and a separate data-recovery plan.</p>
+  </article>
+</section>
+<section data-topic="ch32-t02" data-title="Save and commit local checkpoints" data-kind="practice" data-objective="Create a meaningful local commit and inspect or restore its changes." data-sources="t2-version-control t2-vc-config">
+  <article class="slide" id="ch32-t02-s01">
+    <h2>Save writes files; commit records a named checkpoint</h2>
+    <p class="claim">Saving preserves the current project files. Save and Commit also records a revision in local history with an explanation of the change. Use small, understandable checkpoints, such as “Add high-level indication,” rather than one unexplained end-of-week commit. Review differences before restoring an earlier revision so unrelated work is not discarded accidentally.</p>
+    <ol><li>Change one test label or binding and save.</li><li>Commit with a meaningful message; inspect history and differences.</li><li>Demonstrate restore only in a disposable project copy.</li></ol>
+    <p class="takeaway">A useful checkpoint explains intent and remains locally recoverable.</p>
+  </article>
+</section>
+<section data-topic="ch32-t03" data-title="Git operations behind the Optix workflow" data-kind="concept" data-objective="Map Studio save, commit, push, and pull actions to their actual scope." data-sources="t2-version-control t2-vc-push">
+  <article class="slide" id="ch32-t03-s01">
+    <h2>Studio simplifies the controls, not the meaning</h2>
+    <p class="claim">Optix presents familiar engineering actions over Git operations. Commit records local history, push shares committed history, and pull brings remote changes for review and integration. These are not interchangeable save buttons. If both engineers changed the same motor faceplate, a conflict requires a design decision, not merely choosing whichever file is newer.</p>
+    <figure data-scene="3x1">
+  <ul data-actors>
+    <li data-id="a" data-at="1,1" data-shape="client" data-value="--">Engineer A <em>local history</em></li>
+    <li data-id="remote" data-at="2,1" data-shape="git" data-value="--">Remote repository</li>
+    <li data-id="b" data-at="3,1" data-shape="client" data-value="--">Engineer B <em>local history</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="a" data-to="remote">push / pull</li>
+    <li data-from="remote" data-to="b">push / pull</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="set a A1 committed; glow a">Save and commit: A's change to the motor faceplate becomes local revision A1. Nobody else can see it yet.</li>
+    <li data-act="flow a remote A1; set remote A1; set a A1 pushed; ok a">Push sends the committed revision A1 to the remote repository.</li>
+    <li data-act="set b B1 committed; cut remote b; flow b remote B1; warn b">B has committed B1, which changes the same faceplate. B's push asks for a pull first: the remote history now contains A1.</li>
+    <li data-act="link remote b; flow remote b A1; set b A1 + B1 conflict; fail b">Pull brings A1 into B's copy for review. Both revisions changed the faceplate, so the overlap is a conflict.</li>
+    <li data-act="clear b; set b A1 + B1 resolved; ok b; flow b remote A1 + B1; set remote A1 + B1; ok remote">B resolves it by the intended design, not by whichever file is newer, then commits and pushes the integrated revision.</li>
+  </ol>
+  <figcaption>Local state and shared state advance through different operations.</figcaption>
+</figure>
+    <p class="takeaway">Read synchronization status before sharing or integrating changes.</p>
+  </article>
+</section>
+<section data-topic="ch32-t04" data-title="Remote repository identity and collaboration access" data-kind="practice" data-objective="Configure remote access and verify the repository associated with the project." data-sources="t2-vc-config t2-vc-push">
+  <article class="slide" id="ch32-t04-s01">
+    <h2>Know which repository receives the project</h2>
+    <p class="claim">Configure a version-control identity in Studio options, then inspect the remote owner, visibility, and URL before sharing. Keep project and repository naming clear and compatible with the selected workflow. A matching name alone does not prove the correct destination. Prefer appropriate private access for proprietary machine projects and invite only the intended collaborators.</p>
+    <ol><li>Check commit identity separately from remote authentication.</li><li>Review repository URL, owner, and access policy.</li><li>Confirm a colleague can access the intended project without exposing credentials.</li></ol>
+    <p class="takeaway">Repository identity is an address and access decision, not just a name.</p>
+  </article>
+</section>
+<section data-topic="ch32-t05" data-title="Version and share custom libraries" data-kind="concept" data-objective="Explain how library revisions and Studio compatibility affect consuming projects." data-sources="t2-libraries t2-library-references">
+  <article class="slide" id="ch32-t05-s01">
+    <h2>A shared faceplate library needs its own release discipline</h2>
+    <p class="claim">A custom graphical or widget library can give several projects the same basic components. Its repository history is separate from each consuming project's history. Agree a compatible Studio version and review library updates before replacing project types. Newer library content is not guaranteed to work in older Studio releases, and an upgrade can affect many projects.</p>
+    <figure data-scene="3x2">
+  <ul data-actors>
+    <li data-id="lib" data-at="2,1" data-shape="package" data-value="v1">Faceplate library <em>own history</em></li>
+    <li data-id="p1" data-at="1,2" data-shape="folder" data-value="--">Line 1 project</li>
+    <li data-id="test" data-at="2,2" data-shape="gear" data-value="--">Test project</li>
+    <li data-id="p2" data-at="3,2" data-shape="folder" data-value="--">Line 2 project <em>older Studio</em></li>
+  </ul>
+  <ul data-wires>
+    <li data-from="lib" data-to="p1">import</li>
+    <li data-from="lib" data-to="test"></li>
+    <li data-from="lib" data-to="p2">import</li>
+  </ul>
+  <ol data-steps>
+    <li data-act="flow lib p1 v1; set p1 v1; flow lib p2 v1; set p2 v1">Both line projects import motor faceplate v1. Each keeps its own reviewed copy and its own history.</li>
+    <li data-act="set lib v2; glow lib">The library records v2 in its own repository. Neither project has changed.</li>
+    <li data-act="flow lib test v2; set test v2 checked; ok test">v2 is first imported into a test project and checked with the team's agreed Studio version.</li>
+    <li data-act="flow lib p1 v2; set p1 v2; ok p1">Line 1 replaces its faceplate type with the reviewed v2.</li>
+    <li data-act="warn p2; set p2 v1, older Studio">Line 2 uses an older Studio release. Newer library content is not guaranteed to work there, so it stays on v1 until Studio is upgraded.</li>
+  </ol>
+  <figcaption>Central reuse makes every library update a decision for several projects.</figcaption>
+</figure>
+    <p class="takeaway">Coordinate library and Studio upgrades across the team.</p>
+  </article>
+</section>
+<section data-topic="ch32-t06" data-title="Branches, merges, and review checkpoints" data-kind="practice" data-objective="Integrate team changes while preserving project behavior and recovery points." data-sources="t2-version-control t2-vc-push t2-cheatsheet">
+  <article class="slide" id="ch32-t06-s01">
+    <h2>A clean merge can still make the wrong machine</h2>
+    <p class="claim">Branches separate work, and merges combine it, but text-level success does not guarantee correct bindings or behavior. Review project and library conflicts with the intended design in mind. Create checkpoints before upgrades, imports, and AI-assisted edits. Before pushing, inspect changed nodes, credentials, and component references, then test the affected operation in a safe project.</p>
+    <ol><li>Compare the two engineers' intended changes.</li><li>Resolve conflicts deliberately and inspect resulting links.</li><li>Verify behavior before sharing the integrated revision.</li></ol>
+    <p class="takeaway">Merge correctness is an engineering judgment supported by tests.</p>
+  </article>
+</section>
